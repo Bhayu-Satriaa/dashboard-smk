@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+
+#[Fillable([
+    'nama_peserta',
+    'kelas',
+    'konsentrasi_keahlian',
+    'nama_industri',
+    'tanggal_mulai',
+    'tanggal_selesai',
+    'tahun_pelajaran',
+    'status',
+])]
+class PesertaDidikPkl extends Model
+{
+    protected $table = 'peserta_didik_pkl';
+
+    protected function durasi(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->tanggal_selesai
+                ? Carbon::parse($this->tanggal_mulai)->diffInDays($this->tanggal_selesai) . ' hari'
+                : '-'
+        );
+    }
+
+    public function sekolah()
+    {
+        return $this->belongsTo(Sekolah::class, 'npsn', 'NPSN');
+    }
+}
