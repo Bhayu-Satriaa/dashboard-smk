@@ -28,3 +28,9 @@ Thumbs.db
 
 .vercel
 .env*
+
+/composer.phar
+/serve_debug.php
+/serve_output.txt
+/test_error2.php
+/bootstrap/cache/*
