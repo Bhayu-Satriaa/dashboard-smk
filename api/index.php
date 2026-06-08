@@ -21,4 +21,10 @@ require LARAVEL_BASE.'/vendor/autoload.php';
 
 $app = require_once LARAVEL_BASE.'/bootstrap/app.php';
 
+$app->register(\Illuminate\View\ViewServiceProvider::class);
+$app->register(\Illuminate\Filesystem\FilesystemServiceProvider::class);
+$app->register(\Illuminate\Translation\TranslationServiceProvider::class);
+$app->register(\Illuminate\Validation\ValidationServiceProvider::class);
+$app->register(\Illuminate\Pipeline\PipelineServiceProvider::class);
+
 $app->handleRequest(Request::capture());
