@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['npsn', 'password', 'is_active'])]
+#[Fillable(['npsn', 'password', 'is_active', 'last_login_at'])]
 #[Hidden(['password'])]
 class AkunSekolah extends Authenticatable
 {
