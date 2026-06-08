@@ -1,0 +1,7 @@
+sep=,
+nama_alumni,tahun_lulus,nama_perusahaan,posisi,status,masa_tunggu_bulan,sesuai_keahlian,penghasilan_diatas_umr,nama_pt,jurusan
+Budi Santoso,2023,PT Teknologi Nusantara,Software Engineer,bekerja,2,Ya,Ya,,
+Siti Rahayu,2024,CV Karya Mandiri,Marketing,bekerja,4,Tidak,Ya,,
+Ahmad Fauzi,2023,PT Borneo Energi,Teknisi,bekerja,1,Ya,Tidak,,
+Dewi Sartika,2024,-,-,kuliah,,Tidak,Tidak,Universitas Mulawarman,Teknik Informatika
+Rudi Hartono,2023,-,-,wirausaha,,Tidak,Tidak,,

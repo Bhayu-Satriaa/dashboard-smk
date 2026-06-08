@@ -33,15 +33,34 @@
 
     {{-- Sidebar --}}
     @php
-        $menus = [
-            ['label' => 'Guru Magang Industri', 'route' => 'guru-magang.index', 'prefix' => 'guru-magang.*'],
-            ['label' => 'Guru Tamu', 'route' => 'guru-tamu.index', 'prefix' => 'guru-tamu.*'],
-            ['label' => 'Data Industri', 'route' => 'data-industri.index', 'prefix' => 'data-industri.*'],
-            ['label' => 'Peserta Didik PKL', 'route' => 'peserta-pkl.index', 'prefix' => 'peserta-pkl.*'],
+        $groups = [
+            [
+                'label' => 'Guru & Industri',
+                'routes' => ['guru-magang.*', 'guru-tamu.*', 'data-industri.*'],
+                'items' => [
+                    ['label' => 'Guru Magang Industri', 'route' => 'guru-magang.index', 'prefix' => 'guru-magang.*'],
+                    ['label' => 'Guru Tamu', 'route' => 'guru-tamu.index', 'prefix' => 'guru-tamu.*'],
+                    ['label' => 'Data Industri', 'route' => 'data-industri.index', 'prefix' => 'data-industri.*'],
+                ],
+            ],
+            [
+                'label' => 'Peserta Didik',
+                'routes' => ['peserta-pkl.*', 'peserta-aktif.*', 'peserta-mengulang.*', 'peserta-berhenti.*', 'peserta-keseluruhan.*'],
+                'items' => [
+                    ['label' => 'Peserta Didik PKL', 'route' => 'peserta-pkl.index', 'prefix' => 'peserta-pkl.*'],
+                    ['label' => 'Peserta Didik Aktif', 'route' => 'peserta-aktif.index', 'prefix' => 'peserta-aktif.*'],
+                    ['label' => 'Peserta Didik Mengulang', 'route' => 'peserta-mengulang.index', 'prefix' => 'peserta-mengulang.*'],
+                    ['label' => 'Peserta Didik Berhenti', 'route' => 'peserta-berhenti.index', 'prefix' => 'peserta-berhenti.*'],
+                    ['label' => 'Keseluruhan Peserta Didik', 'route' => 'peserta-keseluruhan.index', 'prefix' => 'peserta-keseluruhan.*'],
+                ],
+            ],
+        ];
+        $directMenus = [
+            ['label' => 'Alumni Bekerja', 'route' => 'alumni-bekerja.index', 'prefix' => 'alumni-bekerja.*'],
         ];
     @endphp
 
-    <aside class="fixed top-16 left-0 z-10 h-[calc(100vh-4rem)] w-64 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-200"
+    <aside class="fixed top-16 left-0 z-10 h-[calc(100vh-4rem)] w-64 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto"
            :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }">
 
         <div class="px-4 py-2 border-b sm:hidden">
@@ -49,7 +68,46 @@
         </div>
 
         <nav class="px-3 py-4 space-y-1">
-            @foreach ($menus as $menu)
+            @foreach ($groups as $group)
+                @php
+                    $groupActive = request()->routeIs($group['routes']);
+                @endphp
+                <div x-data="{ open: {{ $groupActive ? 'true' : 'false' }} }" class="space-y-1">
+                    <button @@click="open = !open"
+                            class="flex items-center justify-between w-full px-3 py-2 rounded-md text-sm font-medium transition
+                                   {{ $groupActive ? 'text-blue-700' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
+                        <span class="flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            {{ $group['label'] }}
+                        </span>
+                        <svg class="w-4 h-4 transition-transform duration-200"
+                             :class="{ 'rotate-90': open }"
+                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+
+                    <div x-show="open" @@click.outside="open = false" class="space-y-1">
+                        @foreach ($group['items'] as $menu)
+                            @php
+                                $active = request()->routeIs($menu['prefix']);
+                            @endphp
+                            <a href="{{ route($menu['route']) }}"
+                               @@click="sidebarOpen = false"
+                               class="flex items-center gap-3 px-3 py-2 pl-10 rounded-md text-sm font-medium transition
+                                      {{ $active ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800' }}">
+                                {{ $menu['label'] }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+
+            {{-- Direct menus (no dropdown) --}}
+            @foreach ($directMenus as $menu)
                 @php
                     $active = request()->routeIs($menu['prefix']);
                 @endphp

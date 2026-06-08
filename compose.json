@@ -1,0 +1,65 @@
+{
+  "services": [
+    {
+      "name": "dashboard-smk",
+      "build": {
+        "dockerfile": "Dockerfile"
+      },
+      "ports": [
+        {
+          "containerPort": 80,
+          "hostPort": 80,
+          "protocol": "tcp"
+        }
+      ],
+      "envs": [
+        {
+          "key": "APP_ENV",
+          "value": "production"
+        },
+        {
+          "key": "APP_DEBUG",
+          "value": "false"
+        },
+        {
+          "key": "APP_URL",
+          "value": "https://your-domain.com"
+        },
+        {
+          "key": "DB_CONNECTION",
+          "value": "mysql"
+        },
+        {
+          "key": "DB_HOST",
+          "value": "mysql"
+        },
+        {
+          "key": "DB_PORT",
+          "value": "3306"
+        },
+        {
+          "key": "DB_DATABASE",
+          "value": "dashboard_smk_kaltim1"
+        },
+        {
+          "key": "DB_USERNAME",
+          "value": "root"
+        },
+        {
+          "key": "DB_PASSWORD",
+          "value": "your-db-password"
+        }
+      ],
+      "volumes": [
+        {
+          "containerPath": "/var/www/storage",
+          "hostPath": "/data/storage"
+        },
+        {
+          "containerPath": "/var/www/bootstrap/cache",
+          "hostPath": "/data/cache"
+        }
+      ]
+    }
+  ]
+}
