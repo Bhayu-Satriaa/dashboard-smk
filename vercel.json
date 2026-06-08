@@ -1,6 +1,6 @@
 {
     "functions": {
-        "public/index.php": {
+        "api/index.php": {
             "runtime": "vercel-php@0.7.0",
             "memory": 1024
         }
@@ -12,7 +12,7 @@
         },
         {
             "src": "/(.*)",
-            "dest": "/index.php"
+            "dest": "/api/index.php"
         }
     ],
     "buildCommand": "npm run build && composer install --no-dev --optimize-autoloader"
