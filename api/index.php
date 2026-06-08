@@ -12,15 +12,9 @@ if (file_exists($maintenance = LARAVEL_BASE.'/storage/framework/maintenance.php'
 }
 
 if (!is_writable(LARAVEL_BASE.'/storage')) {
-    $viewPath = sys_get_temp_dir() . '/framework/views';
-    if (!is_dir($viewPath)) {
-        @mkdir($viewPath, 0777, true);
-    }
-    if (is_dir($viewPath) && is_writable($viewPath)) {
-        $_ENV['VIEW_COMPILED_PATH'] = $viewPath;
-        $_SERVER['VIEW_COMPILED_PATH'] = $viewPath;
-        putenv('VIEW_COMPILED_PATH=' . $viewPath);
-    }
+    $_ENV['VIEW_COMPILED_PATH'] = sys_get_temp_dir();
+    $_SERVER['VIEW_COMPILED_PATH'] = sys_get_temp_dir();
+    putenv('VIEW_COMPILED_PATH=' . sys_get_temp_dir());
 }
 
 require LARAVEL_BASE.'/vendor/autoload.php';
