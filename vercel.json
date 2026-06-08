@@ -15,5 +15,5 @@
             "dest": "/api/index.php"
         }
     ],
-    "buildCommand": "npm run build && composer install --no-dev --optimize-autoloader"
+    "buildCommand": "npm run build"
 }
