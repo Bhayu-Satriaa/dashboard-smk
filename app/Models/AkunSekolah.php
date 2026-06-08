@@ -2,15 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['npsn', 'password', 'is_active', 'last_login_at'])]
-#[Hidden(['password'])]
 class AkunSekolah extends Authenticatable
 {
     protected $table = 'akun_sekolah';
+
+    protected $fillable = [
+        'npsn',
+        'password',
+        'is_active',
+        'last_login_at',
+    ];
+
+    protected $hidden = [
+        'password',
+    ];
 
     protected function casts(): array
     {
