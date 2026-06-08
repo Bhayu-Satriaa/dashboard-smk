@@ -1,0 +1,13 @@
+.git
+.env
+vendor
+node_modules
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+tests
+composer.phar
+serve_debug.php
+serve_output.txt
+test_error2.php
