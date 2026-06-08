@@ -24,7 +24,8 @@ COPY . /var/www
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-RUN chown -R www:www /var/www/storage /var/www/bootstrap/cache
+RUN mkdir -p /var/www/storage/framework/views /var/www/storage/framework/cache/data /var/www/storage/framework/sessions /var/www/storage/logs \
+    && chown -R www:www /var/www/storage /var/www/bootstrap/cache
 
 COPY docker/nginx.conf /etc/nginx/sites-available/default
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
