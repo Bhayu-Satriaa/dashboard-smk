@@ -1,0 +1,19 @@
+{
+    "functions": {
+        "public/index.php": {
+            "runtime": "vercel-php@0.7.0",
+            "memory": 1024
+        }
+    },
+    "routes": [
+        {
+            "src": "/build/(.*)",
+            "dest": "/build/$1"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/index.php"
+        }
+    ],
+    "buildCommand": "npm run build && composer install --no-dev --optimize-autoloader"
+}

@@ -3,18 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\DataIndustri;
+use App\Services\VercelBlobService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class DataIndustriController extends Controller
 {
+    private ?VercelBlobService $blob;
+
+    public function __construct()
+    {
+        $this->blob = app(VercelBlobService::class);
+    }
+
     public function index()
     {
         $data = DataIndustri::where('npsn', auth()->user()->npsn)
                     ->orderBy('created_at', 'desc')
                     ->get();
 
-        return view('data-industri.index', compact('data'));
+        $blobAvailable = $this->blob->isAvailable();
+
+        return view('data-industri.index', compact('data', 'blobAvailable'));
     }
 
     public function create()
@@ -37,7 +47,7 @@ class DataIndustriController extends Controller
         $data = new DataIndustri($validated);
 
         if ($request->hasFile('file_csv')) {
-            $data->file_csv = $request->file('file_csv')->store('csv', 'public');
+            $data->file_csv = $this->storeFile($request->file('file_csv'));
         }
 
         $data->npsn = auth()->user()->npsn;
@@ -52,7 +62,9 @@ class DataIndustriController extends Controller
         $data = DataIndustri::where('npsn', auth()->user()->npsn)
                     ->findOrFail($id);
 
-        return view('data-industri.edit', compact('data'));
+        $fileUrl = $this->fileUrl($data->file_csv);
+
+        return view('data-industri.edit', compact('data', 'fileUrl'));
     }
 
     public function update(Request $request, $id)
@@ -72,9 +84,9 @@ class DataIndustriController extends Controller
 
         if ($request->hasFile('file_csv')) {
             if ($data->file_csv) {
-                Storage::disk('public')->delete($data->file_csv);
+                $this->deleteFile($data->file_csv);
             }
-            $validated['file_csv'] = $request->file('file_csv')->store('csv', 'public');
+            $validated['file_csv'] = $this->storeFile($request->file('file_csv'));
         }
 
         $data->fill($validated);
@@ -90,12 +102,45 @@ class DataIndustriController extends Controller
                     ->findOrFail($id);
 
         if ($data->file_csv) {
-            Storage::disk('public')->delete($data->file_csv);
+            $this->deleteFile($data->file_csv);
         }
 
         $data->delete();
 
         return redirect('/data-industri')
             ->with('success', 'Data industri berhasil dihapus.');
+    }
+
+    private function storeFile($file): string
+    {
+        if ($this->blob->isAvailable()) {
+            return $this->blob->upload('csv', $file);
+        }
+
+        return $file->store('csv', 'public');
+    }
+
+    private function deleteFile(string $path): void
+    {
+        if ($this->blob->isAvailable()) {
+            $this->blob->delete($path);
+
+            return;
+        }
+
+        Storage::disk('public')->delete($path);
+    }
+
+    public function fileUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+
+        if ($this->blob->isAvailable()) {
+            return $this->blob->url($path);
+        }
+
+        return asset('storage/' . $path);
     }
 }

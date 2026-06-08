@@ -69,7 +69,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">Upload File CSV</label>
                     @if ($data->file_csv)
                         <div class="mb-2 text-sm text-gray-600">
-                            File saat ini: <a href="{{ asset('storage/' . $data->file_csv) }}" target="_blank" class="text-blue-600 underline">{{ basename($data->file_csv) }}</a>
+                            File saat ini: <a href="{{ $fileUrl }}" target="_blank" class="text-blue-600 underline">{{ basename($data->file_csv) }}</a>
                         </div>
                     @endif
                     <input type="file" name="file_csv" accept=".csv"
