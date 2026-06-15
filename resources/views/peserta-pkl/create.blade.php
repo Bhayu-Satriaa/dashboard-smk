@@ -39,9 +39,16 @@
 
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Nama Industri / Tempat PKL</label>
-                    <input type="text" name="nama_industri" value="{{ old('nama_industri') }}"
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('nama_industri') border-red-500 @enderror">
-                    @error('nama_industri')
+                    <select name="data_industri_id"
+                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('data_industri_id') border-red-500 @enderror">
+                        <option value="">-- Pilih Industri --</option>
+                        @foreach ($industriList as $industri)
+                            <option value="{{ $industri->id }}" {{ old('data_industri_id') == $industri->id ? 'selected' : '' }}>
+                                {{ $industri->nama_industri }} — {{ $industri->kab_kota }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('data_industri_id')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>

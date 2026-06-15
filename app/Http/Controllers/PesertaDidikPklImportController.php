@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class PesertaDidikPklImportController extends Controller
 {
+    private static $industriMap = [];
+
     public function showForm()
     {
         return view('peserta-pkl.import');
@@ -23,6 +25,14 @@ class PesertaDidikPklImportController extends Controller
 
         $validYears = ['2023', '2024', '2025', '2026'];
         $validStatuses = ['Belum Mulai', 'Sedang Berjalan', 'Selesai'];
+
+        $npsn = auth()->user()->npsn;
+
+        self::$industriMap = DB::table('data_industri')
+            ->where('npsn', $npsn)
+            ->pluck('id', 'nama_industri')
+            ->mapWithKeys(fn ($id, $name) => [strtolower($name) => $id])
+            ->toArray();
 
         $bom = fread($handle, 3);
         if ($bom !== "\xEF\xBB\xBF") {
@@ -125,6 +135,8 @@ class PesertaDidikPklImportController extends Controller
                 $rowErrors['nama_industri'] = 'Wajib diisi';
             } elseif (strlen($row['nama_industri']) > 150) {
                 $rowErrors['nama_industri'] = 'Maksimal 150 karakter';
+            } elseif (!isset(self::$industriMap[strtolower($row['nama_industri'])])) {
+                $rowErrors['nama_industri'] = 'Industri tidak terdaftar di Data Industri';
             }
 
             if (empty($row['tanggal_mulai'])) {
@@ -201,12 +213,21 @@ class PesertaDidikPklImportController extends Controller
         $insert = [];
         $now = now();
 
+        $industriMap = DB::table('data_industri')
+            ->where('npsn', $npsn)
+            ->pluck('id', 'nama_industri')
+            ->mapWithKeys(fn ($id, $name) => [strtolower($name) => $id])
+            ->toArray();
+
         foreach ($rows as $row) {
+            $industriId = $industriMap[strtolower($row['nama_industri'])] ?? null;
+
             $insert[] = [
                 'npsn' => $npsn,
                 'nama_peserta' => $row['nama_peserta'],
                 'kelas' => $row['kelas'],
                 'konsentrasi_keahlian' => $row['konsentrasi_keahlian'],
+                'data_industri_id' => $industriId,
                 'nama_industri' => $row['nama_industri'],
                 'tanggal_mulai' => $row['tanggal_mulai'],
                 'tanggal_selesai' => $row['tanggal_selesai'],

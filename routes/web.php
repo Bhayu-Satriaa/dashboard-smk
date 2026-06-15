@@ -10,15 +10,31 @@ use App\Http\Controllers\DataIndustriImportController;
 use App\Http\Controllers\PesertaDidikPklController;
 use App\Http\Controllers\PesertaDidikPklImportController;
 use App\Http\Controllers\PesertaDidikAktifController;
-use App\Http\Controllers\PesertaDidikAktifImportController;
+use App\Http\Controllers\PesertaDidikAktifExcelImportController;
 use App\Http\Controllers\PesertaDidikMengulangController;
-use App\Http\Controllers\PesertaDidikMengulangImportController;
 use App\Http\Controllers\PesertaDidikBerhentiController;
-use App\Http\Controllers\PesertaDidikBerhentiImportController;
 use App\Http\Controllers\PesertaDidikKeseluruhanController;
 use App\Http\Controllers\PesertaDidikKeseluruhanImportController;
 use App\Http\Controllers\AlumniBekerjaController;
 use App\Http\Controllers\AlumniBekerjaImportController;
+use App\Http\Controllers\AlumniBekerjaExcelImportController;
+use App\Http\Controllers\SuperAdmin\AuthController as SuperAdminAuthController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
+use App\Http\Controllers\SuperAdmin\StatistikController as SuperAdminStatistikController;
+
+// Super Admin Routes
+Route::prefix('super-admin')->name('super-admin.')->group(function () {
+    Route::middleware('guest:super_admin')->group(function () {
+        Route::get('/login', [SuperAdminAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [SuperAdminAuthController::class, 'login'])->name('login.submit');
+    });
+
+    Route::middleware(['super_admin'])->group(function () {
+        Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/statistik/alumni/{npsn}', [SuperAdminStatistikController::class, 'alumni'])->name('statistik.alumni');
+    });
+});
 
 Route::get('/', function () {
     return redirect('/login');
@@ -44,20 +60,14 @@ Route::middleware('auth')->group(function () {
     Route::post('peserta-pkl/import/store', [PesertaDidikPklImportController::class, 'store'])->name('peserta-pkl.import.store');
     Route::resource('peserta-pkl', PesertaDidikPklController::class)->except(['show']);
 
-    Route::get('peserta-aktif/import', [PesertaDidikAktifImportController::class, 'showForm'])->name('peserta-aktif.import.form');
-    Route::post('peserta-aktif/import/preview', [PesertaDidikAktifImportController::class, 'preview'])->name('peserta-aktif.import.preview');
-    Route::post('peserta-aktif/import/store', [PesertaDidikAktifImportController::class, 'store'])->name('peserta-aktif.import.store');
+    Route::get('peserta-aktif/import-excel', [PesertaDidikAktifExcelImportController::class, 'showForm'])->name('peserta-aktif.import-excel.form');
+    Route::post('peserta-aktif/import-excel/preview', [PesertaDidikAktifExcelImportController::class, 'preview'])->name('peserta-aktif.import-excel.preview');
+    Route::post('peserta-aktif/import-excel/store', [PesertaDidikAktifExcelImportController::class, 'store'])->name('peserta-aktif.import-excel.store');
     Route::resource('peserta-aktif', PesertaDidikAktifController::class)->only(['index', 'destroy']);
 
-    Route::get('peserta-mengulang/import', [PesertaDidikMengulangImportController::class, 'showForm'])->name('peserta-mengulang.import.form');
-    Route::post('peserta-mengulang/import/preview', [PesertaDidikMengulangImportController::class, 'preview'])->name('peserta-mengulang.import.preview');
-    Route::post('peserta-mengulang/import/store', [PesertaDidikMengulangImportController::class, 'store'])->name('peserta-mengulang.import.store');
-    Route::resource('peserta-mengulang', PesertaDidikMengulangController::class)->only(['index', 'destroy']);
+    Route::resource('peserta-mengulang', PesertaDidikMengulangController::class)->except(['show']);
 
-    Route::get('peserta-berhenti/import', [PesertaDidikBerhentiImportController::class, 'showForm'])->name('peserta-berhenti.import.form');
-    Route::post('peserta-berhenti/import/preview', [PesertaDidikBerhentiImportController::class, 'preview'])->name('peserta-berhenti.import.preview');
-    Route::post('peserta-berhenti/import/store', [PesertaDidikBerhentiImportController::class, 'store'])->name('peserta-berhenti.import.store');
-    Route::resource('peserta-berhenti', PesertaDidikBerhentiController::class)->only(['index', 'destroy']);
+    Route::resource('peserta-berhenti', PesertaDidikBerhentiController::class)->except(['show']);
 
     Route::get('peserta-keseluruhan/import', [PesertaDidikKeseluruhanImportController::class, 'showForm'])->name('peserta-keseluruhan.import.form');
     Route::post('peserta-keseluruhan/import/preview', [PesertaDidikKeseluruhanImportController::class, 'preview'])->name('peserta-keseluruhan.import.preview');
@@ -67,5 +77,15 @@ Route::middleware('auth')->group(function () {
     Route::get('alumni-bekerja/import', [AlumniBekerjaImportController::class, 'showForm'])->name('alumni-bekerja.import.form');
     Route::post('alumni-bekerja/import/preview', [AlumniBekerjaImportController::class, 'preview'])->name('alumni-bekerja.import.preview');
     Route::post('alumni-bekerja/import/store', [AlumniBekerjaImportController::class, 'store'])->name('alumni-bekerja.import.store');
-    Route::resource('alumni-bekerja', AlumniBekerjaController::class)->only(['index', 'destroy']);
+    
+    Route::get('alumni-bekerja/import-excel', [AlumniBekerjaExcelImportController::class, 'showForm'])->name('alumni-bekerja.import-excel.form');
+    Route::post('alumni-bekerja/import-excel/preview', [AlumniBekerjaExcelImportController::class, 'preview'])->name('alumni-bekerja.import-excel.preview');
+    Route::post('alumni-bekerja/import-excel/store', [AlumniBekerjaExcelImportController::class, 'store'])->name('alumni-bekerja.import-excel.store');
+    
+    Route::get('alumni-bekerja/export', [AlumniBekerjaController::class, 'export'])->name('alumni-bekerja.export');
+    Route::get('alumni-bekerja/{alumni_bekerja}', [AlumniBekerjaController::class, 'show'])->name('alumni-bekerja.show');
+    Route::get('alumni-bekerja/{alumni_bekerja}/edit', [AlumniBekerjaController::class, 'edit'])->name('alumni-bekerja.edit');
+    Route::put('alumni-bekerja/{alumni_bekerja}', [AlumniBekerjaController::class, 'update'])->name('alumni-bekerja.update');
+    Route::delete('alumni-bekerja/{alumni_bekerja}', [AlumniBekerjaController::class, 'destroy'])->name('alumni-bekerja.destroy');
+    Route::get('alumni-bekerja', [AlumniBekerjaController::class, 'index'])->name('alumni-bekerja.index');
 });

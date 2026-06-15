@@ -3,25 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 
-#[Fillable([
-    'tahun_ajaran',
-    'jumlah_kelas_x',
-    'jumlah_kelas_xi',
-    'jumlah_kelas_xii',
-])]
 class PesertaDidikMengulang extends Model
 {
     protected $table = 'peserta_didik_mengulang';
 
-    protected function total(): Attribute
-    {
-        return Attribute::make(
-            get: fn () => $this->jumlah_kelas_x + $this->jumlah_kelas_xi + $this->jumlah_kelas_xii,
-        );
-    }
+    protected $fillable = [
+        'nama_peserta',
+        'kelas',
+        'konsentrasi_keahlian',
+        'alasan',
+        'tahun_ajaran',
+        'status',
+    ];
 
     public function sekolah()
     {

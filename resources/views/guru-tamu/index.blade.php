@@ -11,6 +11,19 @@
         </a>
     </div>
 
+    <form method="GET" action="{{ route('guru-tamu.index') }}" class="mb-4">
+        <div class="flex items-center gap-2">
+            <label class="text-sm font-medium text-gray-700">Filter Tahun:</label>
+            <select name="tahun" onchange="this.form.submit()"
+                    class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Tahun</option>
+                @foreach ($tahunList as $t)
+                    <option value="{{ $t }}" {{ request('tahun') == $t ? 'selected' : '' }}>{{ $t }}</option>
+                @endforeach
+            </select>
+        </div>
+    </form>
+
     @if ($data->isEmpty())
         <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
             Belum ada data guru tamu.
@@ -20,6 +33,8 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 border-b">
                     <tr>
+                        <th class="px-4 py-3 font-medium text-gray-600">Nama Guru Tamu</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Tahun</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Kebutuhan Guru Tamu</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Jumlah Guru</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Capaian Pembelajaran</th>
@@ -30,6 +45,8 @@
                 <tbody class="divide-y">
                     @foreach ($data as $item)
                         <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-3">{{ $item->nama_guru_tamu }}</td>
+                            <td class="px-4 py-3">{{ $item->tahun }}</td>
                             <td class="px-4 py-3">{{ $item->kebutuhan_guru_tamu }}</td>
                             <td class="px-4 py-3">{{ $item->jumlah_guru_tamu }}</td>
                             <td class="px-4 py-3">{{ $item->jumlah_capaian_pembelajaran }}</td>

@@ -34,4 +34,9 @@ class PesertaDidikPkl extends Model
     {
         return $this->belongsTo(Sekolah::class, 'npsn', 'NPSN');
     }
+
+    public function dataIndustri()
+    {
+        return $this->belongsTo(DataIndustri::class, 'data_industri_id');
+    }
 }

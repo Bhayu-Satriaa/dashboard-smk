@@ -11,31 +11,37 @@ class PesertaDidikAktifController extends Controller
     {
         $npsn = auth()->user()->npsn;
 
-        $tahunAktif = $request->query('tahun');
+        $kompetensiFilter = $request->query('konsentrasi');
+        $kelasFilter = $request->query('kelas');
 
         $query = PesertaDidikAktif::where('npsn', $npsn);
 
-        if ($tahunAktif) {
-            $query->where('tahun_ajaran', $tahunAktif);
+        if ($kompetensiFilter) {
+            $query->where('konsentrasi_keahlian', $kompetensiFilter);
         }
 
-        $data = $query->orderBy('tahun_ajaran', 'desc')
-                    ->paginate(10)
-                    ->appends(['tahun' => $tahunAktif]);
+        if ($kelasFilter) {
+            $query->where('kelas', $kelasFilter);
+        }
 
-        $tahunList = PesertaDidikAktif::where('npsn', $npsn)
-                        ->orderBy('tahun_ajaran', 'desc')
-                        ->pluck('tahun_ajaran')
-                        ->unique()
+        $data = $query->orderBy('nama', 'asc')
+                    ->paginate(15)
+                    ->appends([
+                        'konsentrasi' => $kompetensiFilter,
+                        'kelas' => $kelasFilter,
+                    ]);
+
+        $kompetensiList = PesertaDidikAktif::where('npsn', $npsn)
+                        ->distinct()
+                        ->pluck('konsentrasi_keahlian')
+                        ->filter()
+                        ->sort()
                         ->values()
                         ->toArray();
 
-        $selectedData = null;
-        if ($data->isNotEmpty()) {
-            $selectedData = $data->first();
-        }
+        $kelasList = ['X', 'XI', 'XII'];
 
-        return view('peserta-aktif.index', compact('data', 'tahunList', 'tahunAktif', 'selectedData'));
+        return view('peserta-aktif.index', compact('data', 'kompetensiList', 'kelasList', 'kompetensiFilter', 'kelasFilter'));
     }
 
     public function destroy($id)

@@ -1,57 +1,57 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Jumlah Peserta Didik Aktif')
+@section('title', 'Peserta Didik Aktif')
 
 @section('content')
-    {{-- Tombol Upload CSV --}}
-    <div class="flex justify-end mb-4">
-        <a href="{{ route('peserta-aktif.import.form') }}"
-           class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">
-            Upload CSV
-        </a>
-    </div>
-
-    {{-- Bagian 1: Filter Tahun Ajaran --}}
-    <div class="flex flex-wrap items-center gap-2 mb-6">
-        <span class="text-sm font-medium text-gray-600">Tahun Ajaran:</span>
-        <a href="{{ route('peserta-aktif.index') }}"
-           class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                  {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-            Semua
-        </a>
-        @foreach ($tahunList as $thn)
-            <a href="{{ route('peserta-aktif.index', ['tahun' => $thn]) }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                      {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                {{ $thn }}
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2">
+            <span class="text-sm font-medium text-gray-600">Total: {{ $data->total() }} siswa</span>
+        </div>
+        <div class="flex gap-2">
+            <a href="{{ route('peserta-aktif.import-excel.form') }}"
+               class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">
+                Upload Excel Dapodik
             </a>
-        @endforeach
-    </div>
-
-    {{-- Bagian 2: Widget Summary --}}
-    @php
-        $item = $selectedData;
-    @endphp
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-orange-100 rounded-lg shadow-md p-5 border-l-4 border-orange-500">
-            <p class="text-sm font-medium text-orange-700">Kelas X</p>
-            <p class="text-3xl font-bold text-orange-800 mt-1">{{ $item?->jumlah_kelas_x ?? 0 }}</p>
-        </div>
-        <div class="bg-blue-100 rounded-lg shadow-md p-5 border-l-4 border-blue-500">
-            <p class="text-sm font-medium text-blue-700">Kelas XI</p>
-            <p class="text-3xl font-bold text-blue-800 mt-1">{{ $item?->jumlah_kelas_xi ?? 0 }}</p>
-        </div>
-        <div class="bg-green-100 rounded-lg shadow-md p-5 border-l-4 border-green-500">
-            <p class="text-sm font-medium text-green-700">Kelas XII</p>
-            <p class="text-3xl font-bold text-green-800 mt-1">{{ $item?->jumlah_kelas_xii ?? 0 }}</p>
-        </div>
-        <div class="bg-purple-100 rounded-lg shadow-md p-5 border-l-4 border-purple-500">
-            <p class="text-sm font-medium text-purple-700">Total</p>
-            <p class="text-3xl font-bold text-purple-800 mt-1">{{ $item?->total ?? 0 }}</p>
         </div>
     </div>
 
-    {{-- Bagian 3: Tabel Riwayat --}}
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <form method="GET" action="{{ route('peserta-aktif.index') }}" class="flex flex-wrap items-end gap-3">
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Konsentrasi Keahlian</label>
+                <select name="konsentrasi"
+                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua</option>
+                    @foreach ($kompetensiList as $komp)
+                        <option value="{{ $komp }}" {{ $kompetensiFilter === $komp ? 'selected' : '' }}>{{ $komp }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Kelas</label>
+                <select name="kelas"
+                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua</option>
+                    @foreach ($kelasList as $kls)
+                        <option value="{{ $kls }}" {{ $kelasFilter === $kls ? 'selected' : '' }}>{{ $kls }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="submit"
+                        class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
+                    Filter
+                </button>
+                <a href="{{ route('peserta-aktif.index') }}"
+                   class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-300 transition">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
     @if ($data->isEmpty())
         <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
             Belum ada data peserta didik aktif.
@@ -62,11 +62,10 @@
                 <thead class="bg-gray-50 border-b">
                     <tr>
                         <th class="px-4 py-3 font-medium text-gray-600">No</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Tahun Ajaran</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas X</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas XI</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas XII</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Total</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">NISN</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Nama</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Konsentrasi Keahlian</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Kelas</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Aksi</th>
                     </tr>
                 </thead>
@@ -74,14 +73,13 @@
                     @foreach ($data as $item)
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">{{ $data->firstItem() + $loop->index }}</td>
-                            <td class="px-4 py-3">{{ $item->tahun_ajaran }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_x }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_xi }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_xii }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $item->total }}</td>
+                            <td class="px-4 py-3">{{ $item->nisn }}</td>
+                            <td class="px-4 py-3 font-medium">{{ $item->nama }}</td>
+                            <td class="px-4 py-3">{{ $item->konsentrasi_keahlian }}</td>
+                            <td class="px-4 py-3">{{ $item->kelas }}</td>
                             <td class="px-4 py-3">
                                 <form method="POST" action="{{ route('peserta-aktif.destroy', $item->id) }}"
-                                      onsubmit="return confirm('Hapus data tahun ajaran {{ $item->tahun_ajaran }}?')">
+                                      onsubmit="return confirm('Hapus data {{ $item->nama }}?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">

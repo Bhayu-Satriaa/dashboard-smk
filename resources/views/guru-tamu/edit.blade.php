@@ -12,6 +12,24 @@
 
             <div class="space-y-4">
                 <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Guru Tamu</label>
+                    <input type="text" name="nama_guru_tamu" value="{{ old('nama_guru_tamu', $data->nama_guru_tamu) }}"
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('nama_guru_tamu') border-red-500 @enderror">
+                    @error('nama_guru_tamu')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tahun</label>
+                    <input type="number" name="tahun" value="{{ old('tahun', $data->tahun) }}" min="2000" max="2100"
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('tahun') border-red-500 @enderror">
+                    @error('tahun')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Kebutuhan Guru Tamu</label>
                     <textarea name="kebutuhan_guru_tamu" rows="3"
                               class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('kebutuhan_guru_tamu') border-red-500 @enderror">{{ old('kebutuhan_guru_tamu', $data->kebutuhan_guru_tamu) }}</textarea>

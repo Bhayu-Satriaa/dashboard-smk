@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DataIndustri;
 use App\Models\PesertaDidikPkl;
 use Illuminate\Http\Request;
 
@@ -31,7 +32,8 @@ class PesertaDidikPklController extends Controller
             'total' => (clone $querySummary)->count(),
         ];
 
-        $peserta = $query->orderBy('created_at', 'desc')
+        $peserta = $query->with('dataIndustri')
+                    ->orderBy('created_at', 'desc')
                     ->paginate(15)
                     ->appends(['tahun' => $tahunAktif]);
 
@@ -40,7 +42,11 @@ class PesertaDidikPklController extends Controller
 
     public function create()
     {
-        return view('peserta-pkl.create');
+        $industriList = DataIndustri::where('npsn', auth()->user()->npsn)
+                            ->orderBy('nama_industri')
+                            ->get();
+
+        return view('peserta-pkl.create', compact('industriList'));
     }
 
     public function store(Request $request)
@@ -49,15 +55,19 @@ class PesertaDidikPklController extends Controller
             'nama_peserta' => 'required|string|max:120',
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
-            'nama_industri' => 'required|string|max:150',
+            'data_industri_id' => 'required|exists:data_industri,id',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'tahun_pelajaran' => 'required|integer|min:2023|max:2026',
             'status' => 'required|in:Belum Mulai,Sedang Berjalan,Selesai',
         ]);
 
+        $industri = DataIndustri::where('npsn', auth()->user()->npsn)
+                        ->findOrFail($validated['data_industri_id']);
+
         $data = new PesertaDidikPkl($validated);
         $data->npsn = auth()->user()->npsn;
+        $data->nama_industri = $industri->nama_industri;
         $data->save();
 
         return redirect('/peserta-pkl')
@@ -69,7 +79,11 @@ class PesertaDidikPklController extends Controller
         $data = PesertaDidikPkl::where('npsn', auth()->user()->npsn)
                     ->findOrFail($id);
 
-        return view('peserta-pkl.edit', compact('data'));
+        $industriList = DataIndustri::where('npsn', auth()->user()->npsn)
+                            ->orderBy('nama_industri')
+                            ->get();
+
+        return view('peserta-pkl.edit', compact('data', 'industriList'));
     }
 
     public function update(Request $request, $id)
@@ -78,17 +92,21 @@ class PesertaDidikPklController extends Controller
             'nama_peserta' => 'required|string|max:120',
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
-            'nama_industri' => 'required|string|max:150',
+            'data_industri_id' => 'required|exists:data_industri,id',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'tahun_pelajaran' => 'required|integer|min:2023|max:2026',
             'status' => 'required|in:Belum Mulai,Sedang Berjalan,Selesai',
         ]);
 
+        $industri = DataIndustri::where('npsn', auth()->user()->npsn)
+                        ->findOrFail($validated['data_industri_id']);
+
         $data = PesertaDidikPkl::where('npsn', auth()->user()->npsn)
                     ->findOrFail($id);
 
         $data->fill($validated);
+        $data->nama_industri = $industri->nama_industri;
         $data->save();
 
         return redirect('/peserta-pkl')

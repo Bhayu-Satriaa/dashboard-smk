@@ -1,51 +1,47 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Jumlah Peserta Didik Berhenti')
+@section('title', 'Peserta Didik Berhenti')
 
 @section('content')
-    <div class="flex justify-end mb-4">
-        <a href="{{ route('peserta-berhenti.import.form') }}"
-           class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">
-            Upload CSV
-        </a>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2 mb-6">
-        <span class="text-sm font-medium text-gray-600">Tahun Ajaran:</span>
-        <a href="{{ route('peserta-berhenti.index') }}"
-           class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                  {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-            Semua
-        </a>
-        @foreach ($tahunList as $thn)
-            <a href="{{ route('peserta-berhenti.index', ['tahun' => $thn]) }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                      {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                {{ $thn }}
-            </a>
-        @endforeach
-    </div>
-
-    @php
-        $item = $selectedData;
-    @endphp
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-orange-100 rounded-lg shadow-md p-5 border-l-4 border-orange-500">
-            <p class="text-sm font-medium text-orange-700">Kelas X</p>
-            <p class="text-3xl font-bold text-orange-800 mt-1">{{ $item?->jumlah_kelas_x ?? 0 }}</p>
+        <div class="bg-red-100 rounded-lg shadow-md p-5 border-l-4 border-red-500">
+            <p class="text-sm font-medium text-red-700">Berhenti</p>
+            <p class="text-3xl font-bold text-red-800 mt-1">{{ $summary['berhenti'] }}</p>
+        </div>
+        <div class="bg-yellow-100 rounded-lg shadow-md p-5 border-l-4 border-yellow-500">
+            <p class="text-sm font-medium text-yellow-700">Keluar</p>
+            <p class="text-3xl font-bold text-yellow-800 mt-1">{{ $summary['keluar'] }}</p>
         </div>
         <div class="bg-blue-100 rounded-lg shadow-md p-5 border-l-4 border-blue-500">
-            <p class="text-sm font-medium text-blue-700">Kelas XI</p>
-            <p class="text-3xl font-bold text-blue-800 mt-1">{{ $item?->jumlah_kelas_xi ?? 0 }}</p>
-        </div>
-        <div class="bg-green-100 rounded-lg shadow-md p-5 border-l-4 border-green-500">
-            <p class="text-sm font-medium text-green-700">Kelas XII</p>
-            <p class="text-3xl font-bold text-green-800 mt-1">{{ $item?->jumlah_kelas_xii ?? 0 }}</p>
+            <p class="text-sm font-medium text-blue-700">Pindah</p>
+            <p class="text-3xl font-bold text-blue-800 mt-1">{{ $summary['pindah'] }}</p>
         </div>
         <div class="bg-purple-100 rounded-lg shadow-md p-5 border-l-4 border-purple-500">
             <p class="text-sm font-medium text-purple-700">Total</p>
-            <p class="text-3xl font-bold text-purple-800 mt-1">{{ $item?->total ?? 0 }}</p>
+            <p class="text-3xl font-bold text-purple-800 mt-1">{{ $summary['total'] }}</p>
         </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-center gap-2">
+            <span class="text-sm font-medium text-gray-600">Tahun:</span>
+            <a href="{{ route('peserta-berhenti.index') }}"
+               class="px-3 py-1.5 rounded-md text-sm font-medium transition
+                      {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                Semua
+            </a>
+            @foreach ($tahunList as $thn)
+                <a href="{{ route('peserta-berhenti.index', ['tahun' => $thn]) }}"
+                   class="px-3 py-1.5 rounded-md text-sm font-medium transition
+                          {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
+                    {{ $thn }}
+                </a>
+            @endforeach
+        </div>
+        <a href="{{ route('peserta-berhenti.create') }}"
+           class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
+            + Tambah Data
+        </a>
     </div>
 
     @if ($data->isEmpty())
@@ -58,11 +54,12 @@
                 <thead class="bg-gray-50 border-b">
                     <tr>
                         <th class="px-4 py-3 font-medium text-gray-600">No</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Nama Peserta</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Kelas</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Konsentrasi</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Alasan</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Tahun Ajaran</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas X</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas XI</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas XII</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Total</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Status</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Aksi</th>
                     </tr>
                 </thead>
@@ -70,14 +67,28 @@
                     @foreach ($data as $item)
                         <tr class="hover:bg-gray-50">
                             <td class="px-4 py-3">{{ $data->firstItem() + $loop->index }}</td>
+                            <td class="px-4 py-3">{{ $item->nama_peserta }}</td>
+                            <td class="px-4 py-3">{{ $item->kelas }}</td>
+                            <td class="px-4 py-3">{{ $item->konsentrasi_keahlian }}</td>
+                            <td class="px-4 py-3">{{ $item->alasan }}</td>
                             <td class="px-4 py-3">{{ $item->tahun_ajaran }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_x }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_xi }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_kelas_xii }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $item->total }}</td>
                             <td class="px-4 py-3">
+                                @php
+                                    $badge = match($item->status) {
+                                        'Berhenti' => 'bg-red-100 text-red-800',
+                                        'Keluar' => 'bg-yellow-100 text-yellow-800',
+                                        'Pindah' => 'bg-blue-100 text-blue-800',
+                                    };
+                                @endphp
+                                <span class="px-2 py-1 rounded-full text-xs font-medium {{ $badge }}">
+                                    {{ $item->status }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 flex gap-2">
+                                <a href="{{ route('peserta-berhenti.edit', $item->id) }}"
+                                   class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</a>
                                 <form method="POST" action="{{ route('peserta-berhenti.destroy', $item->id) }}"
-                                      onsubmit="return confirm('Hapus data tahun ajaran {{ $item->tahun_ajaran }}?')">
+                                      onsubmit="return confirm('Hapus data ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">

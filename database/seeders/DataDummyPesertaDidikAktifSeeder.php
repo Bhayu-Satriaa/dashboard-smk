@@ -31,30 +31,38 @@ class DataDummyPesertaDidikAktifSeeder extends Seeder
         $this->command->info(count($sekolahBaru) . ' sekolah tambahan berhasil di-seed.');
 
         $allNpsn = DB::table('tabel_sekolah')->pluck('NPSN')->toArray();
-        $tahunAjaran = [];
-        for ($y = 2018; $y <= 2025; $y++) {
-            $tahunAjaran[] = $y . '/' . ($y + 1);
-        }
+
+        $konsentrasi = [
+            'Teknik Komputer & Jaringan', 'Rekayasa Perangkat Lunak', 'Multimedia',
+            'Akuntansi', 'Administrasi Perkantoran', 'Pemasaran',
+            'Tata Boga', 'Tata Busana', 'Teknik Kendaraan Ringan', 'Teknik Sepeda Motor',
+        ];
+
+        $namaDepan = ['Ahmad', 'Budi', 'Citra', 'Dewi', 'Eko', 'Fitri', 'Gilang', 'Hana', 'Indra', 'Joko',
+            'Kartika', 'Lestari', 'Muhammad', 'Nina', 'Omar', 'Putri', 'Rizky', 'Sari', 'Tono', 'Ulya'];
+        $namaBelakang = ['Pratama', 'Wijaya', 'Sari', 'Putra', 'Utami', 'Setiawan', 'Lestari', 'Kurniawan',
+            'Rahayu', 'Saputra', 'Anggraini', 'Permana', 'Handayani', 'Nugroho', 'Wulandari'];
 
         $records = [];
         $now = now();
 
         foreach ($allNpsn as $npsn) {
-            foreach ($tahunAjaran as $ta) {
-                $records[] = [
-                    'npsn' => $npsn,
-                    'tahun_ajaran' => $ta,
-                    'jumlah_kelas_x' => rand(80, 200),
-                    'jumlah_kelas_xi' => rand(70, 180),
-                    'jumlah_kelas_xii' => rand(60, 160),
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
+            $namaSiswa = $namaDepan[array_rand($namaDepan)] . ' ' . $namaBelakang[array_rand($namaBelakang)];
+            $nisn = str_pad(mt_rand(1000000000, 9999999999), 10, '0', STR_PAD_LEFT);
+            $kelas = ['X', 'XI', 'XII'][array_rand(['X', 'XI', 'XII'])];
+            $konst = $konsentrasi[array_rand($konsentrasi)];
+            $rombel = $kelas . ' ' . $konst . ' ' . mt_rand(1, 5);
 
-                if (count($records) >= 800) {
-                    break 2;
-                }
-            }
+            $records[] = [
+                'npsn' => $npsn,
+                'nisn' => $nisn,
+                'nama' => $namaSiswa,
+                'konsentrasi_keahlian' => $konst,
+                'kelas' => $kelas,
+                'rombel' => $rombel,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
         DB::table('peserta_didik_aktif')->insertOrIgnore($records);

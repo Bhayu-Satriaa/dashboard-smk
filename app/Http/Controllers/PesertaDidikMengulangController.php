@@ -10,7 +10,6 @@ class PesertaDidikMengulangController extends Controller
     public function index(Request $request)
     {
         $npsn = auth()->user()->npsn;
-
         $tahunAktif = $request->query('tahun');
 
         $query = PesertaDidikMengulang::where('npsn', $npsn);
@@ -19,33 +18,93 @@ class PesertaDidikMengulangController extends Controller
             $query->where('tahun_ajaran', $tahunAktif);
         }
 
-        $data = $query->orderBy('tahun_ajaran', 'desc')
-                    ->paginate(10)
-                    ->appends(['tahun' => $tahunAktif]);
+        $querySummary = clone $query;
+
+        $statusCounts = $querySummary
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $summary = [
+            'mengulang' => $statusCounts['Mengulang'] ?? 0,
+            'lulus' => $statusCounts['Lulus'] ?? 0,
+            'total' => (clone $querySummary)->count(),
+        ];
 
         $tahunList = PesertaDidikMengulang::where('npsn', $npsn)
+                        ->selectRaw('DISTINCT tahun_ajaran')
                         ->orderBy('tahun_ajaran', 'desc')
-                        ->pluck('tahun_ajaran')
-                        ->unique()
-                        ->values()
-                        ->toArray();
+                        ->pluck('tahun_ajaran');
 
-        $selectedData = null;
-        if ($data->isNotEmpty()) {
-            $selectedData = $data->first();
-        }
+        $data = $query->orderBy('tahun_ajaran', 'desc')
+                    ->orderBy('created_at', 'desc')
+                    ->paginate(15)
+                    ->appends(['tahun' => $tahunAktif]);
 
-        return view('peserta-mengulang.index', compact('data', 'tahunList', 'tahunAktif', 'selectedData'));
+        return view('peserta-mengulang.index', compact('data', 'summary', 'tahunList', 'tahunAktif'));
+    }
+
+    public function create()
+    {
+        return view('peserta-mengulang.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'nama_peserta' => 'required|string|max:120',
+            'kelas' => 'required|string|max:20',
+            'konsentrasi_keahlian' => 'required|string|max:180',
+            'alasan' => 'required|string',
+            'tahun_ajaran' => 'required|integer|min:2023|max:2026',
+            'status' => 'required|in:Mengulang,Lulus',
+        ]);
+
+        $data = new PesertaDidikMengulang($validated);
+        $data->npsn = auth()->user()->npsn;
+        $data->save();
+
+        return redirect('/peserta-mengulang')
+            ->with('success', 'Data peserta didik mengulang berhasil ditambahkan.');
+    }
+
+    public function edit($id)
+    {
+        $data = PesertaDidikMengulang::where('npsn', auth()->user()->npsn)
+                    ->findOrFail($id);
+
+        return view('peserta-mengulang.edit', compact('data'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'nama_peserta' => 'required|string|max:120',
+            'kelas' => 'required|string|max:20',
+            'konsentrasi_keahlian' => 'required|string|max:180',
+            'alasan' => 'required|string',
+            'tahun_ajaran' => 'required|integer|min:2023|max:2026',
+            'status' => 'required|in:Mengulang,Lulus',
+        ]);
+
+        $data = PesertaDidikMengulang::where('npsn', auth()->user()->npsn)
+                    ->findOrFail($id);
+
+        $data->fill($validated);
+        $data->save();
+
+        return redirect('/peserta-mengulang')
+            ->with('success', 'Data peserta didik mengulang berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
-        $item = PesertaDidikMengulang::where('npsn', auth()->user()->npsn)
+        $data = PesertaDidikMengulang::where('npsn', auth()->user()->npsn)
                     ->findOrFail($id);
 
-        $item->delete();
+        $data->delete();
 
-        return redirect()->route('peserta-mengulang.index')
-            ->with('success', 'Data berhasil dihapus.');
+        return redirect('/peserta-mengulang')
+            ->with('success', 'Data peserta didik mengulang berhasil dihapus.');
     }
 }

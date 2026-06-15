@@ -56,7 +56,7 @@
             ],
         ];
         $directMenus = [
-            ['label' => 'Alumni Bekerja', 'route' => 'alumni-bekerja.index', 'prefix' => 'alumni-bekerja.*'],
+            ['label' => 'Data Penelusuran Lulusan', 'route' => 'alumni-bekerja.index', 'prefix' => 'alumni-bekerja.*'],
         ];
     @endphp
 

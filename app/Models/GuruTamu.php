@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 
 #[Fillable([
+    'nama_guru_tamu',
+    'tahun',
     'kebutuhan_guru_tamu',
     'jumlah_guru_tamu',
     'jumlah_capaian_pembelajaran',

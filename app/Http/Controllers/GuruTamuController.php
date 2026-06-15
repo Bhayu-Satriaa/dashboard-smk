@@ -7,13 +7,24 @@ use Illuminate\Http\Request;
 
 class GuruTamuController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = GuruTamu::where('npsn', auth()->user()->npsn)
+        $query = GuruTamu::where('npsn', auth()->user()->npsn);
+
+        if ($request->filled('tahun')) {
+            $query->where('tahun', $request->tahun);
+        }
+
+        $data = $query->orderBy('tahun', 'desc')
                     ->orderBy('created_at', 'desc')
                     ->get();
 
-        return view('guru-tamu.index', compact('data'));
+        $tahunList = GuruTamu::where('npsn', auth()->user()->npsn)
+                    ->selectRaw('DISTINCT tahun')
+                    ->orderBy('tahun', 'desc')
+                    ->pluck('tahun');
+
+        return view('guru-tamu.index', compact('data', 'tahunList'));
     }
 
     public function create()
@@ -24,6 +35,8 @@ class GuruTamuController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'nama_guru_tamu' => 'required|string|max:150',
+            'tahun' => 'required|digits:4|integer|min:2000|max:2100',
             'kebutuhan_guru_tamu' => 'required|string',
             'jumlah_guru_tamu' => 'required|integer|min:1',
             'jumlah_capaian_pembelajaran' => 'required|integer|min:0',
@@ -49,6 +62,8 @@ class GuruTamuController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
+            'nama_guru_tamu' => 'required|string|max:150',
+            'tahun' => 'required|digits:4|integer|min:2000|max:2100',
             'kebutuhan_guru_tamu' => 'required|string',
             'jumlah_guru_tamu' => 'required|integer|min:1',
             'jumlah_capaian_pembelajaran' => 'required|integer|min:0',
