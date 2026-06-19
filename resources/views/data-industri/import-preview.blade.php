@@ -25,9 +25,10 @@
                     <tr>
                         <th class="px-4 py-3 font-medium text-gray-600">No</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Nama Industri</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Bidang Usaha</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Alamat</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Kelurahan</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Kab/Kota</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Provinsi</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Email</th>
                         <th class="px-4 py-3 font-medium text-gray-600">No Telepon</th>
                     </tr>
@@ -37,9 +38,10 @@
                         <tr class="bg-green-50/50">
                             <td class="px-4 py-3">{{ $i + 1 }}</td>
                             <td class="px-4 py-3">{{ $row['nama_industri'] }}</td>
+                            <td class="px-4 py-3">{{ $row['bidang_usaha'] ?? '-' }}</td>
                             <td class="px-4 py-3">{{ $row['alamat_industri'] }}</td>
+                            <td class="px-4 py-3">{{ $row['kelurahan'] ?? '-' }}</td>
                             <td class="px-4 py-3">{{ $row['kab_kota'] }}</td>
-                            <td class="px-4 py-3">{{ $row['provinsi'] }}</td>
                             <td class="px-4 py-3">{{ $row['email_industri'] ?? '-' }}</td>
                             <td class="px-4 py-3">{{ $row['no_telepon_industri'] ?? '-' }}</td>
                         </tr>

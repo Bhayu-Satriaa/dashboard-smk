@@ -21,10 +21,10 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('npsn')
-                ->references('NPSN')
-                ->on('tabel_sekolah')
-                ->onUpdate('cascade')
-                ->onDelete('cascade');
+                  ->references('NPSN')
+                  ->on('tabel_sekolah')
+                  ->onUpdate('cascade')
+                  ->onDelete('cascade');
         });
     }
 

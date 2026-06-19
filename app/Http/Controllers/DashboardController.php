@@ -2,12 +2,78 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AlumniBekerja;
+use App\Models\DataIndustri;
+use App\Models\GuruMagangIndustri;
+use App\Models\GuruTamu;
+use App\Models\PesertaDidikAktif;
+use App\Models\PesertaDidikBerhenti;
+use App\Models\PesertaDidikMengulang;
+use App\Models\PesertaDidikPkl;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        return view('dashboard');
+        $npsn = auth()->user()->npsn;
+
+        $countAktif = PesertaDidikAktif::where('npsn', $npsn)->count();
+        $countPkl = PesertaDidikPkl::where('npsn', $npsn)->count();
+        $countMengulang = PesertaDidikMengulang::where('npsn', $npsn)->count();
+        $countBerhenti = PesertaDidikBerhenti::where('npsn', $npsn)->count();
+        $countIndustri = DataIndustri::where('npsn', $npsn)->count();
+        $countGuruMagang = GuruMagangIndustri::where('npsn', $npsn)->count();
+        $countGuruTamu = GuruTamu::where('npsn', $npsn)->count();
+
+        $alumniStats = $this->hitungStatistikAlumni($npsn);
+
+        $pklStats = [
+            'belum_mulai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Belum Mulai')->count(),
+            'sedang_berjalan' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Sedang Berjalan')->count(),
+            'selesai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Selesai')->count(),
+        ];
+
+        $recentPkl = PesertaDidikPkl::where('npsn', $npsn)->latest()->take(5)->get();
+        $recentAlumni = AlumniBekerja::where('npsn', $npsn)->latest()->take(5)->get();
+        $recentIndustri = DataIndustri::where('npsn', $npsn)->latest()->take(5)->get();
+
+        return view('dashboard', compact(
+            'countAktif', 'countPkl', 'countMengulang', 'countBerhenti',
+            'countIndustri', 'countGuruMagang', 'countGuruTamu',
+            'alumniStats', 'pklStats',
+            'recentPkl', 'recentAlumni', 'recentIndustri',
+        ));
+    }
+
+    private function hitungStatistikAlumni(string $npsn): array
+    {
+        $query = AlumniBekerja::where('npsn', $npsn);
+        $total = (clone $query)->count();
+
+        if ($total === 0) {
+            return [
+                'total' => 0,
+                'bekerja' => 0, 'kuliah' => 0, 'wirausaha' => 0, 'pengangguran' => 0,
+                'persen_bekerja' => 0, 'persen_kuliah' => 0, 'persen_wirausaha' => 0, 'persen_pengangguran' => 0,
+            ];
+        }
+
+        $bekerja = (clone $query)->whereIn('status', ['Bekerja', 'Melanjutkan Studi sambil Bekerja'])->count();
+        $kuliah = (clone $query)->whereIn('status', ['Melanjutkan Studi', 'Melanjutkan Studi sambil Bekerja', 'Melanjutkan Studi sambil Wirausaha'])->count();
+        $wirausaha = (clone $query)->whereIn('status', ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha'])->count();
+        $pengangguran = (clone $query)->where('status', 'Pengangguran')->count();
+
+        return [
+            'total' => $total,
+            'bekerja' => $bekerja,
+            'kuliah' => $kuliah,
+            'wirausaha' => $wirausaha,
+            'pengangguran' => $pengangguran,
+            'persen_bekerja' => round($bekerja / $total * 100, 1),
+            'persen_kuliah' => round($kuliah / $total * 100, 1),
+            'persen_wirausaha' => round($wirausaha / $total * 100, 1),
+            'persen_pengangguran' => round($pengangguran / $total * 100, 1),
+        ];
     }
 }

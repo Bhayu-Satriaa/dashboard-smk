@@ -45,7 +45,7 @@ class DataIndustriImportController extends Controller
             return back()->withErrors(['file' => 'Header CSV tidak ditemukan.']);
         }
 
-        $expected = ['nama_industri', 'alamat_industri', 'kab_kota', 'provinsi', 'email_industri', 'no_telepon_industri'];
+        $expected = ['nama_industri', 'bidang_usaha', 'alamat_industri', 'kelurahan', 'kab_kota', 'provinsi', 'email_industri', 'no_telepon_industri'];
 
         if ($header !== $expected) {
             fclose($handle);
@@ -75,11 +75,11 @@ class DataIndustriImportController extends Controller
                 continue;
             }
 
-            while (count($line) < 6) {
+            while (count($line) < 8) {
                 $line[] = '';
             }
 
-            $row = array_combine($expected, array_slice($line, 0, 6));
+            $row = array_combine($expected, array_slice($line, 0, 8));
             $rowErrors = [];
 
             if (empty($row['nama_industri'])) {
@@ -155,7 +155,9 @@ class DataIndustriImportController extends Controller
             $insert[] = [
                 'npsn' => $npsn,
                 'nama_industri' => $row['nama_industri'],
+                'bidang_usaha' => $row['bidang_usaha'] ?: null,
                 'alamat_industri' => $row['alamat_industri'],
+                'kelurahan' => $row['kelurahan'] ?: null,
                 'kab_kota' => $row['kab_kota'],
                 'provinsi' => $row['provinsi'],
                 'email_industri' => $row['email_industri'],

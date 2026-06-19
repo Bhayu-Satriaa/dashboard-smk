@@ -1,3 +1,3 @@
-nama_industri,alamat_industri,kab_kota,provinsi,email_industri,no_telepon_industri
-PT Teknologi Nusantara,Jl. Merdeka No. 45,Jakarta Pusat,DKI Jakarta,hrd@teknus.co.id,021-5551234
-CV Karya Mandiri,Jl. Ahmad Yani No. 12,Samarinda,Kalimantan Timur,info@karyamandiri.com,0541-732456
+nama_industri,bidang_usaha,alamat_industri,kelurahan,kab_kota,provinsi,email_industri,no_telepon_industri
+PT Teknologi Nusantara,Telekomunikasi,Jl. Merdeka No. 45,Menteng,Jakarta Pusat,DKI Jakarta,hrd@teknus.co.id,021-5551234
+CV Karya Mandiri,Konstruksi,Jl. Ahmad Yani No. 12,Sungai Pinang Luar,Samarinda,Kalimantan Timur,info@karyamandiri.com,0541-732456

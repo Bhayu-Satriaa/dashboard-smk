@@ -11,11 +11,30 @@ class PesertaDidikPklController extends Controller
     public function index(Request $request)
     {
         $tahunAktif = $request->query('tahun');
+        $search = $request->query('search');
+        $konsentrasiFilter = $request->query('konsentrasi');
+        $statusFilter = $request->query('status');
 
         $query = PesertaDidikPkl::where('npsn', auth()->user()->npsn);
 
         if ($tahunAktif) {
             $query->where('tahun_pelajaran', $tahunAktif);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_peserta', 'like', "%{$search}%")
+                  ->orWhere('nama_industri', 'like', "%{$search}%")
+                  ->orWhere('nama_pembimbing_1', 'like', "%{$search}%");
+            });
+        }
+
+        if ($konsentrasiFilter) {
+            $query->where('konsentrasi_keahlian', $konsentrasiFilter);
+        }
+
+        if ($statusFilter) {
+            $query->where('status', $statusFilter);
         }
 
         $querySummary = clone $query;
@@ -32,12 +51,25 @@ class PesertaDidikPklController extends Controller
             'total' => (clone $querySummary)->count(),
         ];
 
+        $konsentrasiList = PesertaDidikPkl::where('npsn', auth()->user()->npsn)
+                            ->distinct()
+                            ->pluck('konsentrasi_keahlian')
+                            ->filter()
+                            ->sort()
+                            ->values()
+                            ->toArray();
+
         $peserta = $query->with('dataIndustri')
                     ->orderBy('created_at', 'desc')
                     ->paginate(15)
-                    ->appends(['tahun' => $tahunAktif]);
+                    ->appends([
+                        'tahun' => $tahunAktif,
+                        'search' => $search,
+                        'konsentrasi' => $konsentrasiFilter,
+                        'status' => $statusFilter,
+                    ]);
 
-        return view('peserta-pkl.index', compact('peserta', 'summary', 'tahunAktif'));
+        return view('peserta-pkl.index', compact('peserta', 'summary', 'tahunAktif', 'search', 'konsentrasiFilter', 'statusFilter', 'konsentrasiList'));
     }
 
     public function create()
@@ -56,6 +88,8 @@ class PesertaDidikPklController extends Controller
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
             'data_industri_id' => 'required|exists:data_industri,id',
+            'nama_pembimbing_1' => 'nullable|string|max:120',
+            'nama_pembimbing_2' => 'nullable|string|max:120',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'tahun_pelajaran' => 'required|integer|min:2023|max:2026',
@@ -93,6 +127,8 @@ class PesertaDidikPklController extends Controller
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
             'data_industri_id' => 'required|exists:data_industri,id',
+            'nama_pembimbing_1' => 'nullable|string|max:120',
+            'nama_pembimbing_2' => 'nullable|string|max:120',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'tahun_pelajaran' => 'required|integer|min:2023|max:2026',

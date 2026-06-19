@@ -16,15 +16,31 @@ class DataIndustriController extends Controller
         $this->blob = app(VercelBlobService::class);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $data = DataIndustri::where('npsn', auth()->user()->npsn)
-                    ->orderBy('created_at', 'desc')
-                    ->get();
+        $search = $request->query('search');
+
+        $query = DataIndustri::where('npsn', auth()->user()->npsn);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_industri', 'like', "%{$search}%")
+                  ->orWhere('bidang_usaha', 'like', "%{$search}%")
+                  ->orWhere('alamat_industri', 'like', "%{$search}%")
+                  ->orWhere('kelurahan', 'like', "%{$search}%")
+                  ->orWhere('kab_kota', 'like', "%{$search}%")
+                  ->orWhere('email_industri', 'like', "%{$search}%")
+                  ->orWhere('no_telepon_industri', 'like', "%{$search}%");
+            });
+        }
+
+        $data = $query->orderBy('nama_industri', 'asc')
+                    ->paginate(15)
+                    ->appends(['search' => $search]);
 
         $blobAvailable = $this->blob->isAvailable();
 
-        return view('data-industri.index', compact('data', 'blobAvailable'));
+        return view('data-industri.index', compact('data', 'blobAvailable', 'search'));
     }
 
     public function create()
@@ -36,7 +52,9 @@ class DataIndustriController extends Controller
     {
         $validated = $request->validate([
             'nama_industri' => 'required|string|max:150',
+            'bidang_usaha' => 'nullable|string|max:150',
             'alamat_industri' => 'required|string',
+            'kelurahan' => 'nullable|string|max:80',
             'kab_kota' => 'required|string|max:80',
             'provinsi' => 'required|string|max:80',
             'email_industri' => 'nullable|email|max:120',
@@ -71,7 +89,9 @@ class DataIndustriController extends Controller
     {
         $validated = $request->validate([
             'nama_industri' => 'required|string|max:150',
+            'bidang_usaha' => 'nullable|string|max:150',
             'alamat_industri' => 'required|string',
+            'kelurahan' => 'nullable|string|max:80',
             'kab_kota' => 'required|string|max:80',
             'provinsi' => 'required|string|max:80',
             'email_industri' => 'nullable|email|max:120',

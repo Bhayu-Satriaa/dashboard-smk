@@ -19,7 +19,9 @@
                 </thead>
                 <tbody>
                     <tr><td class="px-3 py-2 border">nama_industri</td><td class="px-3 py-2 border">Nama industri / perusahaan</td><td class="px-3 py-2 border"><span class="text-red-600 font-medium">Wajib</span></td></tr>
+                    <tr><td class="px-3 py-2 border">bidang_usaha</td><td class="px-3 py-2 border">Bidang usaha industri</td><td class="px-3 py-2 border text-gray-500">Opsional</td></tr>
                     <tr><td class="px-3 py-2 border">alamat_industri</td><td class="px-3 py-2 border">Alamat lengkap industri</td><td class="px-3 py-2 border"><span class="text-red-600 font-medium">Wajib</span></td></tr>
+                    <tr><td class="px-3 py-2 border">kelurahan</td><td class="px-3 py-2 border">Kelurahan / Desa</td><td class="px-3 py-2 border text-gray-500">Opsional</td></tr>
                     <tr><td class="px-3 py-2 border">kab_kota</td><td class="px-3 py-2 border">Kabupaten / Kota</td><td class="px-3 py-2 border"><span class="text-red-600 font-medium">Wajib</span></td></tr>
                     <tr><td class="px-3 py-2 border">provinsi</td><td class="px-3 py-2 border">Provinsi</td><td class="px-3 py-2 border"><span class="text-red-600 font-medium">Wajib</span></td></tr>
                     <tr><td class="px-3 py-2 border">email_industri</td><td class="px-3 py-2 border">Email industri (jika ada)</td><td class="px-3 py-2 border text-gray-500">Opsional</td></tr>

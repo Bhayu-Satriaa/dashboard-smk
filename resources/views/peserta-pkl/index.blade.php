@@ -23,26 +23,9 @@
         </div>
     </div>
 
-    {{-- Bagian 2: Filter & Tombol Tambah --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-gray-600">Tahun:</span>
-            @php
-                $tahunList = ['2023', '2024', '2025', '2026'];
-            @endphp
-            <a href="{{ route('peserta-pkl.index') }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                      {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                Semua
-            </a>
-            @foreach ($tahunList as $thn)
-                <a href="{{ route('peserta-pkl.index', ['tahun' => $thn]) }}"
-                   class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                          {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                    {{ $thn }}
-                </a>
-            @endforeach
-        </div>
+    {{-- Bagian 2: Tombol Tambah --}}
+    <div class="flex items-center justify-between gap-3 mb-4">
+        <span class="text-sm font-medium text-gray-600">Menampilkan {{ $peserta->firstItem() ?? 0 }}-{{ $peserta->lastItem() ?? 0 }} dari {{ $peserta->total() }} data</span>
         <div class="flex items-center gap-2">
             <a href="{{ route('peserta-pkl.create') }}"
                class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
@@ -53,6 +36,58 @@
                 Upload CSV
             </a>
         </div>
+    </div>
+
+    {{-- Bagian 3: Filter --}}
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <form method="GET" action="{{ route('peserta-pkl.index') }}" class="flex flex-wrap items-end gap-3">
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs font-medium text-gray-500 mb-1">Cari</label>
+                <input type="text" name="search" value="{{ $search ?? '' }}"
+                       placeholder="Cari nama peserta, industri, atau pembimbing..."
+                       class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Tahun</label>
+                <select name="tahun"
+                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua</option>
+                    @foreach (['2023', '2024', '2025', '2026'] as $thn)
+                        <option value="{{ $thn }}" {{ ($tahunAktif ?? '') == $thn ? 'selected' : '' }}>{{ $thn }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Konsentrasi</label>
+                <select name="konsentrasi"
+                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua</option>
+                    @foreach ($konsentrasiList as $kons)
+                        <option value="{{ $kons }}" {{ ($konsentrasiFilter ?? '') === $kons ? 'selected' : '' }}>{{ $kons }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
+                <select name="status"
+                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua</option>
+                    @foreach (['Belum Mulai', 'Sedang Berjalan', 'Selesai'] as $st)
+                        <option value="{{ $st }}" {{ ($statusFilter ?? '') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="submit"
+                        class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
+                    Filter
+                </button>
+                <a href="{{ route('peserta-pkl.index') }}"
+                   class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-300 transition">
+                    Reset
+                </a>
+            </div>
+        </form>
     </div>
 
     {{-- Bagian 3: Tabel Data --}}
@@ -70,6 +105,7 @@
                         <th class="px-4 py-3 font-medium text-gray-600">Kelas</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Konsentrasi</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Nama Industri</th>
+                        <th class="px-4 py-3 font-medium text-gray-600">Pembimbing</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Tgl Mulai</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Tgl Selesai</th>
                         <th class="px-4 py-3 font-medium text-gray-600">Durasi</th>
@@ -85,6 +121,12 @@
                             <td class="px-4 py-3">{{ $item->kelas }}</td>
                             <td class="px-4 py-3">{{ $item->konsentrasi_keahlian }}</td>
                             <td class="px-4 py-3">{{ $item->nama_industri }}</td>
+                            <td class="px-4 py-3">
+                                {{ $item->nama_pembimbing_1 ?? '-' }}
+                                @if($item->nama_pembimbing_2)
+                                    <br><span class="text-xs text-gray-500">{{ $item->nama_pembimbing_2 }}</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3">{{ $item->tanggal_mulai }}</td>
                             <td class="px-4 py-3">{{ $item->tanggal_selesai ?? '-' }}</td>
                             <td class="px-4 py-3">{{ $item->durasi }}</td>

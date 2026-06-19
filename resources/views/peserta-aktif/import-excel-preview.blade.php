@@ -49,21 +49,29 @@
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 border-b">
                     <tr>
-                        <th class="px-4 py-3 font-medium text-gray-600">No</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">NISN</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Nama</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Konsentrasi Keahlian</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">No</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">NISN</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">NIPD</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">Nama</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">JK</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">TTL</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">Agama</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">Kelas</th>
+                        <th class="px-3 py-3 font-medium text-gray-600">Konsentrasi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y">
                     @foreach ($validRows as $idx => $row)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3">{{ $idx + 1 }}</td>
-                            <td class="px-4 py-3">{{ $row['nisn'] }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $row['nama'] }}</td>
-                            <td class="px-4 py-3">{{ $row['konsentrasi_keahlian'] }}</td>
-                            <td class="px-4 py-3">{{ $row['kelas'] }}</td>
+                            <td class="px-3 py-3">{{ $idx + 1 }}</td>
+                            <td class="px-3 py-3">{{ $row['nisn'] }}</td>
+                            <td class="px-3 py-3">{{ $row['nipd'] ?? '-' }}</td>
+                            <td class="px-3 py-3 font-medium">{{ $row['nama'] }}</td>
+                            <td class="px-3 py-3">{{ $row['jk'] ?? '-' }}</td>
+                            <td class="px-3 py-3">{{ $row['tempat_lahir'] ?? '-' }}, {{ $row['tanggal_lahir'] ?? '-' }}</td>
+                            <td class="px-3 py-3">{{ $row['agama'] ?? '-' }}</td>
+                            <td class="px-3 py-3">{{ $row['kelas'] }}</td>
+                            <td class="px-3 py-3">{{ $row['konsentrasi_keahlian'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 
 #[Fillable([
     'nama_industri',
+    'bidang_usaha',
     'alamat_industri',
+    'kelurahan',
     'kab_kota',
     'provinsi',
     'email_industri',
