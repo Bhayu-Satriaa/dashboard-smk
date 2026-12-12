@@ -36,7 +36,7 @@ class PesertaDidikMutasiController extends Controller
         ];
 
         $tahunList = PesertaDidikMutasi::where('npsn', $npsn)
-            ->selectRaw('DISTINCT tahun_ajaran')->orderBy('tahun_ajaran', 'desc')
+            ->selectRaw('DISTINCT tahun_ajaran')->orderBy('tahun_ajaran', 'asc')
             ->pluck('tahun_ajaran');
 
         $data = $query->orderBy('tanggal_mutasi', 'desc')

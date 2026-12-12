@@ -30,10 +30,10 @@ class PesertaDidikAktifController extends Controller
 
         $tahunList = Schema::hasColumn('peserta_didik_aktif', 'tahun_ajaran')
             ? PesertaDidikAktif::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
-                ->distinct()->orderByDesc('tahun_ajaran')->pluck('tahun_ajaran')->all()
+                ->distinct()->orderBy('tahun_ajaran')->pluck('tahun_ajaran')->all()
             : [];
         $tahun = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
-            ?? ($tahunList[0] ?? TahunAjaran::berjalan());
+            ?? ($tahunList !== [] ? $tahunList[count($tahunList) - 1] : TahunAjaran::berjalan());
 
         $query = PesertaDidikAktif::where('npsn', $npsn);
 

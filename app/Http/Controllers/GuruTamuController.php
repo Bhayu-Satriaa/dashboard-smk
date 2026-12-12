@@ -43,7 +43,7 @@ class GuruTamuController extends Controller
 
         $tahunList = GuruTamu::where('npsn', auth()->user()->npsn)
                     ->selectRaw('DISTINCT tahun')
-                    ->orderBy('tahun', 'desc')
+                    ->orderBy('tahun', 'asc')
                     ->pluck('tahun');
 
         return view('guru-tamu.index', compact('data', 'tahunList'));

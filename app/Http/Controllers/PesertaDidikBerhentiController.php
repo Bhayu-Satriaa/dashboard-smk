@@ -34,7 +34,7 @@ class PesertaDidikBerhentiController extends Controller
 
         $tahunList = PesertaDidikBerhenti::where('npsn', $npsn)
                         ->selectRaw('DISTINCT tahun_ajaran')
-                        ->orderBy('tahun_ajaran', 'desc')
+                        ->orderBy('tahun_ajaran', 'asc')
                         ->pluck('tahun_ajaran');
 
         $data = $query->orderBy('tahun_ajaran', 'desc')

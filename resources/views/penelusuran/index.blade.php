@@ -66,14 +66,11 @@
         </div>
     </div>
 
-    <form method="POST" action="{{ route('penelusuran.store') }}">
-        @csrf
-
-        <div class="card">
-            <div class="card-head">
-                <h2 class="card-title">Rekap per tahun lulus</h2>
-                <span class="small muted">angka boleh 0 bila belum ada</span>
-            </div>
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Rekap per tahun lulus</h2>
+            <span class="small muted">terisi otomatis dari import tracer</span>
+        </div>
 
             <div class="table-wrap">
                 <table class="data matrix">
@@ -94,10 +91,7 @@
                         @foreach ($tahunList as $tahun)
                             @php $row = $tersimpan[$tahun] ?? null; @endphp
                             <tr>
-                                <td class="strong mono">
-                                    {{ $tahun }}
-                                    <input type="hidden" name="tahun[{{ $loop->index }}]" value="{{ $tahun }}">
-                                </td>
+                                <td class="strong mono">{{ $tahun }}</td>
                                 <td class="num mono muted">{{ number_format((int) ($responden[$tahun] ?? 0), 0, ',', '.') }}</td>
                                 @foreach ([
                                     'jumlah_lulusan' => 'Jumlah lulusan',
@@ -108,13 +102,7 @@
                                     'melanjutkan' => 'Melanjutkan studi',
                                     'wirausaha' => 'Wirausaha',
                                 ] as $field => $label)
-                                    <td class="num">
-                                        <input type="number" min="0" step="1"
-                                               name="{{ $field }}[{{ $loop->parent->index }}]"
-                                               value="{{ old($field . '.' . $loop->parent->index, $row->{$field} ?? 0) }}"
-                                               class="input matrix-input"
-                                               aria-label="{{ $label }} {{ $tahun }}">
-                                    </td>
+                                    <td class="num mono">{{ number_format((int) ($row->{$field} ?? 0), 0, ',', '.') }}</td>
                                 @endforeach
                             </tr>
                         @endforeach
@@ -137,12 +125,9 @@
 
             <div class="card-foot">
                 <a href="{{ route('penelusuran.index') }}" class="btn btn-quiet">Muat ulang</a>
-                <button type="submit" class="btn btn-primary">
-                    {!! $ic('check') !!} Simpan rekap
-                </button>
+                <span class="small muted">Rekap hanya diperbarui lewat import tracer atau tombol Hitung dari responden.</span>
             </div>
         </div>
-    </form>
 
     <div class="card" style="margin-top:14px">
         <div class="card-head">

@@ -308,40 +308,6 @@ class DapodikSheetRegistry
                 ],
             ],
 
-            'blockgrant' => [
-                'label' => 'Bantuan & Blockgrant',
-                'sheet' => ['Blockgrant', 'Bantuan'],
-                'table' => 'dapodik_blockgrant',
-                'unit' => 'bantuan',
-                'icon' => 'chart',
-                'fields' => [
-                    'tahun' => ['Tahun'],
-                    'jenis_bantuan' => ['Jenis Bantuan'],
-                    'sumber_bantuan' => ['Sumber Bantuan'],
-                    'besar_bantuan' => ['Besar Bantuan'],
-                    'dana_pendamping' => ['Dana Pendamping'],
-                    'peruntukan_dana' => ['Peruntukan Dana'],
-                ],
-                'required' => ['jenis_bantuan'],
-                'list' => [
-                    'Tahun' => 'tahun',
-                    'Jenis bantuan' => 'jenis_bantuan',
-                    'Sumber' => 'sumber_bantuan',
-                    'Besar bantuan' => 'besar_bantuan',
-                    'Peruntukan' => 'peruntukan_dana',
-                ],
-                'search' => ['jenis_bantuan', 'sumber_bantuan', 'peruntukan_dana', 'tahun'],
-                'detail' => [
-                    'Bantuan' => [
-                        'Tahun' => 'tahun', 'Jenis bantuan' => 'jenis_bantuan',
-                        'Sumber bantuan' => 'sumber_bantuan', 'Peruntukan' => 'peruntukan_dana',
-                    ],
-                    'Nilai' => [
-                        'Besar bantuan' => 'besar_bantuan', 'Dana pendamping' => 'dana_pendamping',
-                    ],
-                ],
-            ],
-
             'unit-produksi' => [
                 'label' => 'Unit Produksi & TEFA',
                 'sheet' => ['Unit Produksi'],
@@ -424,7 +390,7 @@ class DapodikSheetRegistry
     public static function forFile(string $kind): array
     {
         $sekolah = ['data-industri', 'mou-kerjasama', 'peserta-pkl', 'kompetensi-keahlian', 'unit-produksi'];
-        $profil = ['data-guru', 'rombel', 'blockgrant', 'profil-sekolah', 'statistik-peserta'];
+        $profil = ['data-guru', 'rombel', 'profil-sekolah', 'statistik-peserta'];
 
         return $kind === 'profil' ? $profil : $sekolah;
     }

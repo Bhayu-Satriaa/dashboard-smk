@@ -16,7 +16,7 @@ class PenelusuranLulusanController extends Controller
     {
         $kini = (int) date('Y');
         $tahun = [];
-        for ($y = $kini; $y >= $kini - 4; $y--) {
+        for ($y = $kini - 4; $y <= $kini; $y++) {
             $tahun[] = $y;
         }
 

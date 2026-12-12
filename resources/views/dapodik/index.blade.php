@@ -60,18 +60,7 @@
         <div class="card-head">
             <h2 class="card-title">Daftar {{ strtolower($def['label']) }}</h2>
             <span class="small muted mono">
-                @if (!empty($statusOpsi))
-            <div class="field">
-                <label for="status">Status PTK</label>
-                <select id="status" name="status" class="select" onchange="this.form.submit()">
-                    <option value="">Semua status</option>
-                    @foreach ($statusOpsi as $val => $label)
-                        <option value="{{ $val }}" @selected($statusFilter === $val)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-        @endif
-        @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
+                @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
             </span>
         </div>
 

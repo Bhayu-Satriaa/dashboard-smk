@@ -13,7 +13,7 @@ $npsn = '30403017';
 $user = App\Models\AkunSekolah::where('npsn', $npsn)->firstOrFail();
 Illuminate\Support\Facades\Auth::guard('web')->setUser($user);
 
-$pages = $argv[1] ?? 'upload,import/sekolah,import/profil,data-guru,rombel,mou-kerjasama,kompetensi-keahlian,blockgrant,profil-sekolah,data-industri,peserta-pkl,unit-produksi,dashboard';
+$pages = $argv[1] ?? 'upload,import/sekolah,import/profil,data-guru,rombel,mou-kerjasama,kompetensi-keahlian,profil-sekolah,data-industri,peserta-pkl,unit-produksi,penelusuran,alumni-bekerja,dashboard';
 $dir = __DIR__ . '/../public/__render';
 @mkdir($dir, 0777, true);
 

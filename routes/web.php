@@ -66,7 +66,6 @@ Route::middleware('auth')->group(function () {
 
     // Rekap penelusuran lulusan (format pendataan provinsi)
     Route::get('/penelusuran', [PenelusuranLulusanController::class, 'index'])->name('penelusuran.index');
-    Route::post('/penelusuran', [PenelusuranLulusanController::class, 'store'])->name('penelusuran.store');
     Route::post('/penelusuran/hitung', [PenelusuranLulusanController::class, 'hitungDariResponden'])->name('penelusuran.hitung');
 
     // Impor file dapodik: satu file berisi banyak sheet
@@ -116,11 +115,6 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('peserta-mutasi', PesertaDidikMutasiController::class)->except(['show']);
     Route::resource('unit-produksi', UnitProduksiTefaController::class)->except(['show']);
-
-    Route::get('peserta-keseluruhan/import', [PesertaDidikKeseluruhanImportController::class, 'showForm'])->name('peserta-keseluruhan.import.form');
-    Route::post('peserta-keseluruhan/import/preview', [PesertaDidikKeseluruhanImportController::class, 'preview'])->name('peserta-keseluruhan.import.preview');
-    Route::post('peserta-keseluruhan/import/store', [PesertaDidikKeseluruhanImportController::class, 'store'])->name('peserta-keseluruhan.import.store');
-    Route::resource('peserta-keseluruhan', PesertaDidikKeseluruhanController::class)->only(['index', 'destroy']);
 
     Route::get('alumni-bekerja/import', [AlumniBekerjaImportController::class, 'showForm'])->name('alumni-bekerja.import.form');
     Route::post('alumni-bekerja/import/preview', [AlumniBekerjaImportController::class, 'preview'])->name('alumni-bekerja.import.preview');

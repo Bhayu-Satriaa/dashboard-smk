@@ -109,7 +109,7 @@ class AlumniBekerjaController extends Controller
 
         $tahunList = AlumniBekerja::where('npsn', $npsn)
                         ->distinct()
-                        ->orderBy('tahun_lulus', 'desc')
+                        ->orderBy('tahun_lulus', 'asc')
                         ->pluck('tahun_lulus')
                         ->toArray();
 

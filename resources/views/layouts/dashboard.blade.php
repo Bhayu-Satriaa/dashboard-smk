@@ -50,7 +50,6 @@
                 ['label' => 'Mengulang', 'route' => 'peserta-mengulang.index', 'prefix' => 'peserta-mengulang.*', 'icon' => 'repeat'],
                 ['label' => 'Berhenti', 'route' => 'peserta-berhenti.index', 'prefix' => 'peserta-berhenti.*', 'icon' => 'user-x'],
                 ['label' => 'Mutasi', 'route' => 'peserta-mutasi.index', 'prefix' => 'peserta-mutasi.*', 'icon' => 'swap'],
-                ['label' => 'Keseluruhan', 'route' => 'peserta-keseluruhan.index', 'prefix' => 'peserta-keseluruhan.*', 'icon' => 'layers'],
             ],
         ],
         [
@@ -59,12 +58,6 @@
                 ['label' => 'Data Industri', 'route' => 'data-industri.index', 'prefix' => 'data-industri.*', 'icon' => 'building'],
                 ['label' => 'MoU Kerjasama', 'route' => 'dapodik.index', 'params' => ['mou-kerjasama'], 'prefix' => 'dapodik.*', 'icon' => 'file'],
                 ['label' => 'Unit Produksi & TEFA', 'route' => 'unit-produksi.index', 'prefix' => 'unit-produksi.*', 'icon' => 'factory'],
-            ],
-        ],
-        [
-            'label' => 'Bantuan',
-            'items' => [
-                ['label' => 'Bantuan & Blockgrant', 'route' => 'dapodik.index', 'params' => ['blockgrant'], 'prefix' => 'dapodik.*', 'icon' => 'chart'],
             ],
         ],
         [

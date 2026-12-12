@@ -33,7 +33,7 @@ class PesertaDidikMengulangController extends Controller
 
         $tahunList = PesertaDidikMengulang::where('npsn', $npsn)
                         ->selectRaw('DISTINCT tahun_ajaran')
-                        ->orderBy('tahun_ajaran', 'desc')
+                        ->orderBy('tahun_ajaran', 'asc')
                         ->pluck('tahun_ajaran');
 
         $data = $query->orderBy('tahun_ajaran', 'desc')

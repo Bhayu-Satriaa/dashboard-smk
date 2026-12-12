@@ -19,10 +19,10 @@ class PesertaDidikPklController extends Controller
         $npsn = auth()->user()->npsn;
         $tahunAjaranList = Schema::hasColumn('peserta_didik_pkl', 'tahun_ajaran')
             ? PesertaDidikPkl::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
-                ->distinct()->orderByDesc('tahun_ajaran')->pluck('tahun_ajaran')->all()
+                ->distinct()->orderBy('tahun_ajaran')->pluck('tahun_ajaran')->all()
             : [];
         $tahunAjaran = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
-            ?? ($tahunAjaranList[0] ?? TahunAjaran::berjalan());
+            ?? ($tahunAjaranList !== [] ? $tahunAjaranList[count($tahunAjaranList) - 1] : TahunAjaran::berjalan());
 
         $query = PesertaDidikPkl::where('npsn', $npsn);
 

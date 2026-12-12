@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class DapodikModuleController extends Controller
 {
-    public const MODULES = ['mou-kerjasama', 'kompetensi-keahlian', 'data-guru', 'rombel', 'blockgrant', 'profil-sekolah'];
+    public const MODULES = ['mou-kerjasama', 'kompetensi-keahlian', 'data-guru', 'rombel', 'profil-sekolah'];
 
     public function index(Request $request, string $modul)
     {
@@ -28,7 +28,7 @@ class DapodikModuleController extends Controller
 
         $tahunList = $this->tahunTersedia($def['table'], $npsn);
         $tahun = TahunAjaran::normal((string) $request->query('tahun', ''))
-            ?? ($tahunList[0] ?? TahunAjaran::berjalan());
+            ?? ($tahunList !== [] ? $tahunList[count($tahunList) - 1] : TahunAjaran::berjalan());
 
         $query = DB::table($def['table'])->where('npsn', $npsn);
 
@@ -270,7 +270,7 @@ class DapodikModuleController extends Controller
             ->where('npsn', $npsn)
             ->whereNotNull('tahun_ajaran')
             ->distinct()
-            ->orderByDesc('tahun_ajaran')
+            ->orderBy('tahun_ajaran')
             ->pluck('tahun_ajaran')
             ->all();
     }

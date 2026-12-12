@@ -25,10 +25,10 @@ class DataIndustriController extends Controller
         $npsn = auth()->user()->npsn;
         $tahunList = Schema::hasColumn('data_industri', 'tahun_ajaran')
             ? DataIndustri::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
-                ->distinct()->orderByDesc('tahun_ajaran')->pluck('tahun_ajaran')->all()
+                ->distinct()->orderBy('tahun_ajaran')->pluck('tahun_ajaran')->all()
             : [];
         $tahun = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
-            ?? ($tahunList[0] ?? TahunAjaran::berjalan());
+            ?? ($tahunList !== [] ? $tahunList[count($tahunList) - 1] : TahunAjaran::berjalan());
 
         $query = DataIndustri::where('npsn', $npsn);
 
