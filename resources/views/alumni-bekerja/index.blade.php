@@ -1,231 +1,170 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Alumni')
+@section('title', 'Penelusuran Lulusan')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-gray-600">Tahun Lulus:</span>
-            <a href="{{ route('alumni-bekerja.index') }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                      {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                Semua
-            </a>
-            @foreach ($tahunList as $thn)
-                <a href="{{ route('alumni-bekerja.index', ['tahun' => $thn]) }}"
-                   class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                          {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                    {{ $thn }}
-                </a>
-            @endforeach
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Penelusuran Lulusan</h1>
+            <p class="page-sub">Tracer study alumni: status setelah lulus, masa tunggu kerja, dan keselarasan keahlian.</p>
         </div>
-        <div class="flex gap-2">
-            <a href="{{ route('alumni-bekerja.export', ['tahun' => $tahunAktif, 'status' => $statusFilter]) }}"
-               class="bg-purple-600 text-white px-4 py-2 rounded-md text-sm hover:bg-purple-700 transition">
+        <div class="page-actions">
+            <a href="{{ route('alumni-bekerja.export', ['tahun' => $tahunAktif, 'rentang' => $rentang ?? null, 'status' => $statusFilter]) }}" class="btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 11l5 5 5-5"/><path d="M12 16V4"/></svg>
                 Export Excel
             </a>
-            <a href="{{ route('alumni-bekerja.import-excel.form') }}"
-               class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">
-                Upload Excel
-            </a>
-            <a href="{{ route('alumni-bekerja.import.form') }}"
-               class="bg-emerald-600 text-white px-4 py-2 rounded-md text-sm hover:bg-emerald-700 transition">
-                Upload CSV
-            </a>
+            <a href="{{ route('upload.index') }}" class="btn btn-primary">Upload Data</a>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div class="bg-purple-100 rounded-lg shadow-md p-5 border-l-4 border-purple-500">
-            <p class="text-sm font-medium text-purple-700">Total Alumni</p>
-            <p class="text-3xl font-bold text-purple-800 mt-1">{{ $summary['total'] }}</p>
+    <div class="stat-row">
+        <div class="stat">
+            <p class="stat-label">Total responden</p>
+            <p class="stat-value">{{ number_format($summary['total'], 0, ',', '.') }}</p>
         </div>
-        <div class="bg-blue-100 rounded-lg shadow-md p-5 border-l-4 border-blue-500">
-            <p class="text-sm font-medium text-blue-700">Bekerja</p>
-            <p class="text-3xl font-bold text-blue-800 mt-1">{{ $summary['bekerja'] }}</p>
+        <div class="stat">
+            <p class="stat-label">Bekerja</p>
+            <p class="stat-value">{{ number_format($summary['bekerja'], 0, ',', '.') }}</p>
+            <p class="stat-meta">{{ $summary['bekerja_cepat'] }} dapat kerja &lt; 3 bulan</p>
         </div>
-        <div class="bg-orange-100 rounded-lg shadow-md p-5 border-l-4 border-orange-500">
-            <p class="text-sm font-medium text-orange-700">Bekerja &lt; 3 Bulan</p>
-            <p class="text-3xl font-bold text-orange-800 mt-1">{{ $summary['bekerja_cepat'] }}</p>
+        <div class="stat">
+            <p class="stat-label">Kuliah / wirausaha</p>
+            <p class="stat-value">{{ number_format($summary['kuliah'], 0, ',', '.') }} <span class="muted" style="font-size:15px">/ {{ number_format($summary['wirausaha'], 0, ',', '.') }}</span></p>
         </div>
-        <div class="bg-teal-100 rounded-lg shadow-md p-5 border-l-4 border-teal-500">
-            <p class="text-sm font-medium text-teal-700">Sesuai Keahlian</p>
-            <p class="text-3xl font-bold text-teal-800 mt-1">{{ $summary['sesuai_keahlian'] }}</p>
-        </div>
-        <div class="bg-green-100 rounded-lg shadow-md p-5 border-l-4 border-green-500">
-            <p class="text-sm font-medium text-green-700">Penghasilan ≥ UMP</p>
-            <p class="text-3xl font-bold text-green-800 mt-1">{{ $summary['penghasilan_ump'] }}</p>
-        </div>
-        <div class="bg-yellow-100 rounded-lg shadow-md p-5 border-l-4 border-yellow-500">
-            <p class="text-sm font-medium text-yellow-700">Melanjutkan Kuliah</p>
-            <p class="text-3xl font-bold text-yellow-800 mt-1">{{ $summary['kuliah'] }}</p>
-        </div>
-        <div class="bg-red-100 rounded-lg shadow-md p-5 border-l-4 border-red-500">
-            <p class="text-sm font-medium text-red-700">Wirausaha</p>
-            <p class="text-3xl font-bold text-red-800 mt-1">{{ $summary['wirausaha'] }}</p>
+        <div class="stat">
+            <p class="stat-label">Selaras keahlian</p>
+            <p class="stat-value">{{ number_format($summary['sesuai_keahlian'], 0, ',', '.') }}</p>
+            <p class="stat-meta">{{ $summary['penghasilan_ump'] }} berpenghasilan ≥ UMP</p>
         </div>
     </div>
 
-    {{-- Search & Filter --}}
-    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
-        <form method="GET" action="{{ route('alumni-bekerja.index') }}" class="flex flex-wrap items-end gap-3">
-            @if ($tahunAktif)
-                <input type="hidden" name="tahun" value="{{ $tahunAktif }}">
-            @endif
-
-            <div class="flex-1 min-w-[200px]">
-                <label class="block text-xs font-medium text-gray-500 mb-1">Cari Nama / Perusahaan / PT / Jurusan</label>
-                <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Ketik kata kunci..."
-                       class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <div class="control-bar">
+        <div class="field">
+            <span class="label">Tahun lulus</span>
+            <div class="seg">
+                <a href="{{ route('alumni-bekerja.index') }}" class="{{ !$tahunAktif && ($rentang ?? '') !== '3' ? 'on' : '' }}">Semua</a>
+                @foreach ($tahunList as $thn)
+                    <a href="{{ route('alumni-bekerja.index', ['tahun' => $thn]) }}"
+                       class="{{ $tahunAktif == $thn ? 'on' : '' }}">{{ $thn }}</a>
+                @endforeach
+                <a href="{{ route('alumni-bekerja.index', ['rentang' => 3]) }}" class="{{ ($rentang ?? '') === '3' ? 'on' : '' }}">3 tahun terakhir</a>
             </div>
-
-            <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Status</label>
-                <select name="status"
-                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua Status</option>
-                    <option value="bekerja" {{ $statusFilter === 'bekerja' ? 'selected' : '' }}>Bekerja</option>
-                    <option value="Melanjutkan Studi" {{ $statusFilter === 'Melanjutkan Studi' ? 'selected' : '' }}>Melanjutkan Studi</option>
-                    <option value="wirausaha" {{ $statusFilter === 'wirausaha' ? 'selected' : '' }}>Wirausaha</option>
-                    <option value="Pengangguran" {{ $statusFilter === 'Pengangguran' ? 'selected' : '' }}>Pengangguran</option>
-                    <option value="Melakukan kegiatan lainnya" {{ $statusFilter === 'Melakukan kegiatan lainnya' ? 'selected' : '' }}>Melakukan Kegiatan Lainnya</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Sesuai Keahlian</label>
-                <select name="keahlian"
-                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua</option>
-                    <option value="selaras" {{ $keahlianFilter === 'selaras' ? 'selected' : '' }}>Selaras</option>
-                    <option value="tidak_selaras" {{ $keahlianFilter === 'tidak_selaras' ? 'selected' : '' }}>Tidak Selaras</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Penghasilan ≥ UMP</label>
-                <select name="umr"
-                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua</option>
-                    <option value="ya" {{ $umrFilter === 'ya' ? 'selected' : '' }}>Ya</option>
-                    <option value="tidak" {{ $umrFilter === 'tidak' ? 'selected' : '' }}>Tidak</option>
-                </select>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button type="submit"
-                        class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
-                    Cari
-                </button>
-                <a href="{{ route('alumni-bekerja.index') }}"
-                   class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-300 transition">
-                    Reset
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
 
-    @if ($data->isEmpty())
-        <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
-            Belum ada data alumni.
+    <form method="GET" action="{{ route('alumni-bekerja.index') }}" class="control-bar">
+        @if ($tahunAktif)
+            <input type="hidden" name="tahun" value="{{ $tahunAktif }}">
+        @endif
+        @if (($rentang ?? '') === '3')
+            <input type="hidden" name="rentang" value="3">
+        @endif
+
+        <div class="field grow">
+            <label for="q">Cari</label>
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="q" class="input" type="text" name="search" value="{{ $search ?? '' }}" placeholder="Nama, perusahaan, PT, jurusan">
+            </div>
         </div>
-    @else
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-4 py-3 font-medium text-gray-600">No</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Nama Alumni</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Tahun Lulus</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kompetensi Keahlian</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Perusahaan / PT</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Posisi / Jurusan</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Status</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Masa Tunggu</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Sesuai Keahlian</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">≥ UMP</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @foreach ($data as $item)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3">{{ $data->firstItem() + $loop->index }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $item->nama_alumni }}</td>
-                            <td class="px-4 py-3">{{ $item->tahun_lulus }}</td>
-                            <td class="px-4 py-3">{{ $item->program_keahlian ?? '-' }}</td>
-                            <td class="px-4 py-3">
-                                @if(in_array($item->status, ['Bekerja', 'Melanjutkan Studi sambil Bekerja']))
-                                    {{ $item->nama_perusahaan ?? '-' }}
-                                @elseif(in_array($item->status, ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha']))
-                                    {{ $item->nama_produk_usaha ?? '-' }}
-                                @else
-                                    {{ $item->nama_pt ?? '-' }}
-                                @endif
-                            </td>
-                            <td class="px-4 py-3">
-                                @if(in_array($item->status, ['Bekerja', 'Melanjutkan Studi sambil Bekerja']))
-                                    {{ $item->posisi ?? '-' }}
-                                @elseif(in_array($item->status, ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha']))
-                                    {{ $item->bidang_usaha ?? '-' }}
-                                @else
-                                    {{ $item->jurusan ?? '-' }}
-                                @endif
-                            </td>
-                            <td class="px-4 py-3">
-                                @php
-                                    $badge = match(true) {
-                                        str_contains($item->status, 'Bekerja') && str_contains($item->status, 'Studi') => 'bg-indigo-100 text-indigo-800',
-                                        str_contains($item->status, 'Wirausaha') && str_contains($item->status, 'Studi') => 'bg-pink-100 text-pink-800',
-                                        $item->status === 'Bekerja' => 'bg-purple-100 text-purple-800',
-                                        $item->status === 'Melanjutkan Studi' => 'bg-yellow-100 text-yellow-800',
-                                        $item->status === 'Wirausaha' => 'bg-red-100 text-red-800',
-                                        $item->status === 'Pengangguran' => 'bg-gray-100 text-gray-800',
-                                        default => 'bg-gray-100 text-gray-800',
-                                    };
-                                @endphp
-                                <span class="px-2 py-1 rounded-full text-xs font-medium {{ $badge }}">
-                                    {{ $item->status }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3">{{ $item->masa_tunggu_bulan !== null ? $item->masa_tunggu_bulan . ' bln' : '-' }}</td>
-                            <td class="px-4 py-3">{{ $item->sesuai_keahlian ?? '-' }}</td>
-                            <td class="px-4 py-3">{{ $item->penghasilan_diatas_umr ?? '-' }}</td>
-                            <td class="px-4 py-3">
-                                <div x-data="{ open: false }" class="relative">
-                                    <button @@click="open = !open" @@click.outside="open = false"
-                                            class="text-gray-600 hover:text-gray-900 focus:outline-none">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                  d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
-                                        </svg>
-                                    </button>
-                                    <div x-show="open" x-transition
-                                         class="absolute right-0 mt-1 w-36 bg-white rounded-md shadow-lg border z-30">
-                                        <a href="{{ route('alumni-bekerja.show', $item->id) }}"
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Detail</a>
-                                        <a href="{{ route('alumni-bekerja.edit', $item->id) }}"
-                                           class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Edit</a>
-                                        <form method="POST" action="{{ route('alumni-bekerja.destroy', $item->id) }}"
-                                              onsubmit="return confirm('Hapus data {{ $item->nama_alumni }}?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </td>
+        <div class="field">
+            <label for="status">Status</label>
+            <select id="status" name="status" class="select">
+                <option value="">Semua</option>
+                @foreach (['bekerja' => 'Bekerja', 'wirausaha' => 'Wirausaha', 'Melanjutkan Studi' => 'Melanjutkan studi', 'Pengangguran' => 'Belum bekerja'] as $val => $label)
+                    <option value="{{ $val }}" {{ ($statusFilter ?? '') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="keahlian">Keselarasan</label>
+            <select id="keahlian" name="keahlian" class="select">
+                <option value="">Semua</option>
+                <option value="selaras" {{ ($keahlianFilter ?? '') === 'selaras' ? 'selected' : '' }}>Selaras</option>
+                <option value="tidak_selaras" {{ ($keahlianFilter ?? '') === 'tidak_selaras' ? 'selected' : '' }}>Tidak selaras</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="umr">Penghasilan</label>
+            <select id="umr" name="umr" class="select">
+                <option value="">Semua</option>
+                <option value="ya" {{ ($umrFilter ?? '') === 'ya' ? 'selected' : '' }}>≥ UMP</option>
+                <option value="tidak" {{ ($umrFilter ?? '') === 'tidak' ? 'selected' : '' }}>&lt; UMP</option>
+            </select>
+        </div>
+        <div class="actions">
+            <a href="{{ route('alumni-bekerja.index') }}" class="btn btn-quiet">Reset</a>
+            <button type="submit" class="btn">Terapkan</button>
+        </div>
+    </form>
+
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Daftar alumni</h2>
+            <span class="small muted mono">{{ $data->total() }} baris</span>
+        </div>
+
+        @if ($data->isEmpty())
+            <div class="empty">
+                <strong>Belum ada data lulusan</strong>
+                Upload file tracer study atau ubah filter yang aktif.
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th class="col-xs" style="width:40px">No</th>
+                            <th>Nama alumni</th>
+                            <th class="num">Lulus</th>
+                            <th class="col-md">Keahlian</th>
+                            <th class="col-sm">Perusahaan / PT / usaha</th>
+                            <th class="col-lg">Posisi</th>
+                            <th>Status</th>
+                            <th class="num col-lg">Masa tunggu</th>
+                            <th class="col-lg">Selaras</th>
+                            <th class="col-md">≥ UMP</th>
+                            <th style="width:112px">Aksi</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="mt-4">
-            {{ $data->links() }}
-        </div>
-    @endif
+                    </thead>
+                    <tbody>
+                        @foreach ($data as $item)
+                            @php
+                                $bekerja = in_array($item->status, ['Bekerja', 'Melanjutkan Studi sambil Bekerja'], true);
+                                $usaha = in_array($item->status, ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha'], true);
+                                $tempat = $bekerja ? ($item->nama_perusahaan ?? '—') : ($usaha ? ($item->nama_produk_usaha ?? '—') : ($item->nama_pt ?? '—'));
+                                $posisi = $bekerja ? ($item->posisi ?? '—') : ($usaha ? ($item->bidang_usaha ?? '—') : ($item->jurusan ?? '—'));
+                                $tone = match (true) {
+                                    str_contains($item->status, 'Wirausaha') => 'chip-ok',
+                                    str_contains($item->status, 'Studi') => 'chip-info',
+                                    $item->status === 'Bekerja' => 'chip-ok',
+                                    $item->status === 'Pengangguran' => 'chip-danger',
+                                    default => '',
+                                };
+                            @endphp
+                            <tr>
+                                <td class="num col-xs">{{ $data->firstItem() + $loop->index }}</td>
+                                <td class="strong clip" title="{{ $item->nama_alumni }}">{{ $item->nama_alumni }}</td>
+                                <td class="num">{{ $item->tahun_lulus }}</td>
+                                <td class="small col-md">{{ $item->program_keahlian ?: '—' }}</td>
+                                <td class="small clip col-sm" title="{{ $tempat }}">{{ $tempat }}</td>
+                                <td class="small col-lg">{{ $posisi }}</td>
+                                <td><span class="chip {{ $tone }}">{{ $item->status ?: '—' }}</span></td>
+                                <td class="num col-lg">{{ $item->masa_tunggu_bulan !== null ? $item->masa_tunggu_bulan . ' bln' : '—' }}</td>
+                                <td class="small col-lg">{{ $item->sesuai_keahlian ?: '—' }}</td>
+                                <td class="small col-md">{{ $item->penghasilan_diatas_umr ? 'Ya' : '—' }}</td>
+                                <td class="actions">
+                                    <span class="row-actions">
+                                        <a href="{{ route('alumni-bekerja.show', $item->id) }}" class="row-link">Lihat</a>
+                                        <a href="{{ route('alumni-bekerja.edit', $item->id) }}" class="row-link">Edit</a>
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">{{ $data->links() }}</div>
+        @endif
+    </div>
 @endsection

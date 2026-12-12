@@ -77,9 +77,40 @@ class AlumniBekerjaExcelImportController extends Controller
             }
         }
 
-        session(['alumni_excel_import_data' => $validRows]);
+        // Validasi angkatan: tahun lulus tidak boleh di masa depan.
+        $angkatan = [];
+        foreach ($validRows as $r) {
+            $t = (string) ($r['tahun_lulus'] ?? '');
+            if (preg_match('/^\d{4}$/', $t)) {
+                $angkatan[$t] = true;
+            }
+        }
+        $angkatan = array_keys($angkatan);
+        sort($angkatan);
 
-        return view('alumni-bekerja.import-excel-preview', compact('validRows', 'errorRows'));
+        $tahunIni = (int) date('Y');
+        $masaDepan = array_values(array_filter($angkatan, fn ($t) => (int) $t > $tahunIni));
+        if ($masaDepan !== []) {
+            return back()->withErrors([
+                'file' => 'File memuat angkatan ' . implode(', ', $masaDepan)
+                    . ' yang belum terjadi (tahun sekarang ' . $tahunIni . '). Periksa kembali file tracer-nya.',
+            ])->withInput();
+        }
+
+        // Beri tahu angkatan mana yang sudah punya data (baris lama tetap disimpan).
+        $sudahAda = AlumniBekerja::where('npsn', $npsn)
+            ->whereIn('tahun_lulus', $angkatan)
+            ->selectRaw('tahun_lulus, COUNT(*) c')
+            ->groupBy('tahun_lulus')
+            ->pluck('c', 'tahun_lulus')
+            ->all();
+
+        session([
+            'alumni_excel_import_data' => $validRows,
+            'alumni_excel_angkatan' => $angkatan,
+        ]);
+
+        return view('alumni-bekerja.import-excel-preview', compact('validRows', 'errorRows', 'angkatan', 'sudahAda'));
     }
 
     public function store()
@@ -99,10 +130,13 @@ class AlumniBekerjaExcelImportController extends Controller
             $totalInserted += count($chunk);
         }
 
-        session()->forget('alumni_excel_import_data');
+        $angkatan = session('alumni_excel_angkatan', []);
+        session()->forget(['alumni_excel_import_data', 'alumni_excel_angkatan']);
+
+        $pesanAngkatan = $angkatan !== [] ? ' Angkatan: ' . implode(', ', $angkatan) . '.' : '';
 
         return redirect()->route('alumni-bekerja.index')
-            ->with('success', "Berhasil mengimport {$totalInserted} data alumni dari Excel.");
+            ->with('success', "Berhasil mengimport {$totalInserted} data alumni dari Excel.{$pesanAngkatan}");
     }
 
     private function parseRowByStatus(array $row, string $status): array

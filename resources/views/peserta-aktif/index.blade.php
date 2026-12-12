@@ -3,249 +3,190 @@
 @section('title', 'Peserta Didik Aktif')
 
 @section('content')
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-blue-500">
-            <p class="text-xs text-gray-500">Total Siswa</p>
-            <p class="text-2xl font-bold text-gray-800">{{ $stats['totalSiswa'] }}</p>
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Peserta Didik Aktif</h1>
+            <p class="page-sub">Data induk peserta didik hasil impor dapodik. Kolom yang ditampilkan sama dengan sel bertanda kuning pada file dapodik; sisanya ada di tombol Detail.</p>
         </div>
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-cyan-500">
-            <p class="text-xs text-gray-500">Laki-laki</p>
-            <p class="text-2xl font-bold text-cyan-700">{{ $stats['totalLaki'] }}</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-pink-500">
-            <p class="text-xs text-gray-500">Perempuan</p>
-            <p class="text-2xl font-bold text-pink-700">{{ $stats['totalPerempuan'] }}</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-green-500">
-            <p class="text-xs text-gray-500">Kelas X</p>
-            <p class="text-2xl font-bold text-green-700">{{ $stats['totalKelasX'] }}</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-yellow-500">
-            <p class="text-xs text-gray-500">Kelas XI</p>
-            <p class="text-2xl font-bold text-yellow-700">{{ $stats['totalKelasXI'] }}</p>
-        </div>
-        <div class="bg-white rounded-lg shadow p-4 border-l-4 border-red-500">
-            <p class="text-xs text-gray-500">Kelas XII</p>
-            <p class="text-2xl font-bold text-red-700">{{ $stats['totalKelasXII'] }}</p>
+        <div class="page-actions">
+            <a href="{{ route('upload.index') }}" class="btn btn-primary">Upload Data</a>
         </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <span class="text-sm font-medium text-gray-600">Menampilkan {{ $data->firstItem() ?? 0 }}-{{ $data->lastItem() ?? 0 }} dari {{ $data->total() }} siswa</span>
-        <a href="{{ route('peserta-aktif.import-excel.form') }}"
-           class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">
-            Upload Excel Dapodik
-        </a>
+    <div class="stat-row">
+        <div class="stat">
+            <p class="stat-label">Total siswa</p>
+            <p class="stat-value">{{ number_format($stats['totalSiswa'], 0, ',', '.') }}</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Laki-laki</p>
+            <p class="stat-value">{{ number_format($stats['totalLaki'], 0, ',', '.') }}</p>
+            <p class="stat-meta">Perempuan {{ number_format($stats['totalPerempuan'], 0, ',', '.') }}</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Kelas X / XI</p>
+            <p class="stat-value">{{ number_format($stats['totalKelasX'], 0, ',', '.') }} <span class="muted" style="font-size:15px">/ {{ number_format($stats['totalKelasXI'], 0, ',', '.') }}</span></p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Kelas XII</p>
+            <p class="stat-value">{{ number_format($stats['totalKelasXII'], 0, ',', '.') }}</p>
+        </div>
     </div>
 
-    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
-        <form method="GET" action="{{ route('peserta-aktif.index') }}" class="flex flex-wrap items-end gap-3">
-            <div class="flex-1 min-w-[200px]">
-                <label class="block text-xs font-medium text-gray-500 mb-1">Cari</label>
-                <input type="text" name="search" value="{{ $search ?? '' }}"
-                       placeholder="Cari nama, NISN, atau NIPD..."
-                       class="w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <form method="GET" action="{{ route('peserta-aktif.index') }}" class="control-bar">
+        <div class="field grow">
+            <label for="q">Cari</label>
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input id="q" class="input" type="text" name="search" value="{{ $search ?? '' }}" placeholder="Nama atau NISN">
             </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Konsentrasi Keahlian</label>
-                <select name="konsentrasi"
-                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua</option>
-                    @foreach ($kompetensiList as $komp)
-                        <option value="{{ $komp }}" {{ $kompetensiFilter === $komp ? 'selected' : '' }}>{{ $komp }}</option>
+        </div>
+        <div class="field">
+            <label for="konsentrasi">Konsentrasi keahlian</label>
+            <select id="konsentrasi" name="konsentrasi" class="select">
+                <option value="">Semua</option>
+                @foreach ($kompetensiList as $komp)
+                    <option value="{{ $komp }}" {{ $kompetensiFilter === $komp ? 'selected' : '' }}>{{ $komp }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="kelas">Kelas</label>
+            <select id="kelas" name="kelas" class="select">
+                <option value="">Semua</option>
+                @foreach ($kelasList as $kls)
+                    <option value="{{ $kls }}" {{ $kelasFilter === $kls ? 'selected' : '' }}>{{ $kls }}</option>
+                @endforeach
+            </select>
+        </div>
+        @if (!empty($tahunList))
+            <div class="field">
+                <label for="tahun_ajaran">Tahun ajaran</label>
+                <select id="tahun_ajaran" name="tahun_ajaran" class="select">
+                    @foreach ($tahunList as $ta)
+                        <option value="{{ $ta }}" @selected($ta === $tahun)>{{ $ta }}</option>
                     @endforeach
                 </select>
             </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Kelas</label>
-                <select name="kelas"
-                        class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua</option>
-                    @foreach ($kelasList as $kls)
-                        <option value="{{ $kls }}" {{ $kelasFilter === $kls ? 'selected' : '' }}>{{ $kls }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="submit"
-                        class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
-                    Filter
-                </button>
-                <a href="{{ route('peserta-aktif.index') }}"
-                   class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-300 transition">
-                    Reset
+        @endif
+        <div class="actions">
+            <a href="{{ route('peserta-aktif.index') }}" class="btn btn-quiet">Reset</a>
+            <button type="submit" class="btn">Terapkan</button>
+        </div>
+    </form>
+
+    @php
+        $angka = fn ($v) => number_format((int) $v, 0, ',', '.');
+        $kelasAda = ['X', 'XI', 'XII'];
+    @endphp
+
+    <div class="tabs-bar">
+        <div class="tab-group">
+            <span class="tab-label">Jenis kelamin</span>
+            <a href="{{ request()->fullUrlWithQuery(['jk' => null]) }}"
+               class="tab {{ !in_array($jkFilter, ['L','P'], true) ? 'on' : '' }}">
+                Semua <span class="tab-count">{{ $angka($totalKelompok) }}</span>
+            </a>
+            <a href="{{ request()->fullUrlWithQuery(['jk' => 'L']) }}"
+               class="tab {{ $jkFilter === 'L' ? 'on' : '' }}">
+                Laki-laki <span class="tab-count">{{ $angka($perJk['L'] ?? 0) }}</span>
+            </a>
+            <a href="{{ request()->fullUrlWithQuery(['jk' => 'P']) }}"
+               class="tab {{ $jkFilter === 'P' ? 'on' : '' }}">
+                Perempuan <span class="tab-count">{{ $angka($perJk['P'] ?? 0) }}</span>
+            </a>
+        </div>
+
+        <div class="tab-group">
+            <span class="tab-label">Tingkat kelas</span>
+            <a href="{{ request()->fullUrlWithQuery(['kelas' => null]) }}"
+               class="tab {{ !$kelasFilter ? 'on' : '' }}">
+                Semua <span class="tab-count">{{ $angka($totalKelompok) }}</span>
+            </a>
+            @foreach ($kelasAda as $kls)
+                <a href="{{ request()->fullUrlWithQuery(['kelas' => $kls]) }}"
+                   class="tab {{ strtoupper((string) $kelasFilter) === $kls ? 'on' : '' }}">
+                    {{ $kls }} <span class="tab-count">{{ $angka($perKelas[$kls] ?? 0) }}</span>
                 </a>
-            </div>
-        </form>
+            @endforeach
+        </div>
     </div>
 
-    @if ($data->isEmpty())
-        <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
-            Belum ada data peserta didik aktif.
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Daftar siswa</h2>
+            <span class="small muted mono">{{ $data->total() }} baris</span>
         </div>
-    @else
-        @php
-            $columns = [
-                'nisn' => 'NISN',
-                'nipd' => 'NIPD',
-                'nama' => 'Nama',
-                'jk' => 'JK',
-                'agama' => 'Agama',
-                'kelas' => 'Kelas',
-                'konsentrasi_keahlian' => 'Konsentrasi',
-            ];
-        @endphp
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-3 py-3 font-medium text-gray-600">No</th>
-                        @foreach ($columns as $field => $label)
+
+        @if ($data->isEmpty())
+            <div class="empty">
+                <strong>Belum ada data peserta didik</strong>
+                Impor file "Daftar Peserta Didik" dari dapodik.
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data wide">
+                    <thead>
+                        <tr>
+                            <th style="width:44px">No</th>
+                            <th>Nama</th>
+                            <th class="tight" style="width:118px">NISN</th>
+                            <th class="tight" style="width:42px">JK</th>
+                            <th class="tight" style="width:120px">Rombel</th>
+                            <th class="tight col-md">Tempat lahir</th>
+                            <th class="tight col-md">Tanggal lahir</th>
+                            <th class="tight col-md">HP</th>
+                            <th class="tight col-lg">NIK</th>
+                            <th class="tight col-lg">Agama</th>
+                            <th class="col-lg">Alamat</th>
+                            <th class="tight col-lg">Kelurahan</th>
+                            <th class="tight col-lg">Kecamatan</th>
+                            <th style="width:74px">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($data as $item)
                             @php
-                                $newDir = ($sortField === $field && $sortDir === 'asc') ? 'desc' : 'asc';
-                                $arrow = '';
-                                if ($sortField === $field) {
-                                    $arrow = $sortDir === 'asc' ? ' ▲' : ' ▼';
-                                }
+                                $tgl = $item->tanggal_lahir ? \Carbon\Carbon::parse($item->tanggal_lahir)->format('d/m/Y') : null;
+                                $rtRw = trim(($item->rt ?? '') . '/' . ($item->rw ?? ''), '/');
                             @endphp
-                            <th class="px-3 py-3 font-medium text-gray-600">
-                                <a href="{{ route('peserta-aktif.index', array_merge(request()->except(['sort','dir','page']), ['sort' => $field, 'dir' => $newDir])) }}"
-                                   class="hover:text-blue-600 inline-flex items-center gap-1">
-                                    {{ $label }}{!! $arrow !!}
-                                </a>
-                            </th>
+                            <tr>
+                                <td class="num">{{ $data->firstItem() + $loop->index }}</td>
+                                <td class="strong clip" title="{{ $item->nama }}">{{ $item->nama }}</td>
+                                <td class="mono small tight">{{ $item->nisn ?: '—' }}</td>
+                                <td class="tight">{{ $item->jk ?: '—' }}</td>
+                                <td class="tight small">{{ $item->rombel ?: '—' }}</td>
+                                <td class="tight small col-md">{{ $item->tempat_lahir ?: '—' }}</td>
+                                <td class="mono small tight col-md">{{ $tgl ?: '—' }}</td>
+                                <td class="mono small tight col-md">{{ $item->hp ?: '—' }}</td>
+                                <td class="mono small tight col-lg">{{ $item->nik ?: '—' }}</td>
+                                <td class="tight small col-lg">{{ $item->agama ?: '—' }}</td>
+                                <td class="small col-lg" title="{{ $item->alamat }}">
+                                    {{ $item->alamat ?: '—' }}
+                                    @php
+                                        $detailAlamat = array_filter([
+                                            $rtRw !== '' ? 'RT/RW ' . $rtRw : null,
+                                            $item->dusun ?: null,
+                                            $item->kode_pos ?: null,
+                                        ]);
+                                    @endphp
+                                    @if ($detailAlamat !== [])
+                                        <span class="muted mono small" style="display:block">{{ implode(' · ', $detailAlamat) }}</span>
+                                    @endif
+                                </td>
+                                <td class="tight small col-lg">{{ $item->kelurahan ?: '—' }}</td>
+                                <td class="tight small col-lg">{{ $item->kecamatan ?: '—' }}</td>
+                                <td class="actions">
+                                    <span class="row-actions">
+                                        <a href="{{ route('peserta-aktif.show', $item->id) }}" class="row-link">Detail</a>
+                                    </span>
+                                </td>
+                            </tr>
                         @endforeach
-                        <th class="px-3 py-3 font-medium text-gray-600">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @foreach ($data as $item)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-3 py-3">{{ $data->firstItem() + $loop->index }}</td>
-                            <td class="px-3 py-3">{{ $item->nisn }}</td>
-                            <td class="px-3 py-3">{{ $item->nipd }}</td>
-                            <td class="px-3 py-3 font-medium">{{ $item->nama }}</td>
-                            <td class="px-3 py-3">{{ $item->jk === 'L' ? 'L' : ($item->jk === 'P' ? 'P' : '-') }}</td>
-                            <td class="px-3 py-3">{{ $item->agama ?? '-' }}</td>
-                            <td class="px-3 py-3">{{ $item->kelas }}</td>
-                            <td class="px-3 py-3">{{ $item->konsentrasi_keahlian }}</td>
-                            <td class="px-3 py-3">
-                                <div class="flex gap-2">
-                                    <button type="button"
-                                            class="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                                            onclick="toggleDetail('detail-{{ $item->id }}')">
-                                        Detail
-                                    </button>
-                                    <form method="POST" action="{{ route('peserta-aktif.destroy', $item->id) }}"
-                                          onsubmit="return confirm('Hapus data {{ $item->nama }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr id="detail-{{ $item->id }}" class="hidden bg-gray-50">
-                            <td colspan="9" class="px-6 py-4">
-                                <div class="space-y-4 text-sm">
-                                    <div>
-                                        <h4 class="font-semibold text-gray-700 mb-2">Data Pribadi</h4>
-                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                            <div><span class="text-gray-500">Tempat, Tgl Lahir:</span><p class="font-medium">{{ $item->tempat_lahir ?? '-' }}, {{ $item->tanggal_lahir ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">NIK:</span><p class="font-medium">{{ $item->nik ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">SKHUN:</span><p class="font-medium">{{ $item->skhun ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">No Peserta UN:</span><p class="font-medium">{{ $item->no_peserta_un ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">No Seri Ijazah:</span><p class="font-medium">{{ $item->no_seri_ijazah ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Rombel:</span><p class="font-medium">{{ $item->rombel ?? '-' }}</p></div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-700 mb-2">Alamat</h4>
-                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                            <div class="col-span-2"><span class="text-gray-500">Alamat:</span><p class="font-medium">{{ $item->alamat ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">RT/RW:</span><p class="font-medium">{{ $item->rt ?? '-' }}/{{ $item->rw ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Dusun:</span><p class="font-medium">{{ $item->dusun ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Kelurahan:</span><p class="font-medium">{{ $item->kelurahan ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Kecamatan:</span><p class="font-medium">{{ $item->kecamatan ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Kode Pos:</span><p class="font-medium">{{ $item->kode_pos ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Jenis Tinggal:</span><p class="font-medium">{{ $item->jenis_tinggal ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Alat Transportasi:</span><p class="font-medium">{{ $item->alat_transportasi ?? '-' }}</p></div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-700 mb-2">Kontak</h4>
-                                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                            <div><span class="text-gray-500">Telepon:</span><p class="font-medium">{{ $item->telepon ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">HP:</span><p class="font-medium">{{ $item->hp ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Email:</span><p class="font-medium">{{ $item->email ?? '-' }}</p></div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-700 mb-2">Data Orang Tua / Wali</h4>
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                            <div class="bg-blue-50 rounded p-3">
-                                                <p class="font-semibold text-blue-800 mb-1">Ayah</p>
-                                                <p>{{ $item->ayah_nama ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">NIK: {{ $item->ayah_nik ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Tahun Lahir: {{ $item->ayah_tahun_lahir ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pendidikan: {{ $item->ayah_jenjang_pendidikan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pekerjaan: {{ $item->ayah_pekerjaan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Penghasilan: {{ $item->ayah_penghasilan ?? '-' }}</p>
-                                            </div>
-                                            <div class="bg-pink-50 rounded p-3">
-                                                <p class="font-semibold text-pink-800 mb-1">Ibu</p>
-                                                <p>{{ $item->ibu_nama ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">NIK: {{ $item->ibu_nik ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Tahun Lahir: {{ $item->ibu_tahun_lahir ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pendidikan: {{ $item->ibu_jenjang_pendidikan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pekerjaan: {{ $item->ibu_pekerjaan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Penghasilan: {{ $item->ibu_penghasilan ?? '-' }}</p>
-                                            </div>
-                                            <div class="bg-gray-100 rounded p-3">
-                                                <p class="font-semibold text-gray-800 mb-1">Wali</p>
-                                                <p>{{ $item->wali_nama ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">NIK: {{ $item->wali_nik ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Tahun Lahir: {{ $item->wali_tahun_lahir ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pendidikan: {{ $item->wali_jenjang_pendidikan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Pekerjaan: {{ $item->wali_pekerjaan ?? '-' }}</p>
-                                                <p class="text-xs text-gray-500">Penghasilan: {{ $item->wali_penghasilan ?? '-' }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-700 mb-2">KPS / KIP / Bank</h4>
-                                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                            <div><span class="text-gray-500">Penerima KPS:</span><p class="font-medium">{{ $item->penerima_kps ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">No. KPS:</span><p class="font-medium">{{ $item->no_kps ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Penerima KIP:</span><p class="font-medium">{{ $item->penerima_kip ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Nomor KIP:</span><p class="font-medium">{{ $item->nomor_kip ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Nama di KIP:</span><p class="font-medium">{{ $item->nama_di_kip ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Nomor KKS:</span><p class="font-medium">{{ $item->nomor_kks ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">No Reg Akta Lahir:</span><p class="font-medium">{{ $item->no_reg_akta_lahir ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Bank:</span><p class="font-medium">{{ $item->bank ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">No Rekening:</span><p class="font-medium">{{ $item->no_rekening ?? '-' }}</p></div>
-                                            <div><span class="text-gray-500">Atas Nama:</span><p class="font-medium">{{ $item->rekening_atas_nama ?? '-' }}</p></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-
-        <div class="mt-4">
-            {{ $data->links() }}
-        </div>
-    @endif
-
-    <script>
-        function toggleDetail(id) {
-            const el = document.getElementById(id);
-            el.classList.toggle('hidden');
-        }
-    </script>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">{{ $data->links() }}</div>
+        @endif
+    </div>
 @endsection

@@ -4,24 +4,24 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
-#[Fillable([
-    'npsn',
-    'nama_peserta',
-    'kelas',
-    'konsentrasi_keahlian',
-    'nama_industri',
-    'nama_pembimbing_1',
-    'nama_pembimbing_2',
-    'tanggal_mulai',
-    'tanggal_selesai',
-    'tahun_pelajaran',
-    'status',
-])]
 class PesertaDidikPkl extends Model
 {
+    protected $fillable = [
+        'npsn',
+        'nama_peserta',
+        'kelas',
+        'konsentrasi_keahlian',
+        'nama_industri',
+        'nama_pembimbing_1',
+        'nama_pembimbing_2',
+        'tanggal_mulai',
+        'tanggal_selesai',
+        'tahun_pelajaran',
+        'status',
+    ];
+
     protected $table = 'peserta_didik_pkl';
 
     protected function durasi(): Attribute

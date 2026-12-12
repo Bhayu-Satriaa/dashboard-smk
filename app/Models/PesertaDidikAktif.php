@@ -64,6 +64,24 @@ class PesertaDidikAktif extends Model
         'konsentrasi_keahlian',
         'kelas',
         'rombel',
+        'layak_pip',
+        'alasan_layak_pip',
+        'kebutuhan_khusus',
+        'sekolah_asal',
+        'anak_ke',
+        'lintang',
+        'bujur',
+        'no_kk',
+        'berat_badan',
+        'tinggi_badan',
+        'lingkar_kepala',
+        'jml_saudara',
+        'jarak_rumah_km',
+        'raw_json',
+    ];
+
+    protected $casts = [
+        'raw_json' => 'array',
     ];
 
     public function sekolah()

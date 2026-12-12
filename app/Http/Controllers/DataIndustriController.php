@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\DataIndustri;
 use App\Services\VercelBlobService;
 use Illuminate\Http\Request;
+use App\Support\TahunAjaran;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class DataIndustriController extends Controller
@@ -20,7 +22,19 @@ class DataIndustriController extends Controller
     {
         $search = $request->query('search');
 
-        $query = DataIndustri::where('npsn', auth()->user()->npsn);
+        $npsn = auth()->user()->npsn;
+        $tahunList = Schema::hasColumn('data_industri', 'tahun_ajaran')
+            ? DataIndustri::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
+                ->distinct()->orderByDesc('tahun_ajaran')->pluck('tahun_ajaran')->all()
+            : [];
+        $tahun = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
+            ?? ($tahunList[0] ?? TahunAjaran::berjalan());
+
+        $query = DataIndustri::where('npsn', $npsn);
+
+        if ($tahunList !== []) {
+            $query->where('tahun_ajaran', $tahun);
+        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -40,7 +54,7 @@ class DataIndustriController extends Controller
 
         $blobAvailable = $this->blob->isAvailable();
 
-        return view('data-industri.index', compact('data', 'blobAvailable', 'search'));
+        return view('data-industri.index', compact('data', 'blobAvailable', 'search', 'tahun', 'tahunList'));
     }
 
     public function create()
@@ -59,6 +73,9 @@ class DataIndustriController extends Controller
             'provinsi' => 'required|string|max:80',
             'email_industri' => 'nullable|email|max:120',
             'no_telepon_industri' => 'nullable|string|max:20',
+            'website' => 'nullable|string|max:150',
+            'lintang' => 'nullable|string|max:30',
+            'bujur' => 'nullable|string|max:30',
             'file_csv' => 'nullable|file|mimes:csv,txt|max:2048',
         ]);
 
@@ -69,6 +86,9 @@ class DataIndustriController extends Controller
         }
 
         $data->npsn = auth()->user()->npsn;
+        if (Schema::hasColumn('data_industri', 'tahun_ajaran')) {
+            $data->tahun_ajaran = TahunAjaran::berjalan();
+        }
         $data->save();
 
         return redirect('/data-industri')
@@ -96,6 +116,9 @@ class DataIndustriController extends Controller
             'provinsi' => 'required|string|max:80',
             'email_industri' => 'nullable|email|max:120',
             'no_telepon_industri' => 'nullable|string|max:20',
+            'website' => 'nullable|string|max:150',
+            'lintang' => 'nullable|string|max:30',
+            'bujur' => 'nullable|string|max:30',
             'file_csv' => 'nullable|file|mimes:csv,txt|max:2048',
         ]);
 

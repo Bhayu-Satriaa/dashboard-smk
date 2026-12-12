@@ -10,7 +10,10 @@ use App\Models\PesertaDidikAktif;
 use App\Models\PesertaDidikBerhenti;
 use App\Models\PesertaDidikMengulang;
 use App\Models\PesertaDidikPkl;
+use App\Support\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -25,6 +28,22 @@ class DashboardController extends Controller
         $countIndustri = DataIndustri::where('npsn', $npsn)->count();
         $countGuruMagang = GuruMagangIndustri::where('npsn', $npsn)->count();
         $countGuruTamu = GuruTamu::where('npsn', $npsn)->count();
+
+        // Data dapodik (impor per tahun ajaran)
+        $tahun = TahunAjaran::berjalan();
+        $dapodik = [
+            'guru' => DB::table('dapodik_ptk')->where('npsn', $npsn)->count(),
+            'mou' => DB::table('mou_kerjasama')->where('npsn', $npsn)->count(),
+            'rombel' => DB::table('dapodik_rombel')->where('npsn', $npsn)->count(),
+            'jurusan' => DB::table('kompetensi_keahlian')->where('npsn', $npsn)->count(),
+        ];
+
+        $statistik = DB::table('dapodik_statistik')
+            ->where('npsn', $npsn)
+            ->when(Schema::hasColumn('dapodik_statistik', 'tahun_ajaran'), fn ($q) => $q->where('tahun_ajaran', $tahun))
+            ->orderBy('urutan')
+            ->get()
+            ->groupBy('kelompok');
 
         $alumniStats = $this->hitungStatistikAlumni($npsn);
 
@@ -42,6 +61,7 @@ class DashboardController extends Controller
             'countAktif', 'countPkl', 'countMengulang', 'countBerhenti',
             'countIndustri', 'countGuruMagang', 'countGuruTamu',
             'alumniStats', 'pklStats',
+            'dapodik', 'statistik', 'tahun',
             'recentPkl', 'recentAlumni', 'recentIndustri',
         ));
     }

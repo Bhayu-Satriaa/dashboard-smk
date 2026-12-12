@@ -3,139 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') – SMK Kaltim</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <title>@yield('title', 'Dashboard') – BKK SMK Kaltim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+    @vite(['resources/css/app.css'])
+    <link rel="stylesheet" href="/css/app.css?v=5">
 </head>
-<body class="bg-gray-100 min-h-screen" x-data="{ sidebarOpen: false }">
+<body x-data="{ open: false }">
 
-    {{-- Navbar --}}
-    <nav class="bg-white shadow-md px-6 py-3 flex items-center justify-between fixed top-0 left-0 right-0 z-20">
-        <div class="flex items-center gap-3">
-            <button @@click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
-            <span class="font-semibold text-gray-800">{{ auth()->user()->sekolah->NAMA_SEKOLAH }}</span>
-            <span class="text-sm text-gray-500 hidden sm:inline">{{ auth()->user()->sekolah->KAB_KOTA }}</span>
+@php
+    $school = auth()->user()->sekolah ?? null;
+    $schoolName = $school->NAMA_SEKOLAH ?? 'Sekolah';
+    $npsn = auth()->user()->npsn ?? '';
+    $initial = (function ($name) {
+        $clean = preg_replace('/\b(SMK|SMA|SMKN|SMAN|NEGERI|SWASTA)\b/i', '', $name);
+        $words = preg_split('/\s+/', trim($clean), -1, PREG_SPLIT_NO_EMPTY);
+        $letters = '';
+        $digits = '';
+        foreach ($words as $w) {
+            $c = mb_substr($w, 0, 1);
+            if (ctype_digit($c)) {
+                $digits .= $c;
+            } else {
+                $letters .= $c;
+            }
+        }
+        $initials = mb_substr($letters, 0, 1) . mb_substr($digits, 0, 1);
+        return strtoupper($initials !== '' ? $initials : mb_substr($name, 0, 2));
+    })($schoolName);
+
+    $groups = [
+        [
+            'label' => 'Guru & Tenaga Kependidikan',
+            'items' => [
+                ['label' => 'Data Guru (PTK)', 'route' => 'dapodik.index', 'params' => ['data-guru'], 'prefix' => 'dapodik.*', 'icon' => 'briefcase'],
+                ['label' => 'Guru Magang Industri', 'route' => 'guru-magang.index', 'prefix' => 'guru-magang.*', 'icon' => 'briefcase'],
+                ['label' => 'Guru Tamu', 'route' => 'guru-tamu.index', 'prefix' => 'guru-tamu.*', 'icon' => 'users'],
+            ],
+        ],
+        [
+            'label' => 'Peserta Didik',
+            'items' => [
+                ['label' => 'Peserta Didik PKL', 'route' => 'peserta-pkl.index', 'prefix' => 'peserta-pkl.*', 'icon' => 'clipboard'],
+                ['label' => 'Peserta Didik Aktif', 'route' => 'peserta-aktif.index', 'prefix' => 'peserta-aktif.*', 'icon' => 'user-check'],
+                ['label' => 'Mengulang', 'route' => 'peserta-mengulang.index', 'prefix' => 'peserta-mengulang.*', 'icon' => 'repeat'],
+                ['label' => 'Berhenti', 'route' => 'peserta-berhenti.index', 'prefix' => 'peserta-berhenti.*', 'icon' => 'user-x'],
+                ['label' => 'Mutasi', 'route' => 'peserta-mutasi.index', 'prefix' => 'peserta-mutasi.*', 'icon' => 'swap'],
+                ['label' => 'Keseluruhan', 'route' => 'peserta-keseluruhan.index', 'prefix' => 'peserta-keseluruhan.*', 'icon' => 'layers'],
+            ],
+        ],
+        [
+            'label' => 'Industri & Kerjasama',
+            'items' => [
+                ['label' => 'Data Industri', 'route' => 'data-industri.index', 'prefix' => 'data-industri.*', 'icon' => 'building'],
+                ['label' => 'MoU Kerjasama', 'route' => 'dapodik.index', 'params' => ['mou-kerjasama'], 'prefix' => 'dapodik.*', 'icon' => 'file'],
+                ['label' => 'Unit Produksi & TEFA', 'route' => 'unit-produksi.index', 'prefix' => 'unit-produksi.*', 'icon' => 'factory'],
+            ],
+        ],
+        [
+            'label' => 'Bantuan',
+            'items' => [
+                ['label' => 'Bantuan & Blockgrant', 'route' => 'dapodik.index', 'params' => ['blockgrant'], 'prefix' => 'dapodik.*', 'icon' => 'chart'],
+            ],
+        ],
+        [
+            'label' => 'Lulusan',
+            'items' => [
+                ['label' => 'Rekap Penelusuran', 'route' => 'penelusuran.index', 'prefix' => 'penelusuran.*', 'icon' => 'chart'],
+                ['label' => 'Responden Lulusan', 'route' => 'alumni-bekerja.index', 'prefix' => 'alumni-bekerja.*', 'icon' => 'users'],
+            ],
+        ],
+    ];
+
+    $icon = fn (string $name) => \App\Support\Icons::svg($name);
+@endphp
+
+{{-- mobile scrim --}}
+<div class="scrim" x-bind:class="{ 'show': open }" x-on:click="open = false"></div>
+
+<aside class="sidebar" x-bind:class="{ 'open': open }">
+    <div class="sidebar-brand">
+        <span class="brand-mark">BKK</span>
+        <span class="brand-text">
+            <strong>Dashboard BKK</strong>
+            <span>SMK Kaltim</span>
+        </span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <p class="nav-section-label">Ringkasan</p>
+            <a href="{{ route('dashboard') }}"
+               class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                {!! $icon('grid') !!} Dashboard
+            </a>
+            <a href="{{ route('upload.index') }}"
+               class="nav-item {{ request()->routeIs('upload.*') ? 'active' : '' }}">
+                {!! $icon('upload') !!} Upload Data
+            </a>
         </div>
-        <form method="POST" action="/logout">
-            @csrf
-            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-md text-sm hover:bg-red-600 transition">
-                Logout
-            </button>
-        </form>
+
+        @foreach ($groups as $group)
+            <div class="nav-section">
+                <p class="nav-section-label">{{ $group['label'] }}</p>
+                @foreach ($group['items'] as $menu)
+                    @php
+                        $href = route($menu['route'], $menu['params'] ?? []);
+                        $path = ltrim(parse_url($href, PHP_URL_PATH) ?? '', '/');
+                        $active = isset($menu['params'])
+                            ? request()->is($path, $path . '/*')
+                            : request()->routeIs($menu['prefix']);
+                    @endphp
+                    <a href="{{ $href }}"
+                       class="nav-item {{ $active ? 'active' : '' }}">
+                        {!! $icon($menu['icon']) !!} {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            </div>
+        @endforeach
     </nav>
 
-    {{-- Overlay mobile --}}
-    <div x-show="sidebarOpen" @@click="sidebarOpen = false" class="fixed inset-0 bg-black/50 z-10 lg:hidden"></div>
+    <div class="sidebar-foot">
+        <span class="avatar">{{ $initial }}</span>
+        <span class="brand-text" style="flex:1;min-width:0">
+            <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ $schoolName }}</strong>
+            <span>NPSN {{ $npsn }}</span>
+        </span>
+        <form method="POST" action="/logout">
+            @csrf
+            <button type="submit" class="icon-btn" title="Keluar" aria-label="Keluar">
+                {!! $icon('logout') !!}
+            </button>
+        </form>
+    </div>
+</aside>
 
-    {{-- Sidebar --}}
-    @php
-        $groups = [
-            [
-                'label' => 'Guru & Industri',
-                'routes' => ['guru-magang.*', 'guru-tamu.*', 'data-industri.*'],
-                'items' => [
-                    ['label' => 'Guru Magang Industri', 'route' => 'guru-magang.index', 'prefix' => 'guru-magang.*'],
-                    ['label' => 'Guru Tamu', 'route' => 'guru-tamu.index', 'prefix' => 'guru-tamu.*'],
-                    ['label' => 'Data Industri', 'route' => 'data-industri.index', 'prefix' => 'data-industri.*'],
-                ],
-            ],
-            [
-                'label' => 'Peserta Didik',
-                'routes' => ['peserta-pkl.*', 'peserta-aktif.*', 'peserta-mengulang.*', 'peserta-berhenti.*', 'peserta-keseluruhan.*'],
-                'items' => [
-                    ['label' => 'Peserta Didik PKL', 'route' => 'peserta-pkl.index', 'prefix' => 'peserta-pkl.*'],
-                    ['label' => 'Peserta Didik Aktif', 'route' => 'peserta-aktif.index', 'prefix' => 'peserta-aktif.*'],
-                    ['label' => 'Peserta Didik Mengulang', 'route' => 'peserta-mengulang.index', 'prefix' => 'peserta-mengulang.*'],
-                    ['label' => 'Peserta Didik Berhenti', 'route' => 'peserta-berhenti.index', 'prefix' => 'peserta-berhenti.*'],
-                    ['label' => 'Keseluruhan Peserta Didik', 'route' => 'peserta-keseluruhan.index', 'prefix' => 'peserta-keseluruhan.*'],
-                ],
-            ],
-        ];
-        $directMenus = [
-            ['label' => 'Data Penelusuran Lulusan', 'route' => 'alumni-bekerja.index', 'prefix' => 'alumni-bekerja.*'],
-        ];
-    @endphp
+<header class="topbar">
+    <button class="icon-btn sidebar-toggle" x-on:click="open = !open" aria-label="Buka menu">
+        {!! $icon('menu') !!}
+    </button>
+    <div class="topbar-school">
+        <strong>{{ $schoolName }}</strong>
+        <span>{{ $school->KAB_KOTA ?? 'Kalimantan Timur' }} · NPSN {{ $npsn }}</span>
+    </div>
+</header>
 
-    <aside class="fixed top-16 left-0 z-10 h-[calc(100vh-4rem)] w-64 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto"
-           :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': !sidebarOpen }">
-
-        <div class="px-4 py-2 border-b sm:hidden">
-            <span class="text-sm text-gray-500">{{ auth()->user()->sekolah->KAB_KOTA }}</span>
-        </div>
-
-        <nav class="px-3 py-4 space-y-1">
-            @foreach ($groups as $group)
-                @php
-                    $groupActive = request()->routeIs($group['routes']);
-                @endphp
-                <div x-data="{ open: {{ $groupActive ? 'true' : 'false' }} }" class="space-y-1">
-                    <button @@click="open = !open"
-                            class="flex items-center justify-between w-full px-3 py-2 rounded-md text-sm font-medium transition
-                                   {{ $groupActive ? 'text-blue-700' : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900' }}">
-                        <span class="flex items-center gap-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                            {{ $group['label'] }}
-                        </span>
-                        <svg class="w-4 h-4 transition-transform duration-200"
-                             :class="{ 'rotate-90': open }"
-                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-
-                    <div x-show="open" @@click.outside="open = false" class="space-y-1">
-                        @foreach ($group['items'] as $menu)
-                            @php
-                                $active = request()->routeIs($menu['prefix']);
-                            @endphp
-                            <a href="{{ route($menu['route']) }}"
-                               @@click="sidebarOpen = false"
-                               class="flex items-center gap-3 px-3 py-2 pl-10 rounded-md text-sm font-medium transition
-                                      {{ $active ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-800' }}">
-                                {{ $menu['label'] }}
-                            </a>
-                        @endforeach
-                    </div>
-                </div>
-            @endforeach
-
-            {{-- Direct menus (no dropdown) --}}
-            @foreach ($directMenus as $menu)
-                @php
-                    $active = request()->routeIs($menu['prefix']);
-                @endphp
-                <a href="{{ route($menu['route']) }}"
-                   @@click="sidebarOpen = false"
-                   class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition
-                          {{ $active ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100' }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                    </svg>
-                    {{ $menu['label'] }}
-                </a>
-            @endforeach
-        </nav>
-    </aside>
-
-    {{-- Main Content --}}
-    <main class="pt-16 lg:ml-64 p-6 min-h-screen">
+<main class="content">
+    <div class="content-inner">
         @if (session('success'))
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-                {{ session('success') }}
+            <div class="alert alert-ok">
+                {!! $icon('check') !!}
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @php($errBag = ($errors ?? null) instanceof \Illuminate\Support\ViewErrorBag ? $errors : null)
+
+        @if ($errBag && $errBag->any())
+            <div class="alert alert-error">
+                {!! $icon('alert') !!}
+                <span>
+                    @foreach ($errBag->all() as $error)
+                        {{ $error }}@if (!$loop->last)<br>@endif
+                    @endforeach
+                </span>
             </div>
         @endif
 
         @yield('content')
-    </main>
+    </div>
+</main>
 
-    @stack('scripts')
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+@stack('scripts')
 </body>
 </html>

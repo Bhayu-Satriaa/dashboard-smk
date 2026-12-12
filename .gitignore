@@ -34,3 +34,6 @@ Thumbs.db
 /serve_output.txt
 /test_error2.php
 /bootstrap/cache/*
+
+# file excel mentah berisi data pribadi siswa — arsip lokal saja
+data-excel/

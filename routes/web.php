@@ -3,16 +3,26 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DapodikModuleController;
+use App\Http\Controllers\PenelusuranLulusanController;
+use App\Http\Controllers\UploadController;
 use App\Http\Controllers\GuruMagangIndustriController;
 use App\Http\Controllers\GuruTamuController;
 use App\Http\Controllers\DataIndustriController;
 use App\Http\Controllers\DataIndustriImportController;
 use App\Http\Controllers\PesertaDidikPklController;
 use App\Http\Controllers\PesertaDidikPklImportController;
+use App\Http\Controllers\PesertaDidikPklDapodikImportController;
+use App\Http\Controllers\DataIndustriDapodikImportController;
 use App\Http\Controllers\PesertaDidikAktifController;
+use App\Http\Controllers\PesertaDidikAktifImportController;
 use App\Http\Controllers\PesertaDidikAktifExcelImportController;
 use App\Http\Controllers\PesertaDidikMengulangController;
+use App\Http\Controllers\PesertaDidikMengulangImportController;
 use App\Http\Controllers\PesertaDidikBerhentiController;
+use App\Http\Controllers\PesertaDidikBerhentiImportController;
+use App\Http\Controllers\PesertaDidikMutasiController;
+use App\Http\Controllers\UnitProduksiTefaController;
 use App\Http\Controllers\PesertaDidikKeseluruhanController;
 use App\Http\Controllers\PesertaDidikKeseluruhanImportController;
 use App\Http\Controllers\AlumniBekerjaController;
@@ -41,33 +51,71 @@ Route::get('/', function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showLoginForm']);
+    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
 });
 
 Route::middleware('auth')->group(function () {
-    Route::post('/logout', [LoginController::class, 'logout']);
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/upload', [UploadController::class, 'index'])->name('upload.index');
+
+    // Unggah dokumen MoU (disimpan terpisah dari data impor dapodik)
+    Route::post('/mou-kerjasama/{id}/dokumen', [DapodikModuleController::class, 'unggahDokumenMou'])
+        ->whereNumber('id')->name('mou.dokumen.upload');
+
+    // Rekap penelusuran lulusan (format pendataan provinsi)
+    Route::get('/penelusuran', [PenelusuranLulusanController::class, 'index'])->name('penelusuran.index');
+    Route::post('/penelusuran', [PenelusuranLulusanController::class, 'store'])->name('penelusuran.store');
+    Route::post('/penelusuran/hitung', [PenelusuranLulusanController::class, 'hitungDariResponden'])->name('penelusuran.hitung');
+
+    // Impor file dapodik: satu file berisi banyak sheet
+    Route::get('/import/{kind}', [DapodikModuleController::class, 'importForm'])->name('dapodik.import.form');
+    Route::post('/import/{kind}', [DapodikModuleController::class, 'importPreview'])->name('dapodik.import.preview');
+    Route::post('/import/{kind}/store', [DapodikModuleController::class, 'importStore'])->name('dapodik.import.store');
 
     Route::resource('guru-magang', GuruMagangIndustriController::class)->except(['show']);
     Route::resource('guru-tamu', GuruTamuController::class)->except(['show']);
     Route::get('data-industri/import', [DataIndustriImportController::class, 'showForm'])->name('data-industri.import.form');
+
+    Route::get('data-industri/import-dapodik', [DataIndustriDapodikImportController::class, 'showForm'])->name('data-industri.import-dapodik.form');
+    Route::post('data-industri/import-dapodik/preview', [DataIndustriDapodikImportController::class, 'preview'])->name('data-industri.import-dapodik.preview');
+    Route::post('data-industri/import-dapodik/store', [DataIndustriDapodikImportController::class, 'store'])->name('data-industri.import-dapodik.store');
     Route::post('data-industri/import/preview', [DataIndustriImportController::class, 'preview'])->name('data-industri.import.preview');
     Route::post('data-industri/import/store', [DataIndustriImportController::class, 'store'])->name('data-industri.import.store');
     Route::resource('data-industri', DataIndustriController::class)->except(['show']);
     Route::get('peserta-pkl/import', [PesertaDidikPklImportController::class, 'showForm'])->name('peserta-pkl.import.form');
     Route::post('peserta-pkl/import/preview', [PesertaDidikPklImportController::class, 'preview'])->name('peserta-pkl.import.preview');
     Route::post('peserta-pkl/import/store', [PesertaDidikPklImportController::class, 'store'])->name('peserta-pkl.import.store');
+
+    Route::get('peserta-pkl/import-dapodik', [PesertaDidikPklDapodikImportController::class, 'showForm'])->name('peserta-pkl.import-dapodik.form');
+    Route::post('peserta-pkl/import-dapodik/preview', [PesertaDidikPklDapodikImportController::class, 'preview'])->name('peserta-pkl.import-dapodik.preview');
+    Route::post('peserta-pkl/import-dapodik/store', [PesertaDidikPklDapodikImportController::class, 'store'])->name('peserta-pkl.import-dapodik.store');
     Route::resource('peserta-pkl', PesertaDidikPklController::class)->except(['show']);
+
+    Route::get('peserta-aktif/import', [PesertaDidikAktifImportController::class, 'showForm'])->name('peserta-aktif.import.form');
+    Route::post('peserta-aktif/import/preview', [PesertaDidikAktifImportController::class, 'preview'])->name('peserta-aktif.import.preview');
+    Route::post('peserta-aktif/import/store', [PesertaDidikAktifImportController::class, 'store'])->name('peserta-aktif.import.store');
 
     Route::get('peserta-aktif/import-excel', [PesertaDidikAktifExcelImportController::class, 'showForm'])->name('peserta-aktif.import-excel.form');
     Route::post('peserta-aktif/import-excel/preview', [PesertaDidikAktifExcelImportController::class, 'preview'])->name('peserta-aktif.import-excel.preview');
     Route::post('peserta-aktif/import-excel/store', [PesertaDidikAktifExcelImportController::class, 'store'])->name('peserta-aktif.import-excel.store');
-    Route::resource('peserta-aktif', PesertaDidikAktifController::class)->only(['index', 'destroy']);
+    Route::resource('peserta-aktif', PesertaDidikAktifController::class)->only(['index', 'show', 'destroy']);
 
     Route::resource('peserta-mengulang', PesertaDidikMengulangController::class)->except(['show']);
 
+    Route::get('peserta-mengulang/import', [PesertaDidikMengulangImportController::class, 'showForm'])->name('peserta-mengulang.import.form');
+    Route::post('peserta-mengulang/import/preview', [PesertaDidikMengulangImportController::class, 'preview'])->name('peserta-mengulang.import.preview');
+    Route::post('peserta-mengulang/import/store', [PesertaDidikMengulangImportController::class, 'store'])->name('peserta-mengulang.import.store');
+
+    Route::post('peserta-berhenti/import/preview', [PesertaDidikBerhentiImportController::class, 'preview'])->name('peserta-berhenti.import.preview');
+    Route::post('peserta-berhenti/import/store', [PesertaDidikBerhentiImportController::class, 'store'])->name('peserta-berhenti.import.store');
+    Route::get('peserta-berhenti/import', [PesertaDidikBerhentiImportController::class, 'showForm'])->name('peserta-berhenti.import.form');
+
     Route::resource('peserta-berhenti', PesertaDidikBerhentiController::class)->except(['show']);
+
+    Route::resource('peserta-mutasi', PesertaDidikMutasiController::class)->except(['show']);
+    Route::resource('unit-produksi', UnitProduksiTefaController::class)->except(['show']);
 
     Route::get('peserta-keseluruhan/import', [PesertaDidikKeseluruhanImportController::class, 'showForm'])->name('peserta-keseluruhan.import.form');
     Route::post('peserta-keseluruhan/import/preview', [PesertaDidikKeseluruhanImportController::class, 'preview'])->name('peserta-keseluruhan.import.preview');
@@ -88,4 +136,14 @@ Route::middleware('auth')->group(function () {
     Route::put('alumni-bekerja/{alumni_bekerja}', [AlumniBekerjaController::class, 'update'])->name('alumni-bekerja.update');
     Route::delete('alumni-bekerja/{alumni_bekerja}', [AlumniBekerjaController::class, 'destroy'])->name('alumni-bekerja.destroy');
     Route::get('alumni-bekerja', [AlumniBekerjaController::class, 'index'])->name('alumni-bekerja.index');
+
+    // Halaman generik sheet dapodik (daftar + detail). Ditaruh paling akhir agar
+    // tidak menyerobot route lain yang lebih spesifik.
+    Route::get('/{modul}', [DapodikModuleController::class, 'index'])
+        ->whereIn('modul', DapodikModuleController::MODULES)
+        ->name('dapodik.index');
+    Route::get('/{modul}/{id}', [DapodikModuleController::class, 'show'])
+        ->whereIn('modul', DapodikModuleController::MODULES)
+        ->whereNumber('id')
+        ->name('dapodik.show');
 });

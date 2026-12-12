@@ -1,43 +1,46 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk – Dashboard SMK Kaltim</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center">
-    <div class="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 class="text-2xl font-bold text-center mb-6">Masuk</h1>
+@extends('layouts.guest')
 
-        @if ($errors->any())
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                {{ $errors->first('npsn') }}
-            </div>
-        @endif
+@section('title', 'Masuk')
 
-        <form method="POST" action="/login">
-            @csrf
-
-            <div class="mb-4">
-                <label for="npsn" class="block text-sm font-medium text-gray-700 mb-1">NPSN</label>
-                <input type="text" id="npsn" name="npsn" value="{{ old('npsn') }}"
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                       maxlength="8" required autofocus>
+@section('content')
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-head">
+                <span class="brand-mark">BKK</span>
+                <h1 class="auth-title">Masuk ke dashboard</h1>
+                <p class="auth-sub">Gunakan NPSN sekolah dan password akun operator.</p>
             </div>
 
-            <div class="mb-6">
-                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                <input type="password" id="password" name="password"
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                       required>
-            </div>
+            @if ($errors->any())
+                <div class="alert alert-error">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
 
-            <button type="submit"
-                    class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition">
-                Masuk
-            </button>
-        </form>
+            <form method="POST" action="/login">
+                @csrf
+
+                <div class="field" style="margin-bottom:14px">
+                    <label for="npsn">NPSN sekolah</label>
+                    <input id="npsn" name="npsn" type="text" inputmode="numeric" maxlength="8"
+                           value="{{ old('npsn') }}" placeholder="30403017" autocomplete="username" required
+                           class="input" @error('npsn') aria-invalid="true" @enderror>
+                    @error('npsn')
+                        <span class="field-error">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="field" style="margin-bottom:18px">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required
+                           placeholder="••••••••" autocomplete="current-password" class="input">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk</button>
+            </form>
+
+            <p class="auth-foot">Bursa Kerja Khusus · Dinas Pendidikan Provinsi Kalimantan Timur</p>
+        </div>
     </div>
-</body>
-</html>
+@endsection

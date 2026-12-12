@@ -4,21 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\DataIndustri;
 use App\Models\PesertaDidikPkl;
+use App\Support\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class PesertaDidikPklController extends Controller
 {
     public function index(Request $request)
     {
-        $tahunAktif = $request->query('tahun');
         $search = $request->query('search');
         $konsentrasiFilter = $request->query('konsentrasi');
         $statusFilter = $request->query('status');
 
-        $query = PesertaDidikPkl::where('npsn', auth()->user()->npsn);
+        $npsn = auth()->user()->npsn;
+        $tahunAjaranList = Schema::hasColumn('peserta_didik_pkl', 'tahun_ajaran')
+            ? PesertaDidikPkl::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
+                ->distinct()->orderByDesc('tahun_ajaran')->pluck('tahun_ajaran')->all()
+            : [];
+        $tahunAjaran = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
+            ?? ($tahunAjaranList[0] ?? TahunAjaran::berjalan());
 
-        if ($tahunAktif) {
-            $query->where('tahun_pelajaran', $tahunAktif);
+        $query = PesertaDidikPkl::where('npsn', $npsn);
+
+        if ($tahunAjaranList !== []) {
+            $query->where('tahun_ajaran', $tahunAjaran);
         }
 
         if ($search) {
@@ -37,9 +46,11 @@ class PesertaDidikPklController extends Controller
             $query->where('status', $statusFilter);
         }
 
-        $querySummary = clone $query;
+        // count() harus dijalankan SEBELUM selectRaw+groupBy, kalau tidak
+        // hasilnya cuma jumlah baris grup pertama (bukan total keseluruhan).
+        $total = (clone $query)->count();
 
-        $statusCounts = $querySummary
+        $statusCounts = (clone $query)
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -48,7 +59,7 @@ class PesertaDidikPklController extends Controller
             'belum_mulai' => $statusCounts['Belum Mulai'] ?? 0,
             'sedang_berjalan' => $statusCounts['Sedang Berjalan'] ?? 0,
             'selesai' => $statusCounts['Selesai'] ?? 0,
-            'total' => (clone $querySummary)->count(),
+            'total' => $total,
         ];
 
         $konsentrasiList = PesertaDidikPkl::where('npsn', auth()->user()->npsn)
@@ -63,13 +74,19 @@ class PesertaDidikPklController extends Controller
                     ->orderBy('created_at', 'desc')
                     ->paginate(15)
                     ->appends([
-                        'tahun' => $tahunAktif,
+                        'tahun_ajaran' => $tahunAjaran,
                         'search' => $search,
                         'konsentrasi' => $konsentrasiFilter,
                         'status' => $statusFilter,
                     ]);
 
-        return view('peserta-pkl.index', compact('peserta', 'summary', 'tahunAktif', 'search', 'konsentrasiFilter', 'statusFilter', 'konsentrasiList'));
+        // Tautan ke detail siswa: PKL tidak menyimpan NISN, cocokkan lewat nama.
+        $siswaMap = \App\Models\PesertaDidikAktif::where('npsn', $npsn)
+            ->whereIn('nama', $peserta->pluck('nama_peserta')->filter()->unique()->all())
+            ->pluck('id', 'nama')
+            ->all();
+
+        return view('peserta-pkl.index', compact('peserta', 'summary', 'siswaMap', 'search', 'konsentrasiFilter', 'statusFilter', 'konsentrasiList', 'tahunAjaran', 'tahunAjaranList'));
     }
 
     public function create()
@@ -102,6 +119,9 @@ class PesertaDidikPklController extends Controller
         $data = new PesertaDidikPkl($validated);
         $data->npsn = auth()->user()->npsn;
         $data->nama_industri = $industri->nama_industri;
+        if (Schema::hasColumn('peserta_didik_pkl', 'tahun_ajaran')) {
+            $data->tahun_ajaran = TahunAjaran::berjalan();
+        }
         $data->save();
 
         return redirect('/peserta-pkl')

@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 
-#[Fillable(['NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA'])]
 class Sekolah extends Model
 {
+    protected $fillable = [
+        'NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA',
+    ];
+
     protected $table = 'tabel_sekolah';
     protected $primaryKey = 'NPSN';
     public $incrementing = false;

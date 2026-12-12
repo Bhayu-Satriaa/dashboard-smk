@@ -1,9 +1,59 @@
-@import 'tailwindcss';
+/*
+ * Tailwind v4 — utilitas saja.
+ *
+ * Preflight sengaja TIDAK diimpor karena public/css/app.css sudah menjadi
+ * design system aplikasi (reset, tipografi, komponen). Mengimpor preflight
+ * akan menimpa dasar itu dan mengubah seluruh halaman lain.
+ *
+ * Pemakaian: kelas utilitas Tailwind untuk halaman baru, kelas komponen
+ * app.css untuk sisanya. Token warna di bawah mengikuti :root app.css agar
+ * dua sistem tetap satu wajah.
+ */
+@layer theme, base, components, utilities;
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@source '../../resources/views/**/*.blade.php';
+@source '../../app/**/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* surfaces */
+    --color-canvas: #f5f4f0;
+    --color-surface: #ffffff;
+    --color-surface-2: #faf9f6;
+    --color-surface-3: #f1efe9;
+
+    /* ink */
+    --color-ink: #14161a;
+    --color-ink-2: #4a4c52;
+    --color-ink-3: #6c6e76;
+
+    /* lines */
+    --color-line: #e5e2da;
+    --color-line-strong: #d3cfc4;
+
+    /* accent */
+    --color-accent: #0f5c4a;
+    --color-accent-soft: #e7f1ed;
+    --color-accent-line: #bcd8ce;
+
+    /* status */
+    --color-ok: #16643a;
+    --color-ok-soft: #e8f3ea;
+    --color-warn: #9a5b07;
+    --color-warn-soft: #fbf1e0;
+    --color-danger: #9e2323;
+    --color-danger-soft: #fbeaea;
+    --color-info: #1d4e79;
+    --color-info-soft: #e9f0f7;
+
+    /* geometry */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }

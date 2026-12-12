@@ -3,20 +3,24 @@
 @section('title', 'Guru Tamu')
 
 @section('content')
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">Guru Tamu</h1>
-        <a href="{{ route('guru-tamu.create') }}"
-           class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
-            + Tambah Data
-        </a>
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Guru Tamu</h1>
+            <p class="page-sub">Pengajar praktisi dari industri yang mengisi pembelajaran produktif.</p>
+        </div>
+        <div class="page-actions">
+            <a href="{{ route('guru-tamu.create') }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah
+            </a>
+        </div>
     </div>
 
-    <form method="GET" action="{{ route('guru-tamu.index') }}" class="mb-4">
-        <div class="flex items-center gap-2">
-            <label class="text-sm font-medium text-gray-700">Filter Tahun:</label>
-            <select name="tahun" onchange="this.form.submit()"
-                    class="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Tahun</option>
+    <form method="GET" action="{{ route('guru-tamu.index') }}" class="control-bar">
+        <div class="field">
+            <label for="tahun">Tahun</label>
+            <select id="tahun" name="tahun" class="select" onchange="this.form.submit()">
+                <option value="">Semua tahun</option>
                 @foreach ($tahunList as $t)
                     <option value="{{ $t }}" {{ request('tahun') == $t ? 'selected' : '' }}>{{ $t }}</option>
                 @endforeach
@@ -24,49 +28,66 @@
         </div>
     </form>
 
-    @if ($data->isEmpty())
-        <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
-            Belum ada data guru tamu.
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Daftar guru tamu</h2>
+            <span class="small muted mono">{{ $data->count() }} baris</span>
         </div>
-    @else
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-4 py-3 font-medium text-gray-600">Nama Guru Tamu</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Tahun</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kebutuhan Guru Tamu</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Jumlah Guru</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Capaian Pembelajaran</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Jam Pelajaran</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @foreach ($data as $item)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3">{{ $item->nama_guru_tamu }}</td>
-                            <td class="px-4 py-3">{{ $item->tahun }}</td>
-                            <td class="px-4 py-3">{{ $item->kebutuhan_guru_tamu }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_guru_tamu }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_capaian_pembelajaran }}</td>
-                            <td class="px-4 py-3">{{ $item->jumlah_jam_pelajaran }}</td>
-                            <td class="px-4 py-3 flex gap-2">
-                                <a href="{{ route('guru-tamu.edit', $item->id) }}"
-                                   class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</a>
-                                <form method="POST" action="{{ route('guru-tamu.destroy', $item->id) }}"
-                                      onsubmit="return confirm('Hapus data ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </td>
+
+        @if ($data->isEmpty())
+            <div class="empty">
+                <strong>Belum ada data guru tamu</strong>
+                Tambahkan manual — dapodik tidak menyediakan data guru tamu.
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th>Nama guru tamu</th>
+                            <th class="num">Tahun</th>
+                            <th>Kebutuhan</th>
+                            <th class="num">Jumlah guru</th>
+                            <th class="num">Capaian pembelajaran</th>
+                            <th class="num">Jam pelajaran</th>
+                            <th>Materi pembahasan</th>
+                            <th class="small">Dokumentasi</th>
+                            <th style="width:110px">Aksi</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
+                    </thead>
+                    <tbody>
+                        @foreach ($data as $item)
+                            <tr>
+                                <td class="strong">{{ $item->nama_guru_tamu }}</td>
+                                <td class="num">{{ $item->tahun }}</td>
+                                <td class="small">{{ $item->kebutuhan_guru_tamu }}</td>
+                                <td class="num">{{ $item->jumlah_guru_tamu }}</td>
+                                <td class="num">{{ $item->jumlah_capaian_pembelajaran }}</td>
+                                <td class="num">{{ $item->jumlah_jam_pelajaran }}</td>
+                                <td class="small clip" title="{{ $item->materi_pembahasan }}">{{ $item->materi_pembahasan ?: '—' }}</td>
+                                <td class="small">
+                                    @if ($item->dokumentasi)
+                                        <a href="{{ \App\Support\Berkas::url($item->dokumentasi) }}" target="_blank" class="row-link">Lihat</a>
+                                    @else
+                                        <span class="muted">—</span>
+                                    @endif
+                                </td>
+                                <td class="actions">
+                                    <span class="row-actions">
+                                        <a href="{{ route('guru-tamu.edit', $item->id) }}" class="row-link">Edit</a>
+                                        <form method="POST" action="{{ route('guru-tamu.destroy', $item->id) }}"
+                                              onsubmit="return confirm('Hapus data ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="row-link danger">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            
+        @endif
+    </div>
 @endsection

@@ -1,41 +1,102 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Preview Import Peserta Didik Aktif')
+@section('title', 'Preview Import Peserta Didik')
 
 @section('content')
-    <div class="mb-6">
-        <h2 class="text-lg font-semibold text-gray-800">Preview Data Import</h2>
-        <p class="text-sm text-gray-600 mt-1">
-            Total: <strong>{{ count($validRows) }}</strong> data valid
-            @if(count($errorRows) > 0)
-                , <strong class="text-red-600">{{ count($errorRows) }}</strong> data error
+    @php
+        $rows = $validRows ?? [];
+        $errs = $errorRows ?? [];
+        $fields = count($rows) ? array_keys($rows[0]['fields']) : [];
+        $rawCount = count($rows) ? count($rows[0]['raw']) : 0;
+        $label = fn ($k) => ucwords(str_replace('_', ' ', $k));
+        $fmt = function ($v) {
+            if ($v === null || $v === '') {
+                return '—';
+            }
+            return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v)
+                ? \Carbon\Carbon::parse($v)->format('d/m/Y')
+                : (string) $v;
+        };
+    @endphp
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Preview import peserta didik</h1>
+            <p class="page-sub">
+                {{ number_format(count($rows), 0, ',', '.') }} baris siap diimport
+                @if (count($errs) > 0) · {{ count($errs) }} baris bermasalah @endif
+            </p>
+        </div>
+        <div class="page-actions">
+            <a href="{{ route('peserta-aktif.import-excel.form', ['tahun' => $tahun ?? null]) }}" class="btn">Upload ulang</a>
+            @if (count($rows) > 0)
+                <form method="POST" action="{{ route('peserta-aktif.import-excel.store') }}">
+                    @csrf
+                    @if (!empty($tahunFile) && $tahunFile !== ($tahun ?? null))
+                        <label class="confirm-check">
+                            <input type="checkbox" name="konfirmasi_tahun" value="1" required
+                                   onchange="document.getElementById('btn-import-aktif').disabled = !this.checked">
+                            <span>Data ini memang untuk tahun ajaran <strong>{{ $tahun }}</strong>, bukan {{ $tahunFile }}</span>
+                        </label>
+                    @endif
+                    <button id="btn-import-aktif" type="submit" class="btn btn-primary"
+                            {{ (!empty($tahunFile) && $tahunFile !== ($tahun ?? null)) ? 'disabled' : '' }}
+                            onclick="return confirm('Import {{ count($rows) }} baris? Data tahun ajaran {{ $tahun }} akan diganti.')">
+                        Import {{ number_format(count($rows), 0, ',', '.') }} baris
+                    </button>
+                </form>
             @endif
-        </p>
+        </div>
     </div>
 
-    @if(count($errorRows) > 0)
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <h3 class="font-medium text-red-800 mb-2">Data dengan Error:</h3>
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+    @if (!empty($tahunFile) && $tahunFile !== ($tahun ?? null))
+        <div class="alert alert-warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>
+                File ini <strong>bertanda tahun ajaran {{ $tahunFile }}</strong>, sedangkan tahun ajaran yang dipilih
+                <strong>{{ $tahun }}</strong>. Kalau ini file lama yang baru diunduh, penanda itu berasal dari tanggal
+                unduh — centang konfirmasi di atas untuk melanjutkan.
+            </span>
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="alert alert-warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <span>{{ $errors->first() }}</span>
+        </div>
+    @endif
+
+    <div class="alert alert-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>
+            <strong>{{ $rawCount }} kolom</strong> di file akan tersimpan seluruhnya (termasuk yang tidak tampil di web).
+            <strong>{{ count($fields) }}</strong> field aplikasi terisi (termasuk <em>kelas</em> dan <em>konsentrasi</em> yang dihitung dari rombel).
+        </span>
+    </div>
+
+    @if (count($errs) > 0)
+        <div class="card" style="margin-bottom:14px">
+            <div class="card-head">
+                <h2 class="card-title">Baris bermasalah</h2>
+                <span class="small muted mono">{{ count($errs) }}</span>
+            </div>
+            <div class="table-wrap">
+                <table class="data compact">
                     <thead>
-                        <tr class="text-left">
-                            <th class="px-2 py-1">Baris</th>
-                            <th class="px-2 py-1">Data</th>
-                            <th class="px-2 py-1">Error</th>
-                        </tr>
+                        <tr><th style="width:80px">Baris</th><th>Data</th><th>Masalah</th></tr>
                     </thead>
                     <tbody>
-                        @foreach ($errorRows as $error)
-                            <tr class="border-t border-red-200">
-                                <td class="px-2 py-1">{{ $error['row'] }}</td>
-                                <td class="px-2 py-1">
-                                    Nama: {{ $error['data']['nama'] ?? '-' }}, 
-                                    NISN: {{ $error['data']['nisn'] ?? '-' }}
-                                </td>
-                                <td class="px-2 py-1 text-red-600">
-                                    {{ implode(', ', $error['errors']) }}
-                                </td>
+                        @foreach (array_slice($errs, 0, 50) as $e)
+                            @php
+                                $info = collect($e['data'] ?? [])->filter(fn ($v) => (string) $v !== '')
+                                    ->map(fn ($v, $k) => $k . ': ' . $v)->implode(' · ');
+                                $msgs = is_array($e['errors'] ?? null) ? implode(', ', $e['errors']) : '';
+                            @endphp
+                            <tr>
+                                <td class="num">{{ $e['row'] ?? '—' }}</td>
+                                <td class="small">{{ $info }}</td>
+                                <td class="small" style="color:var(--danger)">{{ $msgs }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -44,61 +105,43 @@
         </div>
     @endif
 
-    @if(count($validRows) > 0)
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto mb-6">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-3 py-3 font-medium text-gray-600">No</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">NISN</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">NIPD</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">Nama</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">JK</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">TTL</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">Agama</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">Kelas</th>
-                        <th class="px-3 py-3 font-medium text-gray-600">Konsentrasi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @foreach ($validRows as $idx => $row)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-3 py-3">{{ $idx + 1 }}</td>
-                            <td class="px-3 py-3">{{ $row['nisn'] }}</td>
-                            <td class="px-3 py-3">{{ $row['nipd'] ?? '-' }}</td>
-                            <td class="px-3 py-3 font-medium">{{ $row['nama'] }}</td>
-                            <td class="px-3 py-3">{{ $row['jk'] ?? '-' }}</td>
-                            <td class="px-3 py-3">{{ $row['tempat_lahir'] ?? '-' }}, {{ $row['tanggal_lahir'] ?? '-' }}</td>
-                            <td class="px-3 py-3">{{ $row['agama'] ?? '-' }}</td>
-                            <td class="px-3 py-3">{{ $row['kelas'] }}</td>
-                            <td class="px-3 py-3">{{ $row['konsentrasi_keahlian'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Data valid</h2>
+            <span class="small muted mono">{{ count($rows) }} baris</span>
         </div>
 
-        <div class="flex justify-end gap-3">
-            <a href="{{ route('peserta-aktif.import-excel.form') }}"
-               class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md text-sm hover:bg-gray-300 transition">
-                Upload Ulang
-            </a>
-            <form method="POST" action="{{ route('peserta-aktif.import-excel.store') }}">
-                @csrf
-                <button type="submit"
-                        class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition"
-                        onclick="return confirm('Import {{ count($validRows) }} data? Data lama akan dihapus.')">
-                    Import {{ count($validRows) }} Data
-                </button>
-            </form>
-        </div>
-    @else
-        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-            <p class="text-yellow-800">Tidak ada data valid untuk diimport.</p>
-            <a href="{{ route('peserta-aktif.import-excel.form') }}"
-               class="text-blue-600 hover:underline text-sm mt-2 inline-block">
-                Upload ulang
-            </a>
-        </div>
-    @endif
+        @if (count($rows) === 0)
+            <div class="empty">
+                <strong>Tidak ada baris valid</strong>
+                Periksa format file lalu upload ulang.
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:44px">No</th>
+                            @foreach ($fields as $i => $k)
+                                <th @class(['col-md' => $i >= 6, 'col-lg' => $i >= 4])>{{ $label($k) }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (array_slice($rows, 0, 100) as $i => $row)
+                            <tr>
+                                <td class="num">{{ $i + 1 }}</td>
+                                @foreach ($fields as $j => $k)
+                                    <td @class(['small', 'col-md' => $j >= 6, 'col-lg' => $j >= 4])>{{ $fmt($row['fields'][$k] ?? null) }}</td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @if (count($rows) > 100)
+                <p class="hint" style="padding:10px 16px">Menampilkan 100 baris pertama dari {{ number_format(count($rows), 0, ',', '.') }}. Semua baris tetap ikut diimport.</p>
+            @endif
+        @endif
+    </div>
 @endsection

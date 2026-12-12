@@ -12,6 +12,7 @@ class AlumniBekerjaController extends Controller
         $npsn = auth()->user()->npsn;
 
         $tahunAktif = $request->query('tahun');
+        $rentang = $request->query('rentang'); // 3 = tiga tahun terakhir
         $search = $request->query('search');
         $statusFilter = $request->query('status');
         $keahlianFilter = $request->query('keahlian');
@@ -31,6 +32,8 @@ class AlumniBekerjaController extends Controller
 
         if ($tahunAktif) {
             $query->where('tahun_lulus', $tahunAktif);
+        } elseif ($rentang === '3') {
+            $query->whereIn('tahun_lulus', self::tigaTahunTerakhir($npsn));
         }
 
         if ($search) {
@@ -87,6 +90,8 @@ class AlumniBekerjaController extends Controller
         $querySummary = AlumniBekerja::where('npsn', $npsn);
         if ($tahunAktif) {
             $querySummary->where('tahun_lulus', $tahunAktif);
+        } elseif ($rentang === '3') {
+            $querySummary->whereIn('tahun_lulus', self::tigaTahunTerakhir($npsn));
         }
 
         $summary = [
@@ -108,7 +113,20 @@ class AlumniBekerjaController extends Controller
                         ->pluck('tahun_lulus')
                         ->toArray();
 
-        return view('alumni-bekerja.index', compact('data', 'summary', 'tahunList', 'tahunAktif', 'search', 'statusFilter', 'keahlianFilter', 'umrFilter', 'sortField', 'sortDirection'));
+        return view('alumni-bekerja.index', compact('data', 'summary', 'tahunList', 'tahunAktif', 'rentang', 'search', 'statusFilter', 'keahlianFilter', 'umrFilter', 'sortField', 'sortDirection'));
+    }
+
+    /**
+     * Tahun lulus terbesar (3 tahun kalender terakhir yang ada datanya).
+     */
+    private static function tigaTahunTerakhir(string $npsn): array
+    {
+        return AlumniBekerja::where('npsn', $npsn)
+            ->distinct()
+            ->orderBy('tahun_lulus', 'desc')
+            ->limit(3)
+            ->pluck('tahun_lulus')
+            ->toArray();
     }
 
     public function show($id)
@@ -175,11 +193,14 @@ class AlumniBekerjaController extends Controller
     {
         $npsn = auth()->user()->npsn;
         $tahunAktif = $request->query('tahun');
+        $rentang = $request->query('rentang');
         $statusFilter = $request->query('status');
 
         $query = AlumniBekerja::where('npsn', $npsn);
         if ($tahunAktif) {
             $query->where('tahun_lulus', $tahunAktif);
+        } elseif ($rentang === '3') {
+            $query->whereIn('tahun_lulus', self::tigaTahunTerakhir($npsn));
         }
         if ($statusFilter) {
             switch ($statusFilter) {

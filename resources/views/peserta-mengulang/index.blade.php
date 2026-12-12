@@ -3,102 +3,99 @@
 @section('title', 'Peserta Didik Mengulang')
 
 @section('content')
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-orange-100 rounded-lg shadow-md p-5 border-l-4 border-orange-500">
-            <p class="text-sm font-medium text-orange-700">Mengulang</p>
-            <p class="text-3xl font-bold text-orange-800 mt-1">{{ $summary['mengulang'] }}</p>
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Peserta Didik Mengulang</h1>
+            <p class="page-sub">Catatan siswa yang mengulang tingkat, diinput manual oleh operator.</p>
         </div>
-        <div class="bg-green-100 rounded-lg shadow-md p-5 border-l-4 border-green-500">
-            <p class="text-sm font-medium text-green-700">Lulus</p>
-            <p class="text-3xl font-bold text-green-800 mt-1">{{ $summary['lulus'] }}</p>
-        </div>
-        <div class="bg-purple-100 rounded-lg shadow-md p-5 border-l-4 border-purple-500">
-            <p class="text-sm font-medium text-purple-700">Total</p>
-            <p class="text-3xl font-bold text-purple-800 mt-1">{{ $summary['total'] }}</p>
-        </div>
-    </div>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div class="flex items-center gap-2">
-            <span class="text-sm font-medium text-gray-600">Tahun:</span>
-            <a href="{{ route('peserta-mengulang.index') }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                      {{ !$tahunAktif ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                Semua
+        <div class="page-actions">
+            <a href="{{ route('peserta-mengulang.create') }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah
             </a>
-            @foreach ($tahunList as $thn)
-                <a href="{{ route('peserta-mengulang.index', ['tahun' => $thn]) }}"
-                   class="px-3 py-1.5 rounded-md text-sm font-medium transition
-                          {{ $tahunAktif == $thn ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300' }}">
-                    {{ $thn }}
-                </a>
-            @endforeach
         </div>
-        <a href="{{ route('peserta-mengulang.create') }}"
-           class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm hover:bg-blue-700 transition">
-            + Tambah Data
-        </a>
     </div>
 
-    @if ($data->isEmpty())
-        <div class="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">
-            Belum ada data peserta didik mengulang.
+    <div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="stat">
+            <p class="stat-label">Mengulang</p>
+            <p class="stat-value">{{ number_format($summary['mengulang'] ?? 0, 0, ',', '.') }}</p>
         </div>
-    @else
-        <div class="bg-white rounded-lg shadow-md overflow-x-auto">
-            <table class="w-full text-sm text-left">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-4 py-3 font-medium text-gray-600">No</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Nama Peserta</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Kelas</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Konsentrasi</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Alasan</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Tahun Ajaran</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Status</th>
-                        <th class="px-4 py-3 font-medium text-gray-600">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y">
-                    @foreach ($data as $item)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-4 py-3">{{ $data->firstItem() + $loop->index }}</td>
-                            <td class="px-4 py-3">{{ $item->nama_peserta }}</td>
-                            <td class="px-4 py-3">{{ $item->kelas }}</td>
-                            <td class="px-4 py-3">{{ $item->konsentrasi_keahlian }}</td>
-                            <td class="px-4 py-3">{{ $item->alasan }}</td>
-                            <td class="px-4 py-3">{{ $item->tahun_ajaran }}</td>
-                            <td class="px-4 py-3">
-                                @php
-                                    $badge = match($item->status) {
-                                        'Mengulang' => 'bg-orange-100 text-orange-800',
-                                        'Lulus' => 'bg-green-100 text-green-800',
-                                    };
-                                @endphp
-                                <span class="px-2 py-1 rounded-full text-xs font-medium {{ $badge }}">
-                                    {{ $item->status }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3 flex gap-2">
-                                <a href="{{ route('peserta-mengulang.edit', $item->id) }}"
-                                   class="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</a>
-                                <form method="POST" action="{{ route('peserta-mengulang.destroy', $item->id) }}"
-                                      onsubmit="return confirm('Hapus data ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium">
-                                        Hapus
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="stat">
+            <p class="stat-label">Lulus</p>
+            <p class="stat-value">{{ number_format($summary['lulus'] ?? 0, 0, ',', '.') }}</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Total</p>
+            <p class="stat-value">{{ number_format($summary['total'] ?? 0, 0, ',', '.') }}</p>
+        </div>
+    </div>
+
+    <div class="control-bar">
+        <div class="field">
+            <span class="label">Tahun ajaran</span>
+            <div class="seg">
+                <a href="{{ route('peserta-mengulang.index') }}" class="{{ !$tahunAktif ? 'on' : '' }}">Semua</a>
+                @foreach ($tahunList as $thn)
+                    <a href="{{ route('peserta-mengulang.index', ['tahun' => $thn]) }}"
+                       class="{{ $tahunAktif == $thn ? 'on' : '' }}">{{ $thn }}</a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2 class="card-title">Daftar siswa mengulang</h2>
+            <span class="small muted mono">{{ $data->total() }} baris</span>
         </div>
 
-        <div class="mt-4">
-            {{ $data->links() }}
-        </div>
-    @endif
+        @if ($data->isEmpty())
+            <div class="empty">
+                <strong>Belum ada data</strong>
+                Tambahkan data siswa mengulang lewat tombol Tambah.
+            </div>
+        @else
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                        <tr>
+                            <th style="width:44px">No</th>
+                            <th>Nama peserta</th>
+                            <th>Kelas</th>
+                            <th>Konsentrasi</th>
+                            <th>Alasan</th>
+                            <th class="num">Tahun ajaran</th>
+                            <th>Status</th>
+                            <th style="width:110px">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($data as $item)
+                            <tr>
+                                <td class="num">{{ $data->firstItem() + $loop->index }}</td>
+                                <td class="strong">{{ $item->nama_peserta }}</td>
+                                <td>{{ $item->kelas }}</td>
+                                <td>{{ $item->konsentrasi_keahlian }}</td>
+                                <td class="small">{{ $item->alasan }}</td>
+                                <td class="num">{{ $item->tahun_ajaran }}</td>
+                                <td><span class="chip chip-warn">{{ $item->status }}</span></td>
+                                <td class="actions">
+                                    <span class="row-actions">
+                                        <a href="{{ route('peserta-mengulang.edit', $item->id) }}" class="row-link">Edit</a>
+                                        <form method="POST" action="{{ route('peserta-mengulang.destroy', $item->id) }}"
+                                              onsubmit="return confirm('Hapus data ini?')">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="row-link danger">Hapus</button>
+                                        </form>
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">{{ $data->links() }}</div>
+        @endif
+    </div>
 @endsection
