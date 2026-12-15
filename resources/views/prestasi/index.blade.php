@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    <div class="stat-row" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="stat">
             <p class="stat-label">Total prestasi</p>
             <p class="stat-value">{{ $angka($summary['total']) }}</p>

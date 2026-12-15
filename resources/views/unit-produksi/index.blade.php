@@ -16,7 +16,7 @@
         </div>
     </div>
 
-    <div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
         <div class="stat">
             <p class="stat-label">Unit produksi</p>
             <p class="stat-value">{{ number_format($summary['up'], 0, ',', '.') }}</p>

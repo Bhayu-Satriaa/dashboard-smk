@@ -43,7 +43,7 @@
                 Impor rekap keseluruhan peserta didik untuk tahun ajaran terkait.
             </div>
         @else
-            <div class="stat-row" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:16px">
+            <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px">
                 <div class="stat">
                     <p class="stat-label">Kelas X</p>
                     <p class="stat-value">{{ number_format($item->jumlah_kelas_x, 0, ',', '.') }}</p>

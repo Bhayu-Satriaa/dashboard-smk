@@ -45,6 +45,11 @@ function mapJuara(string $p): string
 function mapKategori(string $lomba): string
 {
     $l = strtolower($lomba);
+    // LKS = Lomba Kompetensi Siswa (bidang keahlian) -> akademik/teknis, walau nama bidannya 'desain'
+    $lks = ['lks', 'web technolog', 'desain laman', 'teknologi desain grafis', 'graphic design'];
+    foreach ($lks as $k) {
+        if (str_contains($l, $k)) return 'Akademik';
+    }
     $nonAkademik = ['futsal', 'voli', 'basket', 'sepak', 'bola', 'atletik', 'renang', 'silat', 'karate', 'taekwondo',
         'pencak', 'senam', 'lari', 'catur', 'e-sport', 'esport', 'bridge', 'photography', 'foto', 'film', 'video',
         'poster', 'desain', 'animasi', 'kriya', 'puisi', 'musik', 'band', 'vokal', 'tari', 'seni', 'teater', 'kuliner',
