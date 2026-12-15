@@ -22,6 +22,7 @@ use App\Http\Controllers\PesertaDidikMengulangImportController;
 use App\Http\Controllers\PesertaDidikBerhentiController;
 use App\Http\Controllers\PesertaDidikBerhentiImportController;
 use App\Http\Controllers\PesertaDidikMutasiController;
+use App\Http\Controllers\PrestasiSiswaController;
 use App\Http\Controllers\UnitProduksiTefaController;
 use App\Http\Controllers\PesertaDidikKeseluruhanController;
 use App\Http\Controllers\PesertaDidikKeseluruhanImportController;
@@ -115,6 +116,8 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('peserta-mutasi', PesertaDidikMutasiController::class)->except(['show']);
     Route::resource('unit-produksi', UnitProduksiTefaController::class)->except(['show']);
+
+    Route::resource('prestasi', PrestasiSiswaController::class)->except(['show']);
 
     Route::get('alumni-bekerja/import', [AlumniBekerjaImportController::class, 'showForm'])->name('alumni-bekerja.import.form');
     Route::post('alumni-bekerja/import/preview', [AlumniBekerjaImportController::class, 'preview'])->name('alumni-bekerja.import.preview');

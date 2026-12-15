@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Sekolah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -66,6 +67,7 @@ class DashboardController extends Controller
             'industri' => $laporan->sum('industri'),
             'mou' => $laporan->sum('mou'),
             'alumni' => $laporan->sum('alumni'),
+            'prestasi' => 0,
         ];
 
         // Analytics: sebaran sekolah per kab/kota
@@ -114,6 +116,34 @@ class DashboardController extends Controller
         // Analytics: 10 sekolah dengan siswa terbanyak
         $topSekolah = $laporan->sortByDesc('siswa')->take(10)->values();
 
+
+        // Prestasi siswa: ditarik dari akun sekolah, direkap per kab/kota
+        $prestasiPerKota = collect();
+        $totalPrestasi = 0;
+        if (Schema::hasTable('prestasi_siswa') && $npsn !== []) {
+            $rows = DB::table('prestasi_siswa as p')
+                ->join('tabel_sekolah as s', 's.NPSN', '=', 'p.npsn')
+                ->whereIn('p.npsn', $npsn)
+                ->select('s.KAB_KOTA', 's.STATUS', 'p.tingkat_lomba', 'p.juara', 'p.jenis_prestasi')
+                ->get();
+
+            $totalPrestasi = $rows->count();
+
+            $prestasiPerKota = $rows->groupBy('KAB_KOTA')->map(function ($items) {
+                $status = fn ($v) => strcasecmp((string) $v, 'Negeri') === 0 ? 'negeri' : 'swasta';
+
+                return [
+                    'negeri' => $items->filter(fn ($r) => $status($r->STATUS) === 'negeri')->count(),
+                    'swasta' => $items->filter(fn ($r) => $status($r->STATUS) === 'swasta')->count(),
+                    'tingkat' => $items->countBy('tingkat_lomba')->sortDesc()->all(),
+                    'juara' => $items->countBy('juara')->sortDesc()->all(),
+                    'jenis' => $items->map(fn ($r) => $r->jenis_prestasi ?: 'Lainnya')->countBy()->sortDesc()->all(),
+                ];
+            })->sortKeys();
+
+            $ringkasan['prestasi'] = $totalPrestasi;
+        }
+
         // Laporan: sekolah yang belum lengkap datanya
         $belumLengkap = [
             'tanpa_siswa' => $laporan->where('siswa', 0)->count(),
@@ -124,7 +154,7 @@ class DashboardController extends Controller
 
         return view('super-admin.dashboard', compact(
             'daftarKota', 'kotaFilter', 'ringkasan', 'laporan',
-            'sebaranKota', 'statusAlumni', 'trenTahun', 'topSekolah', 'belumLengkap'
+            'sebaranKota', 'statusAlumni', 'trenTahun', 'topSekolah', 'belumLengkap', 'prestasiPerKota'
         ));
     }
 }

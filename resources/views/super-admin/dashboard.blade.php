@@ -14,6 +14,7 @@
         ['label' => 'Industri Mitra', 'nilai' => $ringkasan['industri'], 'sub' => 'relasi DUDI'],
         ['label' => 'MoU Kerjasama', 'nilai' => $ringkasan['mou'], 'sub' => 'dokumen kerjasama'],
         ['label' => 'Responden Alumni', 'nilai' => $ringkasan['alumni'], 'sub' => 'tracer study'],
+        ['label' => 'Prestasi Siswa', 'nilai' => $ringkasan['prestasi'] ?? 0, 'sub' => 'dari akun sekolah'],
     ];
     $statusLabel = [
         'bekerja' => 'Bekerja',
@@ -135,6 +136,56 @@
                     <li class="py-2 text-sm text-gray-500">Belum ada data.</li>
                 @endforelse
             </ol>
+        </div>
+    </div>
+
+    {{-- Rekap prestasi siswa (dari akun sekolah) --}}
+    <div class="bg-white rounded-lg shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h2 class="text-base font-semibold text-gray-800">Rekap prestasi siswa per kab/kota</h2>
+            <p class="text-xs text-gray-500">Data ditarik dari input akun sekolah. Total {{ $angka($ringkasan['prestasi'] ?? 0) }} prestasi.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
+                    <tr>
+                        <th class="px-4 py-3 text-left">Kab/kota</th>
+                        <th class="px-4 py-3 text-right">Negeri</th>
+                        <th class="px-4 py-3 text-right">Swasta</th>
+                        <th class="px-4 py-3 text-left">Tingkat lomba</th>
+                        <th class="px-4 py-3 text-left">Juara</th>
+                        <th class="px-4 py-3 text-left">Jenis prestasi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse ($prestasiPerKota as $kota => $r)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-2.5 font-medium text-gray-800">{{ $kota ?: 'Tidak diketahui' }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['negeri']) }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['swasta']) }}</td>
+                            <td class="px-4 py-2.5 text-gray-600">
+                                @forelse ($r['tingkat'] as $nama => $n)
+                                    <span class="inline-block mr-2 whitespace-nowrap">{{ $nama }} <span class="tabular-nums text-gray-400">{{ $n }}</span></span>
+                                @empty — @endforelse
+                            </td>
+                            <td class="px-4 py-2.5 text-gray-600">
+                                @forelse ($r['juara'] as $nama => $n)
+                                    <span class="inline-block mr-2 whitespace-nowrap">{{ $nama }} <span class="tabular-nums text-gray-400">{{ $n }}</span></span>
+                                @empty — @endforelse
+                            </td>
+                            <td class="px-4 py-2.5 text-gray-600">
+                                @forelse ($r['jenis'] as $nama => $n)
+                                    <span class="inline-block mr-2 whitespace-nowrap">{{ $nama }} <span class="tabular-nums text-gray-400">{{ $n }}</span></span>
+                                @empty — @endforelse
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-6 text-center text-gray-500">Belum ada prestasi siswa yang diinput akun sekolah.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 

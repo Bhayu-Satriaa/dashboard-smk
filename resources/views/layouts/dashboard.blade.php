@@ -50,6 +50,7 @@
                 ['label' => 'Mengulang', 'route' => 'peserta-mengulang.index', 'prefix' => 'peserta-mengulang.*', 'icon' => 'repeat'],
                 ['label' => 'Berhenti', 'route' => 'peserta-berhenti.index', 'prefix' => 'peserta-berhenti.*', 'icon' => 'user-x'],
                 ['label' => 'Mutasi', 'route' => 'peserta-mutasi.index', 'prefix' => 'peserta-mutasi.*', 'icon' => 'swap'],
+                ['label' => 'Prestasi Siswa', 'route' => 'prestasi.index', 'prefix' => 'prestasi.*', 'icon' => 'chart'],
             ],
         ],
         [
