@@ -3,6 +3,24 @@
 @section('title', 'Statistik Alumni – '.$sekolah->NAMA_SEKOLAH)
 
 @section('content')
+@php
+    $angka = fn ($v) => number_format((int) $v, 0, ',', '.');
+    $kartu = [
+        ['label' => 'Total Alumni', 'nilai' => $stats['total'], 'persen' => null, 'warna' => 'text-gray-800', 'bg' => 'bg-white'],
+        ['label' => 'Bekerja', 'nilai' => $stats['bekerja'], 'persen' => $stats['persen_bekerja'], 'warna' => 'text-blue-700', 'bg' => 'bg-blue-50'],
+        ['label' => 'Melanjutkan Studi', 'nilai' => $stats['kuliah'], 'persen' => $stats['persen_kuliah'], 'warna' => 'text-amber-700', 'bg' => 'bg-amber-50'],
+        ['label' => 'Wirausaha', 'nilai' => $stats['wirausaha'], 'persen' => $stats['persen_wirausaha'], 'warna' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
+        ['label' => 'Pengangguran', 'nilai' => $stats['pengangguran'], 'persen' => $stats['persen_pengangguran'], 'warna' => 'text-gray-700', 'bg' => 'bg-gray-50'],
+    ];
+    $chartTahun = collect($tahunList)->map(fn ($t) => array_merge(['tahun' => (string) $t], $statsPerTahun[$t]))->values();
+    $sekolahJson = [
+        'nama' => $sekolah->NAMA_SEKOLAH,
+        'npsn' => $sekolah->NPSN,
+        'kota' => $sekolah->KAB_KOTA,
+        'status' => $sekolah->STATUS,
+    ];
+@endphp
+
 <div class="max-w-7xl mx-auto">
     {{-- Breadcrumb --}}
     <div class="flex items-center gap-2 text-sm text-gray-500 mb-4">
@@ -13,96 +31,125 @@
         <span class="text-gray-800">{{ $sekolah->NAMA_SEKOLAH }}</span>
     </div>
 
-    <h1 class="text-2xl font-bold text-gray-800 mb-2">{{ $sekolah->NAMA_SEKOLAH }}</h1>
-    <p class="text-gray-500 mb-6">NPSN: {{ $sekolah->NPSN }} · {{ $sekolah->KAB_KOTA }} · {{ $sekolah->STATUS }}</p>
+    <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-1">{{ $sekolah->NAMA_SEKOLAH }}</h1>
+            <p class="text-gray-500 text-sm">NPSN: {{ $sekolah->NPSN }} · {{ $sekolah->KAB_KOTA }} · {{ $sekolah->STATUS }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportExcel()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
+                Export Excel
+            </button>
+            <button type="button" onclick="exportPdf()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition">
+                Export PDF
+            </button>
+            <a href="{{ route('super-admin.dashboard') }}"
+               class="inline-flex items-center px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+                Kembali
+            </a>
+        </div>
+    </div>
 
-    {{-- Summary Cards (Keseluruhan) --}}
+    {{-- Kartu ringkasan --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <div class="bg-white rounded-lg shadow-md p-4 text-center">
-            <p class="text-sm text-gray-500">Total Alumni</p>
-            <p class="text-2xl font-bold text-gray-800">{{ $stats['total'] }}</p>
-        </div>
-        <div class="bg-blue-50 rounded-lg shadow-md p-4 text-center">
-            <p class="text-sm text-blue-600">Bekerja</p>
-            <p class="text-2xl font-bold text-blue-700">{{ $stats['persen_bekerja'] }}%</p>
-            <p class="text-xs text-blue-500">{{ $stats['bekerja'] }} alumni</p>
-        </div>
-        <div class="bg-yellow-50 rounded-lg shadow-md p-4 text-center">
-            <p class="text-sm text-yellow-600">Kuliah</p>
-            <p class="text-2xl font-bold text-yellow-700">{{ $stats['persen_kuliah'] }}%</p>
-            <p class="text-xs text-yellow-500">{{ $stats['kuliah'] }} alumni</p>
-        </div>
-        <div class="bg-red-50 rounded-lg shadow-md p-4 text-center">
-            <p class="text-sm text-red-600">Wirausaha</p>
-            <p class="text-2xl font-bold text-red-700">{{ $stats['persen_wirausaha'] }}%</p>
-            <p class="text-xs text-red-500">{{ $stats['wirausaha'] }} alumni</p>
-        </div>
-        <div class="bg-gray-50 rounded-lg shadow-md p-4 text-center">
-            <p class="text-sm text-gray-500">Pengangguran</p>
-            <p class="text-2xl font-bold text-gray-700">{{ $stats['persen_pengangguran'] }}%</p>
-            <p class="text-xs text-gray-500">{{ $stats['pengangguran'] }} alumni</p>
-        </div>
-    </div>
-
-    {{-- Chart Keseluruhan --}}
-    @if ($stats['total'] > 0)
-    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-700 mb-4">Distribusi Alumni – Keseluruhan</h2>
-        <div class="flex justify-center">
-            <div class="w-80 h-80">
-                <canvas id="chartKeseluruhan"></canvas>
+        @foreach ($kartu as $k)
+            <div class="{{ $k['bg'] }} rounded-lg shadow-md p-4">
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $k['label'] }}</p>
+                @if ($k['persen'] !== null)
+                    <p class="text-2xl font-bold {{ $k['warna'] }} tabular-nums">{{ $k['persen'] }}%</p>
+                    <p class="text-xs text-gray-500">{{ $angka($k['nilai']) }} alumni</p>
+                @else
+                    <p class="text-2xl font-bold {{ $k['warna'] }} tabular-nums">{{ $angka($k['nilai']) }}</p>
+                    <p class="text-xs text-gray-500">responden tracer study</p>
+                @endif
             </div>
-        </div>
-    </div>
-    @endif
-
-    {{-- Charts Per Tahun --}}
-    @if ($tahunList->isNotEmpty())
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <h2 class="text-lg font-semibold text-gray-700 mb-4">Distribusi Alumni Per Tahun Lulus</h2>
-
-        @foreach ($tahunList as $tahun)
-            @php $ts = $statsPerTahun[$tahun]; @endphp
-            @if ($ts['total'] > 0)
-            <div class="mb-8 border-b pb-6 last:border-b-0">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-medium text-gray-700">Tahun {{ $tahun }}</h3>
-                    <span class="text-sm text-gray-500">{{ $ts['total'] }} alumni</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div class="flex justify-center">
-                        <div class="w-64 h-64">
-                            <canvas id="chartTahun{{ $tahun }}"></canvas>
-                        </div>
-                    </div>
-                    <div class="space-y-3">
-                        <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-blue-500"></div>
-                            <span class="text-sm text-gray-600">Bekerja: <strong>{{ $ts['persen_bekerja'] }}%</strong> ({{ $ts['bekerja'] }})</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            <span class="text-sm text-gray-600">Kuliah: <strong>{{ $ts['persen_kuliah'] }}%</strong> ({{ $ts['kuliah'] }})</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                            <span class="text-sm text-gray-600">Wirausaha: <strong>{{ $ts['persen_wirausaha'] }}%</strong> ({{ $ts['wirausaha'] }})</span>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="w-3 h-3 rounded-full bg-gray-400"></div>
-                            <span class="text-sm text-gray-600">Pengangguran: <strong>{{ $ts['persen_pengangguran'] }}%</strong> ({{ $ts['pengangguran'] }})</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endif
         @endforeach
     </div>
-    @endif
 
     @if ($stats['total'] === 0)
         <div class="bg-white rounded-lg shadow-md p-6 text-center">
             <p class="text-gray-500">Belum ada data alumni untuk sekolah ini.</p>
+        </div>
+    @else
+        {{-- Chart keseluruhan --}}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow-md p-5">
+                <h2 class="text-base font-semibold text-gray-800 mb-1">Distribusi status alumni</h2>
+                <p class="text-xs text-gray-500 mb-4">Seluruh tahun lulus digabung. Alumni berstatus gabungan (mis. kuliah sambil bekerja) dihitung di tiap kategori yang dijalaninya.</p>
+                <div class="relative h-72">
+                    <canvas id="chartDistribusi"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-5">
+                <h2 class="text-base font-semibold text-gray-800 mb-1">Jumlah alumni per tahun lulus</h2>
+                <p class="text-xs text-gray-500 mb-4">Total responden tracer study tiap angkatan.</p>
+                <div class="relative h-72">
+                    <canvas id="chartTren"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {{-- Chart per tahun (stacked) --}}
+        <div class="bg-white rounded-lg shadow-md p-5 mb-6">
+            <h2 class="text-base font-semibold text-gray-800 mb-1">Komposisi status per tahun lulus</h2>
+            <p class="text-xs text-gray-500 mb-4">Jumlah alumni per kategori (bukan persen). Satu alumni bisa tercatat di lebih dari satu kategori.</p>
+            <div class="relative h-80">
+                <canvas id="chartPerTahun"></canvas>
+            </div>
+        </div>
+
+        {{-- Tabel per tahun --}}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+                <h2 class="text-base font-semibold text-gray-800">Rekap per tahun lulus</h2>
+                <p class="text-xs text-gray-500">Angka diambil dari responden tracer study sekolah ini.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
+                        <tr>
+                            <th class="px-4 py-3 text-left">Tahun</th>
+                            <th class="px-4 py-3 text-right">Responden</th>
+                            <th class="px-4 py-3 text-right">Bekerja</th>
+                            <th class="px-4 py-3 text-right">Melanjutkan</th>
+                            <th class="px-4 py-3 text-right">Wirausaha</th>
+                            <th class="px-4 py-3 text-right">Menganggur</th>
+                            <th class="px-4 py-3 text-right">% Bekerja</th>
+                            <th class="px-4 py-3 text-right">% Melanjutkan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($tahunList as $tahun)
+                            @php $ts = $statsPerTahun[$tahun]; @endphp
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2.5 font-medium tabular-nums">{{ $tahun }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($ts['total']) }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-blue-700">{{ $angka($ts['bekerja']) }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-amber-700">{{ $angka($ts['kuliah']) }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-emerald-700">{{ $angka($ts['wirausaha']) }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums text-gray-600">{{ $angka($ts['pengangguran']) }}</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums">{{ $ts['persen_bekerja'] }}%</td>
+                                <td class="px-4 py-2.5 text-right tabular-nums">{{ $ts['persen_kuliah'] }}%</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot class="bg-gray-50 font-semibold">
+                        <tr>
+                            <td class="px-4 py-3">Total</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $angka($stats['total']) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $angka($stats['bekerja']) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $angka($stats['kuliah']) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $angka($stats['wirausaha']) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $angka($stats['pengangguran']) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $stats['persen_bekerja'] }}%</td>
+                            <td class="px-4 py-3 text-right tabular-nums">{{ $stats['persen_kuliah'] }}%</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
         </div>
     @endif
 </div>
@@ -110,53 +157,154 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
-    const colors = ['#3B82F6', '#EAB308', '#EF4444', '#9CA3AF'];
-    const labels = ['Bekerja', 'Kuliah', 'Wirausaha', 'Pengangguran'];
+const SEKOLAH = @json($sekolahJson);
+const STATS = @json($stats);
+const DATA_TAHUN = @json($chartTahun);
 
-    function createPieChart(canvasId, data) {
-        new Chart(document.getElementById(canvasId), {
-            type: 'pie',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: data,
-                    backgroundColor: colors,
-                    borderWidth: 2,
-                    borderColor: '#fff',
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: true,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { padding: 16, usePointStyle: true }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(ctx) {
-                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-                                const pct = total > 0 ? ((ctx.raw / total) * 100).toFixed(1) : 0;
-                                return ctx.label + ': ' + ctx.raw + ' (' + pct + '%)';
-                            }
-                        }
-                    }
-                }
-            }
-        });
+const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+const WARNA = { bekerja: '#3B82F6', kuliah: '#F59E0B', wirausaha: '#10B981', pengangguran: '#9CA3AF' };
+
+@if ($stats['total'] > 0)
+// 1. Doughnut distribusi
+new Chart(document.getElementById('chartDistribusi'), {
+    type: 'doughnut',
+    data: {
+        labels: ['Bekerja', 'Melanjutkan Studi', 'Wirausaha', 'Pengangguran'],
+        datasets: [{
+            data: [STATS.bekerja, STATS.kuliah, STATS.wirausaha, STATS.pengangguran],
+            backgroundColor: [WARNA.bekerja, WARNA.kuliah, WARNA.wirausaha, WARNA.pengangguran],
+            borderWidth: 2, borderColor: '#fff',
+        }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false, cutout: '55%',
+        plugins: {
+            legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true } },
+            tooltip: { callbacks: { label: (ctx) => {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                return ctx.label + ': ' + fmt(ctx.raw) + ' (' + (total ? (ctx.raw / total * 100).toFixed(1) : 0) + '%)';
+            } } }
+        }
     }
+});
 
-    @if ($stats['total'] > 0)
-        createPieChart('chartKeseluruhan', [{{ $stats['bekerja'] }}, {{ $stats['kuliah'] }}, {{ $stats['wirausaha'] }}, {{ $stats['pengangguran'] }}]);
-    @endif
+// 2. Bar total per tahun
+new Chart(document.getElementById('chartTren'), {
+    type: 'bar',
+    data: {
+        labels: DATA_TAHUN.map(d => d.tahun),
+        datasets: [{ label: 'Responden', data: DATA_TAHUN.map(d => d.total), backgroundColor: '#6366F1', borderRadius: 6, maxBarThickness: 46 }]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+});
 
-    @foreach ($tahunList as $tahun)
-        @php $ts = $statsPerTahun[$tahun]; @endphp
-        @if ($ts['total'] > 0)
-            createPieChart('chartTahun{{ $tahun }}', [{{ $ts['bekerja'] }}, {{ $ts['kuliah'] }}, {{ $ts['wirausaha'] }}, {{ $ts['pengangguran'] }}]);
-        @endif
-    @endforeach
+// 3. Stacked bar per tahun
+new Chart(document.getElementById('chartPerTahun'), {
+    type: 'bar',
+    data: {
+        labels: DATA_TAHUN.map(d => d.tahun),
+        datasets: [
+            { label: 'Bekerja', data: DATA_TAHUN.map(d => d.bekerja), backgroundColor: WARNA.bekerja },
+            { label: 'Melanjutkan', data: DATA_TAHUN.map(d => d.kuliah), backgroundColor: WARNA.kuliah },
+            { label: 'Wirausaha', data: DATA_TAHUN.map(d => d.wirausaha), backgroundColor: WARNA.wirausaha },
+            { label: 'Pengangguran', data: DATA_TAHUN.map(d => d.pengangguran), backgroundColor: WARNA.pengangguran },
+        ]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } },
+        scales: { x: { stacked: false }, y: { stacked: false, beginAtZero: true, ticks: { precision: 0 } } }
+    }
+});
+@endif
+
+function barisRekapTahun() {
+    const rows = DATA_TAHUN.map(d => [
+        d.tahun, d.total, d.bekerja, d.kuliah, d.wirausaha, d.pengangguran,
+        d.persen_bekerja + '%', d.persen_kuliah + '%', d.persen_wirausaha + '%', d.persen_pengangguran + '%'
+    ]);
+    rows.push([
+        'Total', STATS.total, STATS.bekerja, STATS.kuliah, STATS.wirausaha, STATS.pengangguran,
+        STATS.persen_bekerja + '%', STATS.persen_kuliah + '%', STATS.persen_wirausaha + '%', STATS.persen_pengangguran + '%'
+    ]);
+    return rows;
+}
+const HEADER_TAHUN = ['Tahun', 'Responden', 'Bekerja', 'Melanjutkan', 'Wirausaha', 'Menganggur', '% Bekerja', '% Melanjutkan', '% Wirausaha', '% Menganggur'];
+
+function exportExcel() {
+    const aoa = [
+        ['STATISTIK ALUMNI (TRACER STUDY)'],
+        ['Sekolah', SEKOLAH.nama],
+        ['NPSN', SEKOLAH.npsn],
+        ['Kab/Kota', SEKOLAH.kota],
+        ['Status', SEKOLAH.status],
+        [],
+        ['RINGKASAN'],
+        ['Kategori', 'Jumlah', 'Persen'],
+        ['Total Responden', STATS.total, '100%'],
+        ['Bekerja', STATS.bekerja, STATS.persen_bekerja + '%'],
+        ['Melanjutkan Studi', STATS.kuliah, STATS.persen_kuliah + '%'],
+        ['Wirausaha', STATS.wirausaha, STATS.persen_wirausaha + '%'],
+        ['Pengangguran', STATS.pengangguran, STATS.persen_pengangguran + '%'],
+        [],
+        ['REKAP PER TAHUN LULUS'],
+        HEADER_TAHUN,
+        ...barisRekapTahun(),
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 12 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Statistik Alumni');
+    XLSX.writeFile(wb, 'statistik-alumni-' + SEKOLAH.npsn + '.xlsx');
+}
+
+function exportPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    const lebar = doc.internal.pageSize.getWidth();
+
+    doc.setFontSize(14);
+    doc.setFont(undefined, 'bold');
+    doc.text('Statistik Alumni (Tracer Study)', 40, 40);
+    doc.setFontSize(10);
+    doc.setFont(undefined, 'normal');
+    doc.text(SEKOLAH.nama + '  |  NPSN ' + SEKOLAH.npsn + '  |  ' + SEKOLAH.kota + '  |  ' + SEKOLAH.status, 40, 56);
+
+    doc.autoTable({
+        startY: 72,
+        head: [['Ringkasan', 'Jumlah', 'Persen']],
+        body: [
+            ['Total Responden', fmt(STATS.total), '100%'],
+            ['Bekerja', fmt(STATS.bekerja), STATS.persen_bekerja + '%'],
+            ['Melanjutkan Studi', fmt(STATS.kuliah), STATS.persen_kuliah + '%'],
+            ['Wirausaha', fmt(STATS.wirausaha), STATS.persen_wirausaha + '%'],
+            ['Pengangguran', fmt(STATS.pengangguran), STATS.persen_pengangguran + '%'],
+        ],
+        styles: { fontSize: 9, cellPadding: 5 },
+        headStyles: { fillColor: [59, 130, 246] },
+        margin: { left: 40, right: 40 },
+        tableWidth: lebar - 80,
+    });
+
+    doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 16,
+        head: [HEADER_TAHUN],
+        body: barisRekapTahun().map(r => r.map((c, i) => (i === 0 ? String(c) : (typeof c === 'number' ? fmt(c) : String(c))))),
+        styles: { fontSize: 8, cellPadding: 4 },
+        headStyles: { fillColor: [99, 102, 241] },
+        footStyles: { fillColor: [243, 244, 246], textColor: [17, 24, 39], fontStyle: 'bold' },
+        margin: { left: 40, right: 40 },
+    });
+
+    doc.save('statistik-alumni-' + SEKOLAH.npsn + '.pdf');
+}
 </script>
 @endpush
