@@ -52,6 +52,15 @@
             </div>
         </div>
         <div class="field">
+            <label for="tahun">Tahun</label>
+            <select id="tahun" name="tahun" class="select" onchange="this.form.submit()">
+                <option value="">Semua tahun</option>
+                @foreach ($tahunList as $th)
+                    <option value="{{ $th }}" @selected($tahun === $th)>{{ $th }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
             <label for="kategori">Kategori</label>
             <select id="kategori" name="kategori" class="select" onchange="this.form.submit()">
                 <option value="">Semua kategori</option>
@@ -94,6 +103,7 @@
                             <th style="width:44px">No</th>
                             <th>Nama siswa</th>
                             <th>Lomba</th>
+                            <th class="num">Tahun</th>
                             <th>Kategori</th>
                             <th>Tingkat</th>
                             <th>Juara</th>
@@ -111,6 +121,7 @@
                                     @if ($item->nisn)<span class="small muted mono" style="display:block">{{ $item->nisn }}</span>@endif
                                 </td>
                                 <td class="clip" title="{{ $item->nama_lomba }}">{{ $item->nama_lomba ?: '—' }}</td>
+                                <td class="num mono">{{ $item->tahun ?: '—' }}</td>
                                 <td><span class="chip {{ $item->kategori === 'Akademik' ? 'chip-info' : '' }}">{{ $item->kategori }}</span></td>
                                 <td><span class="chip {{ $item->tingkat_lomba === 'Nasional' || $item->tingkat_lomba === 'Internasional' ? 'chip-info' : 'chip-ok' }}">{{ $item->tingkat_lomba }}</span></td>
                                 <td class="tight">{{ $item->juara }}</td>

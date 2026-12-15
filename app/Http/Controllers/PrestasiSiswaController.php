@@ -14,6 +14,7 @@ class PrestasiSiswaController extends Controller
         $search = trim((string) $request->query('search', ''));
         $tingkat = (string) $request->query('tingkat', '');
         $kategori = (string) $request->query('kategori', '');
+        $tahun = (string) $request->query('tahun', '');
 
         $query = PrestasiSiswa::where('npsn', $npsn);
 
@@ -35,9 +36,14 @@ class PrestasiSiswaController extends Controller
         } else {
             $kategori = '';
         }
+        if (preg_match('/^20\d{2}$/', $tahun)) {
+            $query->where('tahun', $tahun);
+        } else {
+            $tahun = '';
+        }
 
         $data = $query->orderByDesc('tanggal')->orderByDesc('id')->paginate(15)
-            ->appends(['search' => $search, 'tingkat' => $tingkat, 'kategori' => $kategori]);
+            ->appends(['search' => $search, 'tingkat' => $tingkat, 'kategori' => $kategori, 'tahun' => $tahun]);
 
         $summary = [
             'total' => PrestasiSiswa::where('npsn', $npsn)->count(),
@@ -47,12 +53,15 @@ class PrestasiSiswaController extends Controller
             'juara1' => PrestasiSiswa::where('npsn', $npsn)->where('juara', 'Juara 1')->count(),
         ];
 
+        $tahunList = PrestasiSiswa::where('npsn', $npsn)->whereNotNull('tahun')
+            ->distinct()->orderBy('tahun')->pluck('tahun')->map(fn ($t) => (string) $t)->all();
+
         $perTingkat = PrestasiSiswa::where('npsn', $npsn)
             ->selectRaw('tingkat_lomba, count(*) as n')
             ->groupBy('tingkat_lomba')
             ->pluck('n', 'tingkat_lomba');
 
-        return view('prestasi.index', compact('data', 'summary', 'perTingkat', 'search', 'tingkat', 'kategori'));
+        return view('prestasi.index', compact('data', 'summary', 'perTingkat', 'search', 'tingkat', 'kategori', 'tahun', 'tahunList'));
     }
 
     public function create()
@@ -107,7 +116,10 @@ class PrestasiSiswaController extends Controller
             'juara' => 'required|in:' . implode(',', array_keys(PrestasiSiswa::JUARA)),
             'jenis_prestasi' => 'nullable|string|max:255',
             'nama_lomba' => 'nullable|string|max:255',
+            'penyelenggara' => 'nullable|string|max:255',
+            'hadiah' => 'nullable|string|max:255',
             'tanggal' => 'nullable|date',
+            'tahun' => 'nullable|integer|min:2000|max:2100',
             'keterangan' => 'nullable|string|max:2000',
         ], [
             'nama_siswa.required' => 'Nama siswa wajib diisi.',

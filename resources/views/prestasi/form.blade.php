@@ -71,6 +71,16 @@
                     @error('jenis_prestasi')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
                 <div class="field">
+                    <label for="penyelenggara">Penyelenggara</label>
+                    <input id="penyelenggara" name="penyelenggara" class="input" value="{{ old('penyelenggara', $prestasi->penyelenggara) }}" placeholder="Contoh: Kemendikbud / Polnes">
+                    @error('penyelenggara')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
+                    <label for="tahun">Tahun</label>
+                    <input id="tahun" type="number" min="2000" max="2100" name="tahun" class="input" value="{{ old('tahun', $prestasi->tahun) }}" placeholder="2025">
+                    @error('tahun')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
                     <label for="tanggal">Tanggal</label>
                     <input id="tanggal" type="date" name="tanggal" class="input" value="{{ old('tanggal', $prestasi->tanggal) }}">
                     @error('tanggal')<span class="field-error">{{ $message }}</span>@enderror

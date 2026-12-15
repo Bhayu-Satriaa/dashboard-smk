@@ -10,7 +10,7 @@ class PrestasiSiswa extends Model
 
     protected $fillable = [
         'npsn', 'nama_siswa', 'nisn', 'kategori', 'tingkat_lomba', 'juara',
-        'jenis_prestasi', 'nama_lomba', 'tanggal', 'keterangan',
+        'jenis_prestasi', 'nama_lomba', 'penyelenggara', 'hadiah', 'tanggal', 'tahun', 'keterangan',
     ];
 
     public const KATEGORI = [
@@ -22,6 +22,7 @@ class PrestasiSiswa extends Model
         'Sekolah' => 'Sekolah',
         'Kecamatan' => 'Kecamatan',
         'Kab/Kota' => 'Kab/Kota',
+        'Kota' => 'Kota',
         'Provinsi' => 'Provinsi',
         'Nasional' => 'Nasional',
         'Internasional' => 'Internasional',
@@ -34,6 +35,7 @@ class PrestasiSiswa extends Model
         'Harapan 1' => 'Harapan 1',
         'Harapan 2' => 'Harapan 2',
         'Harapan 3' => 'Harapan 3',
+        'Juara 4' => 'Juara 4',
         'Finalis' => 'Finalis',
     ];
 
