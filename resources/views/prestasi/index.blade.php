@@ -15,11 +15,21 @@
         </div>
     </div>
 
-    <div class="stat-row" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="stat-row" style="grid-template-columns:repeat(5,minmax(0,1fr))">
         <div class="stat">
             <p class="stat-label">Total prestasi</p>
             <p class="stat-value">{{ $angka($summary['total']) }}</p>
             <p class="stat-meta">seluruh tingkat</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Akademik</p>
+            <p class="stat-value">{{ $angka($summary['akademik']) }}</p>
+            <p class="stat-meta">prestasi akademik</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Non-akademik</p>
+            <p class="stat-value">{{ $angka($summary['nonakademik']) }}</p>
+            <p class="stat-meta">non-akademik</p>
         </div>
         <div class="stat">
             <p class="stat-label">Nasional &amp; internasional</p>
@@ -40,6 +50,15 @@
                 {!! $ic('search') !!}
                 <input id="q" class="input" type="text" name="search" value="{{ $search }}" placeholder="Nama siswa, lomba, jenis prestasi, juara">
             </div>
+        </div>
+        <div class="field">
+            <label for="kategori">Kategori</label>
+            <select id="kategori" name="kategori" class="select" onchange="this.form.submit()">
+                <option value="">Semua kategori</option>
+                @foreach (\App\Models\PrestasiSiswa::KATEGORI as $val => $label)
+                    <option value="{{ $val }}" @selected($kategori === $val)>{{ $label }}</option>
+                @endforeach
+            </select>
         </div>
         <div class="field">
             <label for="tingkat">Tingkat lomba</label>
@@ -75,6 +94,7 @@
                             <th style="width:44px">No</th>
                             <th>Nama siswa</th>
                             <th>Lomba</th>
+                            <th>Kategori</th>
                             <th>Tingkat</th>
                             <th>Juara</th>
                             <th>Jenis prestasi</th>
@@ -91,6 +111,7 @@
                                     @if ($item->nisn)<span class="small muted mono" style="display:block">{{ $item->nisn }}</span>@endif
                                 </td>
                                 <td class="clip" title="{{ $item->nama_lomba }}">{{ $item->nama_lomba ?: '—' }}</td>
+                                <td><span class="chip {{ $item->kategori === 'Akademik' ? 'chip-info' : '' }}">{{ $item->kategori }}</span></td>
                                 <td><span class="chip {{ $item->tingkat_lomba === 'Nasional' || $item->tingkat_lomba === 'Internasional' ? 'chip-info' : 'chip-ok' }}">{{ $item->tingkat_lomba }}</span></td>
                                 <td class="tight">{{ $item->juara }}</td>
                                 <td class="small">{{ $item->jenis_prestasi ?: '—' }}</td>

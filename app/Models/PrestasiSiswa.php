@@ -9,8 +9,13 @@ class PrestasiSiswa extends Model
     protected $table = 'prestasi_siswa';
 
     protected $fillable = [
-        'npsn', 'nama_siswa', 'nisn', 'tingkat_lomba', 'juara',
+        'npsn', 'nama_siswa', 'nisn', 'kategori', 'tingkat_lomba', 'juara',
         'jenis_prestasi', 'nama_lomba', 'tanggal', 'keterangan',
+    ];
+
+    public const KATEGORI = [
+        'Akademik' => 'Akademik',
+        'Non-akademik' => 'Non-akademik',
     ];
 
     public const TINGKAT = [

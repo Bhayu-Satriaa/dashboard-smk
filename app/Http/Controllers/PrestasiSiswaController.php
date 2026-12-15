@@ -13,6 +13,7 @@ class PrestasiSiswaController extends Controller
         $npsn = auth()->user()->npsn;
         $search = trim((string) $request->query('search', ''));
         $tingkat = (string) $request->query('tingkat', '');
+        $kategori = (string) $request->query('kategori', '');
 
         $query = PrestasiSiswa::where('npsn', $npsn);
 
@@ -29,12 +30,19 @@ class PrestasiSiswaController extends Controller
         } else {
             $tingkat = '';
         }
+        if (isset(PrestasiSiswa::KATEGORI[$kategori])) {
+            $query->where('kategori', $kategori);
+        } else {
+            $kategori = '';
+        }
 
         $data = $query->orderByDesc('tanggal')->orderByDesc('id')->paginate(15)
-            ->appends(['search' => $search, 'tingkat' => $tingkat]);
+            ->appends(['search' => $search, 'tingkat' => $tingkat, 'kategori' => $kategori]);
 
         $summary = [
             'total' => PrestasiSiswa::where('npsn', $npsn)->count(),
+            'akademik' => PrestasiSiswa::where('npsn', $npsn)->where('kategori', 'Akademik')->count(),
+            'nonakademik' => PrestasiSiswa::where('npsn', $npsn)->where('kategori', 'Non-akademik')->count(),
             'nasional' => PrestasiSiswa::where('npsn', $npsn)->whereIn('tingkat_lomba', ['Nasional', 'Internasional'])->count(),
             'juara1' => PrestasiSiswa::where('npsn', $npsn)->where('juara', 'Juara 1')->count(),
         ];
@@ -44,7 +52,7 @@ class PrestasiSiswaController extends Controller
             ->groupBy('tingkat_lomba')
             ->pluck('n', 'tingkat_lomba');
 
-        return view('prestasi.index', compact('data', 'summary', 'perTingkat', 'search', 'tingkat'));
+        return view('prestasi.index', compact('data', 'summary', 'perTingkat', 'search', 'tingkat', 'kategori'));
     }
 
     public function create()
@@ -94,6 +102,7 @@ class PrestasiSiswaController extends Controller
         return $request->validate([
             'nama_siswa' => 'required|string|max:255',
             'nisn' => 'nullable|string|max:30',
+            'kategori' => 'required|in:' . implode(',', array_keys(PrestasiSiswa::KATEGORI)),
             'tingkat_lomba' => 'required|in:' . implode(',', array_keys(PrestasiSiswa::TINGKAT)),
             'juara' => 'required|in:' . implode(',', array_keys(PrestasiSiswa::JUARA)),
             'jenis_prestasi' => 'nullable|string|max:255',
@@ -102,6 +111,7 @@ class PrestasiSiswaController extends Controller
             'keterangan' => 'nullable|string|max:2000',
         ], [
             'nama_siswa.required' => 'Nama siswa wajib diisi.',
+            'kategori.required' => 'Kategori prestasi wajib dipilih.',
             'tingkat_lomba.required' => 'Tingkat lomba wajib dipilih.',
             'juara.required' => 'Juara wajib dipilih.',
         ]);

@@ -37,6 +37,15 @@
                     @error('nama_lomba')<span class="field-error">{{ $message }}</span>@enderror
                 </div>
                 <div class="field">
+                    <label for="kategori">Kategori <span class="req">*</span></label>
+                    <select id="kategori" name="kategori" class="select" required>
+                        @foreach (\App\Models\PrestasiSiswa::KATEGORI as $val => $label)
+                            <option value="{{ $val }}" @selected(old('kategori', $prestasi->kategori ?: 'Akademik') === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('kategori')<span class="field-error">{{ $message }}</span>@enderror
+                </div>
+                <div class="field">
                     <label for="tingkat_lomba">Tingkat lomba <span class="req">*</span></label>
                     <select id="tingkat_lomba" name="tingkat_lomba" class="select" required>
                         <option value="">Pilih tingkat</option>

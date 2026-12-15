@@ -152,6 +152,8 @@
                         <th class="px-4 py-3 text-left">Kab/kota</th>
                         <th class="px-4 py-3 text-right">Negeri</th>
                         <th class="px-4 py-3 text-right">Swasta</th>
+                        <th class="px-4 py-3 text-right">Akademik</th>
+                        <th class="px-4 py-3 text-right">Non-akademik</th>
                         <th class="px-4 py-3 text-left">Tingkat lomba</th>
                         <th class="px-4 py-3 text-left">Juara</th>
                         <th class="px-4 py-3 text-left">Jenis prestasi</th>
@@ -163,6 +165,8 @@
                             <td class="px-4 py-2.5 font-medium text-gray-800">{{ $kota ?: 'Tidak diketahui' }}</td>
                             <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['negeri']) }}</td>
                             <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['swasta']) }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['akademik']) }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($r['nonakademik']) }}</td>
                             <td class="px-4 py-2.5 text-gray-600">
                                 @forelse ($r['tingkat'] as $nama => $n)
                                     <span class="inline-block mr-2 whitespace-nowrap">{{ $nama }} <span class="tabular-nums text-gray-400">{{ $n }}</span></span>
@@ -181,7 +185,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-6 text-center text-gray-500">Belum ada prestasi siswa yang diinput akun sekolah.</td>
+                            <td colspan="8" class="px-4 py-6 text-center text-gray-500">Belum ada prestasi siswa yang diinput akun sekolah.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -124,7 +124,7 @@ class DashboardController extends Controller
             $rows = DB::table('prestasi_siswa as p')
                 ->join('tabel_sekolah as s', 's.NPSN', '=', 'p.npsn')
                 ->whereIn('p.npsn', $npsn)
-                ->select('s.KAB_KOTA', 's.STATUS', 'p.tingkat_lomba', 'p.juara', 'p.jenis_prestasi')
+                ->select('s.KAB_KOTA', 's.STATUS', 'p.kategori', 'p.tingkat_lomba', 'p.juara', 'p.jenis_prestasi')
                 ->get();
 
             $totalPrestasi = $rows->count();
@@ -135,6 +135,8 @@ class DashboardController extends Controller
                 return [
                     'negeri' => $items->filter(fn ($r) => $status($r->STATUS) === 'negeri')->count(),
                     'swasta' => $items->filter(fn ($r) => $status($r->STATUS) === 'swasta')->count(),
+                    'akademik' => $items->where('kategori', 'Akademik')->count(),
+                    'nonakademik' => $items->where('kategori', 'Non-akademik')->count(),
                     'tingkat' => $items->countBy('tingkat_lomba')->sortDesc()->all(),
                     'juara' => $items->countBy('juara')->sortDesc()->all(),
                     'jenis' => $items->map(fn ($r) => $r->jenis_prestasi ?: 'Lainnya')->countBy()->sortDesc()->all(),
