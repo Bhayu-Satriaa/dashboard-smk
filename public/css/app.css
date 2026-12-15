@@ -523,17 +523,19 @@ table.data.compact { min-width: 0; }
 }
 @media (max-width: 767px) {
     table.data .col-sm, table.data .col-xs { display: none; }
-    table.data { min-width: 0; font-size: 12.2px; table-layout: fixed; width: 100%; }
-    table.data th, table.data td { width: auto !important; }
-    table.data td.actions { width: 96px !important; }
-    table.data td.actions .row-link { font-size: 11.5px; padding: 0 4px; }
-    table.data th, table.data td { padding-left: 8px; padding-right: 8px; }
-    table.data td.clip { max-width: 118px; }
-    table.data td.clip-sm { max-width: 92px; }
-    table.data td.actions { padding-left: 4px; padding-right: 4px; }
-    .row-actions { gap: 0; }
+    /* jangan paksa kolom mengecil sampai tumpang tindih: biarkan lebar alami + scroll */
+    table.data { table-layout: auto; width: max-content; min-width: 100%; font-size: 12.4px; }
+    table.data th, table.data td { width: auto !important; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+    table.data td { max-width: 230px; overflow: hidden; text-overflow: ellipsis; }
+    table.data td:has(.chip), table.data td:has(.badge) { max-width: none; overflow: visible; }
+    table.data td.wrap { white-space: normal; }
+    table.data td.clip { max-width: 170px; }
+    table.data td.clip-sm { max-width: 120px; }
+    table.data td.actions { max-width: none; padding-left: 6px; padding-right: 10px; }
+    table.data td.actions .row-link { font-size: 12px; padding: 0 6px; }
+    .row-actions { gap: 4px; }
     .row-link { padding: 0 6px; }
-    .table-wrap { position: relative; }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
 }
 
 table.data thead th {
