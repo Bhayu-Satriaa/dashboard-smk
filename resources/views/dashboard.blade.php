@@ -27,7 +27,7 @@
         </div>
     </div>
 
-    <div class="stat-row">
+    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
         <div class="stat">
             <p class="stat-label">Peserta didik aktif</p>
             <p class="stat-value">{{ number_format($countAktif, 0, ',', '.') }}</p>
@@ -50,6 +50,11 @@
             <p class="stat-label">Responden terlacak</p>
             <p class="stat-value">{{ number_format($totalAlumni, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ $pctFmt($alumniStats['bekerja'] ?? 0) }}% bekerja · {{ $pctFmt($alumniStats['kuliah'] ?? 0) }}% kuliah</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Pengisian tracer</p>
+            <p class="stat-value">{{ $tracerPersen ?? 0 }}%</p>
+            <p class="stat-meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
         </div>
     </div>
 

@@ -75,6 +75,7 @@ class DapodikModuleController extends Controller
         // Jumlah dokumen MoU per mitra + ringkasan (punya/belum) untuk modul MoU.
         $dokumenPerMitra = [];
         $ringkasDokumen = null;
+        $ringkasNomor = null;
         if ($modul === 'mou-kerjasama') {
             $dokumenPerMitra = DB::table('mou_dokumen')
                 ->where('npsn', $npsn)
@@ -94,11 +95,21 @@ class DapodikModuleController extends Controller
                 'belum' => max(0, $basis - $punya),
             ];
 
-            // filter ?mou=ada -> hanya mitra yang sudah punya dokumen
-            if (request()->query('mou') === 'ada') {
+            // ringkasan nomor MoU: berapa mitra yang sudah ada nomor MoU-nya
+            $adaNomor = (clone $query)->whereNotNull('nomor_mou')->where('nomor_mou', '!=', '')->count();
+            $ringkasNomor = [
+                'ada' => $adaNomor,
+                'belum' => max(0, $basis - $adaNomor),
+            ];
+
+            // filter ?mou=ada / ?mou=nomor
+            $modeMou = request()->query('mou');
+            if ($modeMou === 'ada') {
                 $query->whereExists(fn ($q) => $q->from('mou_dokumen as d')
                     ->whereColumn('d.nama_dudi', 'mou_kerjasama.nama_dudi')
                     ->where('d.npsn', $npsn));
+            } elseif ($modeMou === 'nomor') {
+                $query->whereNotNull('nomor_mou')->where('nomor_mou', '!=', '');
             }
         }
 
@@ -106,6 +117,7 @@ class DapodikModuleController extends Controller
 
         return view('dapodik.index', [
             'ringkasDokumen' => $ringkasDokumen,
+            'ringkasNomor' => $ringkasNomor,
             'def' => $def,
             'slug' => $modul,
             'data' => $data,

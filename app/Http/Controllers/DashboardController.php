@@ -47,6 +47,12 @@ class DashboardController extends Controller
 
         $alumniStats = $this->hitungStatistikAlumni($npsn);
 
+        // Persentase pengisian tracer: responden alumni / total lulusan (tabel penelusuran_lulusan).
+        $lulusan = (int) DB::table('penelusuran_lulusan')->where('npsn', $npsn)->sum('jumlah_lulusan');
+        $tracerPersen = $lulusan > 0
+            ? number_format(min(100, ($alumniStats['total'] ?? 0) / $lulusan * 100), 1, ',', '.')
+            : '0';
+
         $pklStats = [
             'belum_mulai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Belum Mulai')->count(),
             'sedang_berjalan' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Sedang Berjalan')->count(),
@@ -63,6 +69,7 @@ class DashboardController extends Controller
             'alumniStats', 'pklStats',
             'dapodik', 'statistik', 'tahun',
             'recentPkl', 'recentAlumni', 'recentIndustri',
+            'tracerPersen', 'lulusan',
         ));
     }
 

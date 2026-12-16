@@ -228,6 +228,8 @@
                         <th class="px-4 py-3 text-right">Industri</th>
                         <th class="px-4 py-3 text-right">MoU</th>
                         <th class="px-4 py-3 text-right">Alumni</th>
+                        <th class="px-4 py-3 text-right">Lulusan</th>
+                        <th class="px-4 py-3 text-right">Isi tracer</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -245,13 +247,15 @@
                             <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($s['industri']) }}</td>
                             <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($s['mou']) }}</td>
                             <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($s['alumni']) }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $angka($s['lulusan']) }}</td>
+                            <td class="px-4 py-2.5 text-right tabular-nums">{{ $s['tracer'] }}%</td>
                             <td class="px-4 py-2.5 text-right">
                                 <a href="{{ route('super-admin.statistik.alumni', $s['npsn']) }}" class="text-blue-600 hover:underline">Statistik</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="px-4 py-6 text-center text-gray-500">Tidak ada sekolah ditemukan.</td>
+                            <td colspan="11" class="px-4 py-6 text-center text-gray-500">Tidak ada sekolah ditemukan.</td>
                         </tr>
                     @endforelse
                 </tbody>

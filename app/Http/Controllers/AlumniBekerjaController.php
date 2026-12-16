@@ -46,14 +46,35 @@ class AlumniBekerjaController extends Controller
             });
         }
 
+        // Filter status dipecah eksplisit per status mentah tracer.
+        $statusOpsi = [
+            'bekerja' => 'Bekerja',
+            'kuliah' => 'Melanjutkan studi (kuliah)',
+            'wirausaha' => 'Wirausaha',
+            'kuliah_bekerja' => 'Melanjutkan studi sambil bekerja',
+            'kuliah_wirausaha' => 'Melanjutkan studi sambil wirausaha',
+            'pengangguran' => 'Belum bekerja',
+        ];
         if ($statusFilter) {
             $query->where(function ($q) use ($statusFilter) {
                 switch ($statusFilter) {
                     case 'bekerja':
-                        $q->whereIn('status', ['Bekerja', 'Melanjutkan Studi sambil Bekerja']);
+                        $q->where('status', 'Bekerja');
+                        break;
+                    case 'kuliah':
+                        $q->where('status', 'Melanjutkan Studi');
                         break;
                     case 'wirausaha':
-                        $q->whereIn('status', ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha']);
+                        $q->where('status', 'Wirausaha');
+                        break;
+                    case 'kuliah_bekerja':
+                        $q->where('status', 'Melanjutkan Studi sambil Bekerja');
+                        break;
+                    case 'kuliah_wirausaha':
+                        $q->where('status', 'Melanjutkan Studi sambil Wirausaha');
+                        break;
+                    case 'pengangguran':
+                        $q->where('status', 'Pengangguran');
                         break;
                     default:
                         $q->where('status', $statusFilter);
@@ -113,7 +134,7 @@ class AlumniBekerjaController extends Controller
                         ->pluck('tahun_lulus')
                         ->toArray();
 
-        return view('alumni-bekerja.index', compact('data', 'summary', 'tahunList', 'tahunAktif', 'rentang', 'search', 'statusFilter', 'keahlianFilter', 'umrFilter', 'sortField', 'sortDirection'));
+        return view('alumni-bekerja.index', compact('data', 'summary', 'statusOpsi', 'tahunList', 'tahunAktif', 'rentang', 'search', 'statusFilter', 'keahlianFilter', 'umrFilter', 'sortField', 'sortDirection'));
     }
 
     /**

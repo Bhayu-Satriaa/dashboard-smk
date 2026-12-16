@@ -46,6 +46,13 @@ class DashboardController extends Controller
         $mou = $hitung('mou_kerjasama');
         $alumni = $hitung('alumni_bekerja');
 
+        // Total lulusan per sekolah (dari rekap penelusuran) untuk hitung % pengisian tracer.
+        $lulusan = $npsn === [] ? collect() : DB::table('penelusuran_lulusan')
+            ->whereIn('npsn', $npsn)
+            ->selectRaw('npsn, sum(jumlah_lulusan) as n')
+            ->groupBy('npsn')
+            ->pluck('n', 'npsn');
+
         $laporan = $sekolahList->map(fn ($s) => [
             'npsn' => $s->NPSN,
             'nama' => $s->NAMA_SEKOLAH,
@@ -57,6 +64,10 @@ class DashboardController extends Controller
             'industri' => (int) ($industri[$s->NPSN] ?? 0),
             'mou' => (int) ($mou[$s->NPSN] ?? 0),
             'alumni' => (int) ($alumni[$s->NPSN] ?? 0),
+            'lulusan' => (int) ($lulusan[$s->NPSN] ?? 0),
+            'tracer' => ($lulusan[$s->NPSN] ?? 0) > 0
+                ? round(min(100, (int) ($alumni[$s->NPSN] ?? 0) / $lulusan[$s->NPSN] * 100), 1)
+                : 0,
         ]);
 
         $ringkasan = [
@@ -67,6 +78,7 @@ class DashboardController extends Controller
             'industri' => $laporan->sum('industri'),
             'mou' => $laporan->sum('mou'),
             'alumni' => $laporan->sum('alumni'),
+            'lulusan' => $laporan->sum('lulusan'),
             'prestasi' => 0,
         ];
 

@@ -71,7 +71,7 @@
             <label for="status">Status</label>
             <select id="status" name="status" class="select">
                 <option value="">Semua</option>
-                @foreach (['bekerja' => 'Bekerja', 'wirausaha' => 'Wirausaha', 'Melanjutkan Studi' => 'Melanjutkan studi', 'Pengangguran' => 'Belum bekerja'] as $val => $label)
+                @foreach ($statusOpsi as $val => $label)
                     <option value="{{ $val }}" {{ ($statusFilter ?? '') === $val ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
             </select>

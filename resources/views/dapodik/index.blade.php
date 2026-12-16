@@ -68,6 +68,13 @@
                     </a>
                     <span class="chip chip-ok">ada {{ number_format($ringkasDokumen['punya'], 0, ',', '.') }}</span>
                     <span class="chip chip-warn">belum {{ number_format($ringkasDokumen['belum'], 0, ',', '.') }}</span>
+                    <a href="{{ request()->fullUrlWithQuery(['mou' => request('mou') === 'nomor' ? null : 'nomor']) }}"
+                       class="btn btn-quiet btn-sm {{ request('mou') === 'nomor' ? 'on' : '' }}"
+                       title="Tampilkan hanya mitra yang sudah ada nomor MoU-nya">
+                        Punya nomor MoU
+                    </a>
+                    <span class="chip chip-ok">nomor {{ number_format($ringkasNomor['ada'] ?? 0, 0, ',', '.') }}</span>
+                    <span class="chip chip-warn">tanpa {{ number_format($ringkasNomor['belum'] ?? 0, 0, ',', '.') }}</span>
                 @endif
                 <span class="small muted mono">
                     @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
