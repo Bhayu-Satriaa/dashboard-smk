@@ -59,9 +59,20 @@
     <div class="card">
         <div class="card-head">
             <h2 class="card-title">Daftar {{ strtolower($def['label']) }}</h2>
-            <span class="small muted mono">
-                @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
-            </span>
+            <div class="head-actions">
+                @if (!empty($ringkasDokumen))
+                    <a href="{{ request()->fullUrlWithQuery(['mou' => request('mou') === 'ada' ? null : 'ada']) }}"
+                       class="btn btn-quiet btn-sm {{ request('mou') === 'ada' ? 'on' : '' }}"
+                       title="Tampilkan hanya mitra yang dokumen MoU-nya sudah diunggah">
+                        Memiliki MoU
+                    </a>
+                    <span class="chip chip-ok">ada {{ number_format($ringkasDokumen['punya'], 0, ',', '.') }}</span>
+                    <span class="chip chip-warn">belum {{ number_format($ringkasDokumen['belum'], 0, ',', '.') }}</span>
+                @endif
+                <span class="small muted mono">
+                    @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
+                </span>
+            </div>
         </div>
 
         @if ($data->isEmpty())

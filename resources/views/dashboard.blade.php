@@ -34,12 +34,7 @@
             @php
                 $totalDapodik = (int) (optional(optional($statistik ?? collect())->get('Jenis kelamin'))->firstWhere('label', 'Total')->total ?? 0);
             @endphp
-            <p class="stat-meta">
-                Mengulang {{ number_format($countMengulang, 0, ',', '.') }} · berhenti {{ number_format($countBerhenti, 0, ',', '.') }}
-                @if ($totalDapodik > 0)
-                    · <span title="Menurut sheet Peserta Didik pada file profil dapodik">{{ number_format($totalDapodik, 0, ',', '.') }} terdaftar dapodik</span>
-                @endif
-            </p>
+            <p class="stat-meta">Mengulang {{ number_format($countMengulang, 0, ',', '.') }} · berhenti {{ number_format($countBerhenti, 0, ',', '.') }}</p>
         </div>
         <div class="stat">
             <p class="stat-label">Peserta PKL</p>
@@ -49,10 +44,7 @@
         <div class="stat">
             <p class="stat-label">Mitra industri</p>
             <p class="stat-value">{{ number_format($countIndustri, 0, ',', '.') }}</p>
-            <p class="stat-meta">
-                Guru magang {{ number_format($countGuruMagang, 0, ',', '.') }} · guru tamu {{ number_format($countGuruTamu, 0, ',', '.') }}
-                · {{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }} dokumen MoU
-            </p>
+            <p class="stat-meta">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }} dokumen MoU</p>
         </div>
         <div class="stat">
             <p class="stat-label">Responden terlacak</p>

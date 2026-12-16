@@ -13,19 +13,29 @@
         </div>
     </div>
 
-    <div class="stat-row">
+    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(132px,1fr))">
         <div class="stat">
             <p class="stat-label">Total siswa</p>
             <p class="stat-value">{{ number_format($stats['totalSiswa'], 0, ',', '.') }}</p>
+            <p class="stat-meta">{{ number_format($stats['totalRombel'], 0, ',', '.') }} rombel</p>
         </div>
         <div class="stat">
             <p class="stat-label">Laki-laki</p>
             <p class="stat-value">{{ number_format($stats['totalLaki'], 0, ',', '.') }}</p>
-            <p class="stat-meta">Perempuan {{ number_format($stats['totalPerempuan'], 0, ',', '.') }}</p>
+            <p class="stat-meta">{{ $stats['totalSiswa'] > 0 ? number_format($stats['totalLaki'] / $stats['totalSiswa'] * 100, 1, ',', '.') : 0 }}%</p>
         </div>
         <div class="stat">
-            <p class="stat-label">Kelas X / XI</p>
-            <p class="stat-value">{{ number_format($stats['totalKelasX'], 0, ',', '.') }} <span class="muted" style="font-size:15px">/ {{ number_format($stats['totalKelasXI'], 0, ',', '.') }}</span></p>
+            <p class="stat-label">Perempuan</p>
+            <p class="stat-value">{{ number_format($stats['totalPerempuan'], 0, ',', '.') }}</p>
+            <p class="stat-meta">{{ $stats['totalSiswa'] > 0 ? number_format($stats['totalPerempuan'] / $stats['totalSiswa'] * 100, 1, ',', '.') : 0 }}%</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Kelas X</p>
+            <p class="stat-value">{{ number_format($stats['totalKelasX'], 0, ',', '.') }}</p>
+        </div>
+        <div class="stat">
+            <p class="stat-label">Kelas XI</p>
+            <p class="stat-value">{{ number_format($stats['totalKelasXI'], 0, ',', '.') }}</p>
         </div>
         <div class="stat">
             <p class="stat-label">Kelas XII</p>
@@ -51,11 +61,28 @@
             </select>
         </div>
         <div class="field">
-            <label for="kelas">Kelas</label>
-            <select id="kelas" name="kelas" class="select">
+            <label for="jk">Jenis kelamin</label>
+            <select id="jk" name="jk" class="select">
+                <option value="">Semua</option>
+                <option value="L" @selected($jkFilter === 'L')>Laki-laki</option>
+                <option value="P" @selected($jkFilter === 'P')>Perempuan</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="kelas">Tingkat kelas</label>
+            <select id="kelas" name="kelas" class="select" onchange="this.form.submit()">
                 <option value="">Semua</option>
                 @foreach ($kelasList as $kls)
-                    <option value="{{ $kls }}" {{ $kelasFilter === $kls ? 'selected' : '' }}>{{ $kls }}</option>
+                    <option value="{{ $kls }}" @selected($kelasFilter === $kls)>{{ $kls }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="field">
+            <label for="rombel">Rombel</label>
+            <select id="rombel" name="rombel" class="select">
+                <option value="">Semua rombel</option>
+                @foreach ($rombelList as $rmb)
+                    <option value="{{ $rmb }}" @selected($rombelFilter === $rmb)>{{ $rmb }}</option>
                 @endforeach
             </select>
         </div>
@@ -79,38 +106,6 @@
         $angka = fn ($v) => number_format((int) $v, 0, ',', '.');
         $kelasAda = ['X', 'XI', 'XII'];
     @endphp
-
-    <div class="tabs-bar">
-        <div class="tab-group">
-            <span class="tab-label">Jenis kelamin</span>
-            <a href="{{ request()->fullUrlWithQuery(['jk' => null]) }}"
-               class="tab {{ !in_array($jkFilter, ['L','P'], true) ? 'on' : '' }}">
-                Semua <span class="tab-count">{{ $angka($totalKelompok) }}</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['jk' => 'L']) }}"
-               class="tab {{ $jkFilter === 'L' ? 'on' : '' }}">
-                Laki-laki <span class="tab-count">{{ $angka($perJk['L'] ?? 0) }}</span>
-            </a>
-            <a href="{{ request()->fullUrlWithQuery(['jk' => 'P']) }}"
-               class="tab {{ $jkFilter === 'P' ? 'on' : '' }}">
-                Perempuan <span class="tab-count">{{ $angka($perJk['P'] ?? 0) }}</span>
-            </a>
-        </div>
-
-        <div class="tab-group">
-            <span class="tab-label">Tingkat kelas</span>
-            <a href="{{ request()->fullUrlWithQuery(['kelas' => null]) }}"
-               class="tab {{ !$kelasFilter ? 'on' : '' }}">
-                Semua <span class="tab-count">{{ $angka($totalKelompok) }}</span>
-            </a>
-            @foreach ($kelasAda as $kls)
-                <a href="{{ request()->fullUrlWithQuery(['kelas' => $kls]) }}"
-                   class="tab {{ strtoupper((string) $kelasFilter) === $kls ? 'on' : '' }}">
-                    {{ $kls }} <span class="tab-count">{{ $angka($perKelas[$kls] ?? 0) }}</span>
-                </a>
-            @endforeach
-        </div>
-    </div>
 
     <div class="card">
         <div class="card-head">

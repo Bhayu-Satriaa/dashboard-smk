@@ -16,6 +16,7 @@ class PesertaDidikAktifController extends Controller
         $kompetensiFilter = $request->query('konsentrasi');
         $kelasFilter = $request->query('kelas');
         $jkFilter = $request->query('jk');
+        $rombelFilter = $request->query('rombel');
         $search = $request->query('search');
         $sortField = $request->query('sort', 'nama');
         $sortDir = $request->query('dir', 'asc');
@@ -61,12 +62,19 @@ class PesertaDidikAktifController extends Controller
             $query->where('kelas', $kelasFilter);
         }
 
+        if ($rombelFilter) {
+            $query->where('rombel', $rombelFilter);
+        }
+
         $data = $query->orderBy($sortField, $sortDir)
                     ->paginate(15)
                     ->appends([
                         'search' => $search,
                         'konsentrasi' => $kompetensiFilter,
                         'kelas' => $kelasFilter,
+                        'jk' => $jkFilter,
+                        'rombel' => $rombelFilter,
+                        'tahun_ajaran' => $tahun,
                         'sort' => $sortField,
                         'dir' => $sortDir,
                     ]);
@@ -81,20 +89,30 @@ class PesertaDidikAktifController extends Controller
 
         $kelasList = ['X', 'XI', 'XII'];
 
-        $totalSiswa = PesertaDidikAktif::where('npsn', $npsn)->count();
-        $totalLaki = PesertaDidikAktif::where('npsn', $npsn)->where('jk', 'L')->count();
-        $totalPerempuan = PesertaDidikAktif::where('npsn', $npsn)->where('jk', 'P')->count();
-        $totalKelasX = PesertaDidikAktif::where('npsn', $npsn)->where('kelas', 'X')->count();
-        $totalKelasXI = PesertaDidikAktif::where('npsn', $npsn)->where('kelas', 'XI')->count();
-        $totalKelasXII = PesertaDidikAktif::where('npsn', $npsn)->where('kelas', 'XII')->count();
+        $rombelQuery = PesertaDidikAktif::where('npsn', $npsn);
+        if ($kelasFilter) {
+            $rombelQuery->where('kelas', $kelasFilter);
+        }
+        if ($tahunList !== []) {
+            $rombelQuery->where('tahun_ajaran', $tahun);
+        }
+        $rombelList = $rombelQuery->distinct()->pluck('rombel')->filter()->sort()->values()->toArray();
 
-        $stats = compact('totalSiswa', 'totalLaki', 'totalPerempuan', 'totalKelasX', 'totalKelasXI', 'totalKelasXII');
-
-        // Angka untuk tab pemisah jenis kelamin & tingkat kelas.
+        // Angka kartu mengikuti tahun ajaran terpilih (sama dengan basis tabel).
         $basis = PesertaDidikAktif::where('npsn', $npsn);
         if ($tahunList !== []) {
             $basis->where('tahun_ajaran', $tahun);
         }
+
+        $totalSiswa = (clone $basis)->count();
+        $totalLaki = (clone $basis)->where('jk', 'L')->count();
+        $totalPerempuan = (clone $basis)->where('jk', 'P')->count();
+        $totalKelasX = (clone $basis)->where('kelas', 'X')->count();
+        $totalKelasXI = (clone $basis)->where('kelas', 'XI')->count();
+        $totalKelasXII = (clone $basis)->where('kelas', 'XII')->count();
+        $totalRombel = (clone $basis)->distinct()->count('rombel');
+
+        $stats = compact('totalSiswa', 'totalLaki', 'totalPerempuan', 'totalKelasX', 'totalKelasXI', 'totalKelasXII', 'totalRombel');
 
         $perJk = (clone $basis)
             ->selectRaw('jk, COUNT(*) c')->groupBy('jk')->pluck('c', 'jk')->all();
@@ -105,8 +123,8 @@ class PesertaDidikAktifController extends Controller
         $totalKelompok = array_sum($perJk);
 
         return view('peserta-aktif.index', compact(
-            'data', 'kompetensiList', 'kelasList', 'kompetensiFilter', 'kelasFilter',
-            'jkFilter', 'perJk', 'perKelas', 'totalKelompok',
+            'data', 'kompetensiList', 'kelasList', 'rombelList', 'kompetensiFilter', 'kelasFilter',
+            'jkFilter', 'rombelFilter', 'perJk', 'perKelas', 'totalKelompok',
             'search', 'sortField', 'sortDir', 'stats', 'tahun', 'tahunList'
         ));
     }

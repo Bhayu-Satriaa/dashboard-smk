@@ -1322,3 +1322,10 @@ table.data.industry td.actions { width: 92px; }
         transition-duration: 0.001ms !important;
     }
 }
+
+/* kartu statistik dashboard: tinggi & spacing seragam walau teks meta beda panjang */
+.stat-row > .stat { display: flex; flex-direction: column; gap: 2px; min-height: 104px; }
+.stat-meta { margin-top: auto; }
+.head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft, rgba(16,185,129,.08)); }

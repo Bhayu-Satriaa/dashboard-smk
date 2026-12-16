@@ -72,10 +72,9 @@ class DapodikModuleController extends Controller
         $first = array_key_first($def['list']);
         $sortField = $def['list'][$first];
 
-        $data = $query->orderBy($sortField)->paginate(20)->appends(['search' => $search]);
-
-        // Jumlah dokumen MoU per mitra, untuk kolom di daftar.
+        // Jumlah dokumen MoU per mitra + ringkasan (punya/belum) untuk modul MoU.
         $dokumenPerMitra = [];
+        $ringkasDokumen = null;
         if ($modul === 'mou-kerjasama') {
             $dokumenPerMitra = DB::table('mou_dokumen')
                 ->where('npsn', $npsn)
@@ -83,9 +82,30 @@ class DapodikModuleController extends Controller
                 ->groupBy('nama_dudi')
                 ->pluck('c', 'nama_dudi')
                 ->all();
+
+            $basis = (clone $query)->count();
+            $punya = DB::table('mou_dokumen')
+                ->where('npsn', $npsn)
+                ->whereIn('nama_dudi', array_keys($dokumenPerMitra))
+                ->distinct('nama_dudi')->count('nama_dudi');
+            $ringkasDokumen = [
+                'total' => $basis,
+                'punya' => $punya,
+                'belum' => max(0, $basis - $punya),
+            ];
+
+            // filter ?mou=ada -> hanya mitra yang sudah punya dokumen
+            if (request()->query('mou') === 'ada') {
+                $query->whereExists(fn ($q) => $q->from('mou_dokumen as d')
+                    ->whereColumn('d.nama_dudi', 'mou_kerjasama.nama_dudi')
+                    ->where('d.npsn', $npsn));
+            }
         }
 
+        $data = $query->orderBy($sortField)->paginate(20)->appends(['search' => $search, 'mou' => request('mou')]);
+
         return view('dapodik.index', [
+            'ringkasDokumen' => $ringkasDokumen,
             'def' => $def,
             'slug' => $modul,
             'data' => $data,
