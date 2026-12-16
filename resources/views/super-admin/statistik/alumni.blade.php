@@ -52,6 +52,34 @@
         </div>
     </div>
 
+    {{-- Filter rentang tahun lulus (ikon dipakai export juga) --}}
+    <form method="GET" action="{{ route('super-admin.statistik.alumni', $sekolah->NPSN) }}"
+          class="bg-white rounded-lg shadow-md p-4 mb-6 flex flex-wrap items-end gap-3">
+        <div>
+            <label for="dari" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Dari tahun lulus</label>
+            <select id="dari" name="dari" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
+                <option value="">Semua</option>
+                @foreach ($semuaTahun as $th)
+                    <option value="{{ $th }}" @selected($dari === $th)>{{ $th }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="sampai" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Sampai tahun lulus</label>
+            <select id="sampai" name="sampai" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
+                <option value="">Semua</option>
+                @foreach ($semuaTahun as $th)
+                    <option value="{{ $th }}" @selected($sampai === $th)>{{ $th }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">Terapkan</button>
+        @if ($dari !== '' || $sampai !== '')
+            <a href="{{ route('super-admin.statistik.alumni', $sekolah->NPSN) }}" class="px-4 py-2 rounded-md bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition">Reset</a>
+            <span class="text-xs text-gray-500 ml-auto">Filter aktif: {{ $dari !== '' ? $dari : ($semuaTahun->first() ?? '-') }} s.d. {{ $sampai !== '' ? $sampai : ($semuaTahun->last() ?? '-') }}</span>
+        @endif
+    </form>
+
     {{-- Kartu ringkasan --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         @foreach ($kartu as $k)
@@ -164,6 +192,8 @@
 const SEKOLAH = @json($sekolahJson);
 const STATS = @json($stats);
 const DATA_TAHUN = @json($chartTahun);
+const DETAIL = @json($detail);
+const RENTANG = @json(($dari !== '' || $sampai !== '') ? (($dari !== '' ? $dari : ($semuaTahun->first() ?? '')) . '-' . ($sampai !== '' ? $sampai : ($semuaTahun->last() ?? ''))) : 'semua-tahun');
 
 const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
 const WARNA = { bekerja: '#3B82F6', kuliah: '#F59E0B', wirausaha: '#10B981', pengangguran: '#9CA3AF' };
@@ -246,6 +276,7 @@ function exportExcel() {
         ['NPSN', SEKOLAH.npsn],
         ['Kab/Kota', SEKOLAH.kota],
         ['Status', SEKOLAH.status],
+        ['Rentang tahun lulus', RENTANG],
         [],
         ['RINGKASAN'],
         ['Kategori', 'Jumlah', 'Persen'],
@@ -263,7 +294,15 @@ function exportExcel() {
     ws['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 13 }, { wch: 12 }, { wch: 12 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Statistik Alumni');
-    XLSX.writeFile(wb, 'statistik-alumni-' + SEKOLAH.npsn + '.xlsx');
+
+    // Sheet 2: daftar responden pada rentang tahun yang dipilih
+    const aoaDetail = [['No', 'Nama alumni', 'Tahun lulus', 'Status', 'Perusahaan / PT', 'Posisi / Jurusan']];
+    DETAIL.forEach((r, i) => aoaDetail.push([i + 1, ...r]));
+    const ws2 = XLSX.utils.aoa_to_sheet(aoaDetail);
+    ws2['!cols'] = [{ wch: 6 }, { wch: 32 }, { wch: 12 }, { wch: 30 }, { wch: 32 }, { wch: 26 }];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Responden');
+
+    XLSX.writeFile(wb, 'statistik-alumni-' + SEKOLAH.npsn + '-' + RENTANG + '.xlsx');
 }
 
 function exportPdf() {
@@ -276,7 +315,7 @@ function exportPdf() {
     doc.text('Statistik Alumni (Tracer Study)', 40, 40);
     doc.setFontSize(10);
     doc.setFont(undefined, 'normal');
-    doc.text(SEKOLAH.nama + '  |  NPSN ' + SEKOLAH.npsn + '  |  ' + SEKOLAH.kota + '  |  ' + SEKOLAH.status, 40, 56);
+    doc.text(SEKOLAH.nama + '  |  NPSN ' + SEKOLAH.npsn + '  |  ' + SEKOLAH.kota + '  |  ' + SEKOLAH.status + '  |  Tahun lulus: ' + RENTANG, 40, 56);
 
     doc.autoTable({
         startY: 72,
@@ -304,7 +343,7 @@ function exportPdf() {
         margin: { left: 40, right: 40 },
     });
 
-    doc.save('statistik-alumni-' + SEKOLAH.npsn + '.pdf');
+    doc.save('statistik-alumni-' + SEKOLAH.npsn + '-' + RENTANG + '.pdf');
 }
 </script>
 @endpush
