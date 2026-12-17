@@ -87,9 +87,9 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
                     <tr>
-                        <th class="px-4 py-3 text-left w-10 sticky top-[62px] bg-slate-50">No</th>
+                        <th class="px-4 py-3 text-left w-10">No</th>
                         @foreach (array_keys($columns) as $label)
-                            <th class="px-4 py-3 text-left whitespace-nowrap sticky top-[62px] bg-slate-50">{{ $label }}</th>
+                            <th class="px-4 py-3 text-left whitespace-nowrap">{{ $label }}</th>
                         @endforeach
                     </tr>
                 </thead>
