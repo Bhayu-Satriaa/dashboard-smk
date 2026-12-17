@@ -61,6 +61,18 @@ class DapodikModuleController extends Controller
             }
         }
 
+        // Filter jenis PTK (Guru / Tenaga Kependidikan) untuk widget halaman Data PTK.
+        $jenisFilter = (string) $request->query('jenis', '');
+        if ($modul === 'data-guru') {
+            if ($jenisFilter === 'guru') {
+                $query->where('jenis_ptk', 'Guru');
+            } elseif ($jenisFilter === 'tendik') {
+                $query->where('jenis_ptk', 'Tenaga Kependidikan');
+            } else {
+                $jenisFilter = '';
+            }
+        }
+
         if ($search !== '') {
             $query->where(function ($q) use ($search, $def) {
                 foreach ($def['search'] as $field) {
@@ -111,9 +123,29 @@ class DapodikModuleController extends Controller
             }
         }
 
-        $data = $query->orderBy($sortField)->paginate(20)->appends(['search' => $search, 'mou' => request('mou')]);
+        $data = $query->orderBy($sortField)->paginate(20)->appends(['search' => $search, 'mou' => request('mou'), 'status' => $statusFilter, 'jenis' => $jenisFilter]);
+
+        // Widget ringkasan Data PTK: total & pecah per jenis/status (untuk tahun terpilih).
+        $widgetPtk = null;
+        if ($modul === 'data-guru' && $def['table'] === 'dapodik_ptk') {
+            $wq = DB::table('dapodik_ptk')->where('npsn', $npsn);
+            if (Schema::hasColumn('dapodik_ptk', 'tahun_ajaran')) {
+                $wq->where('tahun_ajaran', $tahun);
+            }
+            $widgetPtk = [
+                'total' => (clone $wq)->count(),
+                'guru' => (clone $wq)->where('jenis_ptk', 'Guru')->count(),
+                'tendik' => (clone $wq)->where('jenis_ptk', 'Tenaga Kependidikan')->count(),
+                'pppk' => (clone $wq)->where('status_kepegawaian', 'PPPK')->count(),
+                'pppk_paruh' => (clone $wq)->where('status_kepegawaian', 'PPPK Paruh Waktu')->count(),
+                'asn' => (clone $wq)->whereIn('status_kepegawaian', ['PNS', 'ASN'])->count(),
+                'honor' => (clone $wq)->where('status_kepegawaian', 'like', '%Honor%')->count(),
+            ];
+        }
 
         return view('dapodik.index', [
+            'widgetPtk' => $widgetPtk,
+            'jenisFilter' => $jenisFilter,
             'ringkasDokumen' => $ringkasDokumen,
             'modeMou' => $modeMou ?? null,
             'def' => $def,

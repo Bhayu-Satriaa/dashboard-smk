@@ -1542,3 +1542,6 @@ body { background: var(--canvas); }
     .chart-split { grid-template-columns: minmax(0, 1fr); }
     .chart-box { height: 210px; }
 }
+
+/* widget aktif (filter sedang dipakai) */
+.stat-row > .stat.stat-link.is-on { outline: 3px solid #ffffff; outline-offset: -3px; box-shadow: 0 0 0 3px var(--accent), 0 10px 20px rgba(15,23,42,.16) !important; }

@@ -45,6 +45,12 @@ class DashboardController extends Controller
             ->get()
             ->groupBy('kelompok');
 
+        // Sebaran peserta didik: SATU SUMBER dengan kartu atas (peserta_didik_aktif = 804),
+        // bukan dapodik_statistik (sheet profil = 806, beda tanggal unduh → selisih).
+        $siswa = DB::table('peserta_didik_aktif')->where('npsn', $npsn)
+            ->select('jk', 'kelas', 'agama', 'tanggal_lahir')->get();
+        $sebaran = $this->hitungSebaranSiswa($siswa);
+
         $alumniStats = $this->hitungStatistikAlumni($npsn);
 
         // Persentase pengisian tracer: responden alumni / total lulusan (tabel penelusuran_lulusan).
@@ -84,7 +90,7 @@ class DashboardController extends Controller
         return view('dashboard', compact(
             'countAktif', 'countPkl', 'countMengulang', 'countBerhenti',
             'countIndustri', 'countGuruMagang', 'countGuruTamu',
-            'alumniStats', 'pklStats',
+            'alumniStats', 'pklStats', 'sebaran',
             'dapodik', 'statistik', 'tahun',
             'recentIndustri', 'recentPrestasi',
             'tracerPersen', 'lulusan',
@@ -119,6 +125,84 @@ class DashboardController extends Controller
             'persen_kuliah' => round($kuliah / $total * 100, 1),
             'persen_wirausaha' => round($wirausaha / $total * 100, 1),
             'persen_pengangguran' => round($pengangguran / $total * 100, 1),
+        ];
+    }
+
+    /** Sebaran peserta didik dari tabel peserta_didik_aktif (sumber sama dengan KPI atas). */
+    private function hitungSebaranSiswa($siswa): array
+    {
+        $total = $siswa->count();
+        if ($total === 0) {
+            return [];
+        }
+
+        $jk = ['Laki-laki' => 0, 'Perempuan' => 0];
+        $kelas = [];
+        $agama = [];
+        $usia = ['< 6 tahun' => 0, '6 - 12 tahun' => 0, '13 - 15 tahun' => 0, '16 - 20 tahun' => 0, '> 20 tahun' => 0, 'Tidak diketahui' => 0];
+
+        foreach ($siswa as $r) {
+            $j = strtoupper(trim((string) $r->jk));
+            if ($j === 'L') {
+                $jk['Laki-laki']++;
+            } elseif ($j === 'P') {
+                $jk['Perempuan']++;
+            }
+
+            $k = trim((string) $r->kelas);
+            $k = $k !== '' ? $k : 'Tidak diketahui';
+            $kelas[$k] = ($kelas[$k] ?? 0) + 1;
+
+            $a = trim((string) $r->agama);
+            $a = $a !== '' ? $a : 'Tidak diisi';
+            $agama[$a] = ($agama[$a] ?? 0) + 1;
+
+            $umur = null;
+            if (!empty($r->tanggal_lahir)) {
+                try {
+                    $umur = \Carbon\Carbon::parse($r->tanggal_lahir)->age;
+                } catch (\Throwable) {
+                    $umur = null;
+                }
+            }
+            if ($umur === null) {
+                $usia['Tidak diketahui']++;
+            } elseif ($umur < 6) {
+                $usia['< 6 tahun']++;
+            } elseif ($umur <= 12) {
+                $usia['6 - 12 tahun']++;
+            } elseif ($umur <= 15) {
+                $usia['13 - 15 tahun']++;
+            } elseif ($umur <= 20) {
+                $usia['16 - 20 tahun']++;
+            } else {
+                $usia['> 20 tahun']++;
+            }
+        }
+
+        // Kelas urut X, XI, XII lalu lainnya
+        $urutanKelas = ['X' => 1, 'XI' => 2, 'XII' => 3];
+        uksort($kelas, fn ($a, $b) => ($urutanKelas[$a] ?? 99) <=> ($urutanKelas[$b] ?? 99));
+
+        $toRows = fn (array $map): array => array_map(
+            fn ($label, $n) => ['label' => (string) $label, 'n' => (int) $n],
+            array_keys($map),
+            array_values($map)
+        );
+
+        $usiaRows = $toRows($usia);
+        $usiaRows = array_values(array_filter($usiaRows, fn ($r) => $r['n'] > 0)); // sembunyikan bucket 0
+
+        $kelasRows = [];
+        foreach ($kelas as $k => $n) {
+            $kelasRows[] = ['label' => $k === 'Tidak diketahui' ? $k : 'Tingkat ' . $k, 'n' => (int) $n];
+        }
+
+        return [
+            ['kelompok' => 'Jenis kelamin', 'total' => $total, 'rows' => $toRows($jk)],
+            ['kelompok' => 'Tingkat pendidikan', 'total' => $total, 'rows' => $kelasRows],
+            ['kelompok' => 'Usia', 'total' => $total, 'rows' => $usiaRows],
+            ['kelompok' => 'Agama', 'total' => $total, 'rows' => $toRows(collect($agama)->sortDesc()->all())],
         ];
     }
 }

@@ -124,7 +124,7 @@ class WidgetController extends Controller
 
         $columns = [];
         $judul = match ($widget) {
-            'ptk' => 'Data Guru & Tenaga Kependidikan',
+            'ptk' => 'Data PTK',
             'siswa' => 'Data Peserta Didik Aktif',
             'pkl' => 'Data Peserta PKL',
             'industri' => 'Data Industri Mitra',

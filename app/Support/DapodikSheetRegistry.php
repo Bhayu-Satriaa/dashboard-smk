@@ -208,7 +208,7 @@ class DapodikSheetRegistry
             ],
 
             'data-guru' => [
-                'label' => 'Data Guru (PTK)',
+                'label' => 'Data PTK',
                 'sheet' => ['PTK', 'Daftar Pendidik dan Tenaga Kependidikan'],
                 'table' => 'dapodik_ptk',
                 'unit' => 'PTK',

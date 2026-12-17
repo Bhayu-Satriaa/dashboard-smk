@@ -67,7 +67,7 @@
         </div>
         <div class="card-body">
             <div class="stat-row stat-row-tight">
-                <a href="{{ route('dapodik.index', ['data-guru']) }}" class="stat stat-flat stat-link" title="Buka Data Guru (PTK)">
+                <a href="{{ route('dapodik.index', ['data-guru']) }}" class="stat stat-flat stat-link" title="Buka Data PTK">
                     <p class="stat-label">Guru & tenaga kependidikan <span class="stat-go">→</span></p>
                     <p class="stat-value">{{ number_format($dapodik['guru'] ?? 0, 0, ',', '.') }}</p>
                 </a>
@@ -94,25 +94,13 @@
     </div>
 
     {{-- Sebaran peserta didik menurut dapodik: widget Chart.js + tab kategori --}}
-    @if (!empty($statistik) && $statistik->isNotEmpty())
-        @php
-            $sebaran = [];
-            foreach ($statistik as $kelompok => $butir) {
-                $totalRow = $butir->firstWhere('label', 'Total');
-                $totalKel = (int) ($totalRow->total ?? $butir->sum(fn ($r) => (int) $r->total));
-                $rows = $butir->where('label', '!=', 'Total')
-                    ->map(fn ($r) => ['label' => (string) $r->label, 'n' => (int) $r->total])
-                    ->values()->all();
-                $sebaran[] = ['kelompok' => (string) $kelompok, 'total' => $totalKel, 'rows' => $rows];
-            }
-        @endphp
+    @if (!empty($sebaran))
         <div class="card" style="margin-bottom:14px">
             <div class="card-head">
                 <div>
-                    <h2 class="card-title">Sebaran peserta didik menurut dapodik</h2>
+                    <h2 class="card-title">Sebaran peserta didik</h2>
                     <p class="small muted" style="margin-top:2px">
-                        Sumber: sheet "Peserta Didik" pada file profil dapodik. Angkanya bisa berbeda satu-dua siswa
-                        dengan daftar peserta didik (<span class="mono">daftar_pd</span>) bila diunduh pada tanggal berbeda.
+                        Dihitung langsung dari daftar <strong>Peserta Didik Aktif</strong> ({{ number_format($countAktif, 0, ',', '.') }} siswa) — sumber yang sama dengan kartu di atas, jadi totalnya selalu cocok.
                     </p>
                 </div>
                 <span class="chip chip-info">Widget</span>

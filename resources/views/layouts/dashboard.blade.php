@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="/css/app.css?v=12">
+    <link rel="stylesheet" href="/css/app.css?v=13">
 </head>
 <body x-data="{ open: false }">
 
@@ -37,7 +37,7 @@
         [
             'label' => 'Guru & Tenaga Kependidikan',
             'items' => [
-                ['label' => 'Data Guru (PTK)', 'route' => 'dapodik.index', 'params' => ['data-guru'], 'prefix' => 'dapodik.*', 'icon' => 'briefcase'],
+                ['label' => 'Data PTK', 'route' => 'dapodik.index', 'params' => ['data-guru'], 'prefix' => 'dapodik.*', 'icon' => 'briefcase'],
                 ['label' => 'Guru Magang Industri', 'route' => 'guru-magang.index', 'prefix' => 'guru-magang.*', 'icon' => 'briefcase'],
                 ['label' => 'Guru Tamu', 'route' => 'guru-tamu.index', 'prefix' => 'guru-tamu.*', 'icon' => 'users'],
             ],

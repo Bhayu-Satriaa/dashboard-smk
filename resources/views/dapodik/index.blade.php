@@ -20,9 +20,57 @@
         </div>
     </div>
 
+    @if (!empty($widgetPtk))
+        @php
+            $act = fn (string $st, string $jn): string => (($statusFilter ?? '') === $st && ($jenisFilter ?? '') === $jn) ? ' is-on' : '';
+            $ta = ['tahun' => $tahun];
+            $fig = fn (int $n) => number_format($n, 0, ',', '.');
+        @endphp
+        <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta)) }}" class="stat stat-link{{ $act('', '') }}" title="Semua PTK">
+                <p class="stat-label">Total PTK <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['total']) }}</p>
+                <p class="stat-meta">semua status · {{ $tahun }}</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['jenis' => 'guru'])) }}" class="stat stat-link{{ $act('', 'guru') }}" title="Filter Guru">
+                <p class="stat-label">Guru <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['guru']) }}</p>
+                <p class="stat-meta">jenis PTK Guru</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['jenis' => 'tendik'])) }}" class="stat stat-link{{ $act('', 'tendik') }}" title="Filter Tenaga Kependidikan">
+                <p class="stat-label">Tenaga kependidikan <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['tendik']) }}</p>
+                <p class="stat-meta">jenis PTK tendik</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['status' => 'pppk'])) }}" class="stat stat-link{{ $act('pppk', '') }}" title="Filter PPPK">
+                <p class="stat-label">PPPK <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['pppk']) }}</p>
+                <p class="stat-meta">status kepegawaian</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['status' => 'pppk-paruh'])) }}" class="stat stat-link{{ $act('pppk-paruh', '') }}" title="Filter PPPK Paruh Waktu">
+                <p class="stat-label">PPPK paruh waktu <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['pppk_paruh']) }}</p>
+                <p class="stat-meta">status kepegawaian</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['status' => 'asn'])) }}" class="stat stat-link{{ $act('asn', '') }}" title="Filter ASN / PNS">
+                <p class="stat-label">ASN / PNS <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['asn']) }}</p>
+                <p class="stat-meta">status kepegawaian</p>
+            </a>
+            <a href="{{ route('dapodik.index', array_merge(['data-guru'], $ta, ['status' => 'honor'])) }}" class="stat stat-link{{ $act('honor', '') }}" title="Filter Honor">
+                <p class="stat-label">Honor <span class="stat-go">→</span></p>
+                <p class="stat-value">{{ $fig($widgetPtk['honor']) }}</p>
+                <p class="stat-meta">guru/tenaga honor</p>
+            </a>
+        </div>
+    @endif
+
     <form method="GET" action="{{ route('dapodik.index', $slug) }}" class="control-bar">
         @if ($slug === 'mou-kerjasama')
             <input type="hidden" name="mou" value="{{ $modeMou ?? 'ada' }}">
+        @endif
+        @if (!empty($jenisFilter))
+            <input type="hidden" name="jenis" value="{{ $jenisFilter }}">
         @endif
         <div class="field grow">
             <label for="q">Cari</label>
@@ -61,7 +109,7 @@
 
     <div class="card">
         <div class="card-head">
-            <h2 class="card-title">Daftar {{ strtolower($def['label']) }}</h2>
+            <h2 class="card-title">Daftar {{ $slug === 'data-guru' ? 'PTK' : strtolower($def['label']) }}</h2>
             <div class="head-actions">
                 @if (!empty($ringkasDokumen))
                     <form method="GET" action="{{ route('dapodik.index', $slug) }}" class="mou-filter">
@@ -81,6 +129,9 @@
                     @if (($ringkasDokumen['berkas'] ?? 0) > 0)
                         <span class="chip chip-info">{{ number_format($ringkasDokumen['berkas'], 0, ',', '.') }} berkas</span>
                     @endif
+                @endif
+                @if (!empty($jenisFilter) || !empty($statusFilter))
+                    <span class="chip chip-info">Filter: {{ $jenisFilter ?: 'semua jenis' }} · {{ $statusFilter ?: 'semua status' }}</span>
                 @endif
                 <span class="small muted mono">
                     @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
