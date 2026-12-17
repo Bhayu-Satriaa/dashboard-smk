@@ -141,6 +141,10 @@ class DapodikSheetImporter
             if ($pakaiTahun) {
                 $q->where('tahun_ajaran', $tahun);
             }
+            // Data dummy (seed uji skala) dipisah: tidak ikut terhapus oleh impor excel asli.
+            if (Schema::hasColumn($table, 'is_dummy')) {
+                $q->where('is_dummy', 0);
+            }
             $q->delete();
 
             $now = now();

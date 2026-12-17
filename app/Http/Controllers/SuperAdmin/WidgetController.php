@@ -23,7 +23,7 @@ class WidgetController extends Controller
             'sekolah' => ['label' => 'Sekolah', 'unit' => 'sekolah', 'table' => null, 'icon' => 'building'],
             'siswa' => ['label' => 'Siswa Aktif', 'unit' => 'siswa', 'table' => 'peserta_didik_aktif', 'icon' => 'user-check'],
             'pkl' => ['label' => 'Peserta PKL', 'unit' => 'peserta', 'table' => 'peserta_didik_pkl', 'icon' => 'clipboard'],
-            'ptk' => ['label' => 'Guru (PTK)', 'unit' => 'PTK', 'table' => 'dapodik_ptk', 'icon' => 'briefcase'],
+            'ptk' => ['label' => 'PTK', 'unit' => 'PTK', 'table' => 'dapodik_ptk', 'icon' => 'briefcase'],
             'industri' => ['label' => 'Industri Mitra', 'unit' => 'mitra', 'table' => 'data_industri', 'icon' => 'factory'],
             'mou' => ['label' => 'MoU Kerjasama', 'unit' => 'MoU', 'table' => 'mou_kerjasama', 'icon' => 'file'],
             'alumni' => ['label' => 'Responden Alumni', 'unit' => 'responden', 'table' => 'alumni_bekerja', 'icon' => 'users'],
@@ -184,7 +184,7 @@ class WidgetController extends Controller
 
             $query = $base->orderBy('nama');
             $columns = [
-                'Nama' => fn ($r) => $r->nama ?: '-',
+                'Nama' => fn ($r) => ($r->nama ?: '-') . ((int) ($r->is_dummy ?? 0) === 1 ? ' [dummy]' : ''),
                 'NIP' => fn ($r) => $r->nip ?: '-',
                 'NUPTK' => fn ($r) => $r->nuptk ?: '-',
                 'JK' => fn ($r) => $r->jk ?: '-',
