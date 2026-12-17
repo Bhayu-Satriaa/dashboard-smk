@@ -7,14 +7,14 @@
     $pct = fn ($n, $total) => $total > 0 ? round($n / $total * 100, 1) : 0;
     $angka = fn ($v) => number_format((int) $v, 0, ',', '.');
     $kartu = [
-        ['label' => 'Sekolah', 'nilai' => $ringkasan['sekolah'], 'sub' => 'terdaftar'],
-        ['label' => 'Siswa Aktif', 'nilai' => $ringkasan['siswa'], 'sub' => 'peserta didik'],
-        ['label' => 'Peserta PKL', 'nilai' => $ringkasan['pkl'], 'sub' => 'praktek industri'],
-        ['label' => 'Guru (PTK)', 'nilai' => $ringkasan['ptk'], 'sub' => 'tenaga kependidikan'],
-        ['label' => 'Industri Mitra', 'nilai' => $ringkasan['industri'], 'sub' => 'relasi DUDI'],
-        ['label' => 'MoU Kerjasama', 'nilai' => $ringkasan['mou'], 'sub' => 'dokumen kerjasama'],
-        ['label' => 'Responden Alumni', 'nilai' => $ringkasan['alumni'], 'sub' => 'tracer study'],
-        ['label' => 'Prestasi Siswa', 'nilai' => $ringkasan['prestasi'] ?? 0, 'sub' => 'dari akun sekolah'],
+        ['key' => 'sekolah', 'label' => 'Sekolah', 'nilai' => $ringkasan['sekolah'], 'sub' => 'terdaftar'],
+        ['key' => 'siswa', 'label' => 'Siswa Aktif', 'nilai' => $ringkasan['siswa'], 'sub' => 'peserta didik'],
+        ['key' => 'pkl', 'label' => 'Peserta PKL', 'nilai' => $ringkasan['pkl'], 'sub' => 'praktek industri'],
+        ['key' => 'ptk', 'label' => 'Guru (PTK)', 'nilai' => $ringkasan['ptk'], 'sub' => 'tenaga kependidikan'],
+        ['key' => 'industri', 'label' => 'Industri Mitra', 'nilai' => $ringkasan['industri'], 'sub' => 'relasi DUDI'],
+        ['key' => 'mou', 'label' => 'MoU Kerjasama', 'nilai' => $ringkasan['mou'], 'sub' => 'dokumen kerjasama'],
+        ['key' => 'alumni', 'label' => 'Responden Alumni', 'nilai' => $ringkasan['alumni'], 'sub' => 'tracer study'],
+        ['key' => 'prestasi', 'label' => 'Prestasi Siswa', 'nilai' => $ringkasan['prestasi'] ?? 0, 'sub' => 'dari akun sekolah'],
     ];
     $statusLabel = [
         'bekerja' => 'Bekerja',
@@ -102,15 +102,21 @@
             ];
         @endphp
         @foreach ($kartu as $i => $k)
-            <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:{{ $kpiGrad[$i % 4] }}">
+            <a href="{{ route('super-admin.widget.index', $k['key']) }}"
+               class="group relative overflow-hidden rounded-2xl p-4 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-300/50"
+               style="background:{{ $kpiGrad[$i % 4] }}"
+               title="Klik untuk lihat rincian per kab/kota">
                 <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></span>
                 <div class="flex items-start justify-between gap-2 relative">
                     <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 leading-tight">{{ $k['label'] }}</p>
                     <span class="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-xs font-extrabold">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                 </div>
                 <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($k['nilai']) }}</p>
-                <p class="mt-2 text-xs font-medium text-white/90 relative">{{ $k['sub'] }}</p>
-            </div>
+                <p class="mt-2 text-xs font-semibold text-white/95 relative flex items-center justify-between gap-2">
+                    <span>{{ $k['sub'] }}</span>
+                    <span class="text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition">Lihat detail →</span>
+                </p>
+            </a>
         @endforeach
     </div>
 

@@ -21,7 +21,7 @@ foreach (explode(',', $pages) as $page) {
     $request = Illuminate\Http\Request::create('/' . $page, 'GET');
     $response = $kernel->handle($request);
     $html = (string) $response->getContent();
-    $name = str_replace(['/', '{', '}'], ['_', '', ''], $page);
+    $name = str_replace(['/', '{', '}', '?', '=', '&'], ['_', '', '', '_', '-', '_'], $page);
     file_put_contents("{$dir}/{$name}.html", $html);
     $title = preg_match('/<title>(.*?)<\/title>/s', $html, $m) ? trim($m[1]) : '';
     printf("%-26s %s  title=%s  bytes=%d  tr=%d\n", $page, $response->getStatusCode(), $title, strlen($html), substr_count($html, '<tr'));

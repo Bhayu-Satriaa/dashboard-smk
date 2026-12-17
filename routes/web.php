@@ -32,6 +32,7 @@ use App\Http\Controllers\AlumniBekerjaExcelImportController;
 use App\Http\Controllers\SuperAdmin\AuthController as SuperAdminAuthController;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboardController;
 use App\Http\Controllers\SuperAdmin\StatistikController as SuperAdminStatistikController;
+use App\Http\Controllers\SuperAdmin\WidgetController as SuperAdminWidgetController;
 
 // Super Admin Routes
 Route::prefix('super-admin')->name('super-admin.')->group(function () {
@@ -44,6 +45,8 @@ Route::prefix('super-admin')->name('super-admin.')->group(function () {
         Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/statistik/alumni/{npsn}', [SuperAdminStatistikController::class, 'alumni'])->name('statistik.alumni');
+        Route::get('/widget/{widget}', [SuperAdminWidgetController::class, 'index'])->name('widget.index');
+        Route::get('/widget/{widget}/{npsn}', [SuperAdminWidgetController::class, 'sekolah'])->name('widget.sekolah');
     });
 });
 
