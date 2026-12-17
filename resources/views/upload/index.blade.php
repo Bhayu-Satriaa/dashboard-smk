@@ -20,6 +20,17 @@
         </div>
     </div>
 
+    <div class="alert alert-warn tutorial-note">
+        {!! $ic('info') !!}
+        <span>
+            <strong>Sebelum upload, lihat tutorialnya dulu.</strong>
+            Ada contoh gambar langkah unduh tiap file dari Dapodik dan tracer (panah merah) — biar tidak salah ambil menu atau salah file.
+            <span class="tutorial-note-links">
+                <a href="{{ route('panduan.index') }}" class="btn btn-primary btn-sm">{!! $ic('file') !!} Buka tutorial ambil data</a>
+            </span>
+        </span>
+    </div>
+
     @if (session('success'))
         <div class="alert alert-ok">
             {!! $ic('check') !!}
