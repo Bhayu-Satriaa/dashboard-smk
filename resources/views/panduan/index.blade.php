@@ -63,48 +63,65 @@
         </div>
     </div>
 
-    {{-- STEP 2 --}}
+    {{-- STEP 2 & 3 --}}
     <div class="card" style="margin-bottom:14px">
         <div class="card-head">
-            <h2 class="card-title">2 · File Data Sekolah (<span class="mono">sekolah_smk_-*.xlsx</span>)</h2>
-            <span class="chip">Contoh gambar menyusul</span>
+            <h2 class="card-title">2 · File Data Sekolah (<span class="mono">sekolah_smk_-*.xlsx</span>) &amp; Profil Sekolah (<span class="mono">profil-*.xlsx</span>)</h2>
+            <span class="chip chip-info">Satu halaman, dua file</span>
         </div>
         <div class="card-body">
             <ol class="panduan-steps">
-                <li>Masih di aplikasi Dapodik, buka menu <strong>Tarik Data</strong> → bagian <strong>Unduhan</strong>.</li>
-                <li>Unduh file data sekolah (berisi sheet <strong>Relasi DUDI</strong>, <strong>MoU Kerjasama</strong>, <strong>Praktek Industri</strong>, <strong>Unit Produksi</strong>, <strong>Kompetensi Keahlian</strong>).</li>
-                <li>Unggah di Upload Data → kartu <strong>2</strong>.</li>
+                <li>Di sidebar Dapodik, klik <strong>Pusat Unduhan</strong>.</li>
+                <li>Pilih tab <strong>Manajemen</strong>.</li>
+                <li>Klik <strong>Unduh</strong> pada kartu <strong>Profil Detail</strong> → file <span class="mono">sekolah_smk_-&lt;NAMA SEKOLAH&gt;-&lt;tanggal&gt;.xlsx</span> (sheet: Relasi DUDI, MoU Kerjasama, Praktek Industri, Unit Produksi, Kompetensi Keahlian) → unggah ke Upload Data <strong>kartu 2</strong>.</li>
+                <li>Klik <strong>Unduh</strong> pada kartu <strong>Profil</strong> → file <span class="mono">profil-&lt;NAMA SEKOLAH&gt;-&lt;tanggal&gt;.xlsx</span> (sheet: Profil Sekolah, PTK, Peserta Didik, Rombongan Belajar) → unggah ke Upload Data <strong>kartu 3</strong>.</li>
+                <li>Kartu <strong>Absensi Peserta Didik</strong> tidak perlu diunduh.</li>
             </ol>
-            <p class="small muted">Kirim screenshot halaman ini ke admin, nanti petunjuk panah merahnya ditambahkan seperti langkah 1.</p>
+
+            <figure class="panduan-figure">
+                <img src="{{ asset('img/panduan/dapodik-pusat-unduhan.png') }}" alt="Contoh langkah unduh Profil dan Profil Detail di Pusat Unduhan Dapodik" loading="lazy">
+                <figcaption>Pusat Unduhan → tab Manajemen: unduh "Profil Detail" (kartu 2) dan "Profil" (kartu 3).</figcaption>
+            </figure>
+
+            <details class="panduan-detail">
+                <summary>Gambar lebih besar / buka di tab baru</summary>
+                <p class="small muted">Klik kanan gambar → buka di tab baru untuk zoom, atau <a href="{{ asset('img/panduan/dapodik-pusat-unduhan.png') }}" target="_blank" rel="noopener" class="row-link">buka gambar asli</a>.</p>
+            </details>
         </div>
     </div>
 
-    {{-- STEP 3 --}}
-    <div class="card" style="margin-bottom:14px">
-        <div class="card-head">
-            <h2 class="card-title">3 · File Profil Sekolah (<span class="mono">profil-*.xlsx</span>)</h2>
-            <span class="chip">Contoh gambar menyusul</span>
-        </div>
-        <div class="card-body">
-            <ol class="panduan-steps">
-                <li>Di menu <strong>Tarik Data</strong> → <strong>Unduhan</strong>, pilih unduhan profil sekolah (sheet <strong>PTK</strong>, <strong>Rombel</strong>, <strong>Profil Sekolah</strong>, statistic peserta didik).</li>
-                <li>Unggah di Upload Data → kartu <strong>3</strong>.</li>
-            </ol>
-        </div>
-    </div>
-
-    {{-- STEP 4 --}}
+    {{-- STEP 3: TRACER --}}
     <div class="card">
         <div class="card-head">
-            <h2 class="card-title">4 · File Tracer Alumni (<span class="mono">export_responden_alumni_satpen_*.xlsx</span>)</h2>
-            <span class="chip">Contoh gambar menyusul</span>
+            <h2 class="card-title">3 · File Tracer Alumni (<span class="mono">export_responden_alumni_satpen_*.xlsx</span>) · kartu 4</h2>
+            <span class="chip chip-info">2 gambar</span>
         </div>
         <div class="card-body">
             <ol class="panduan-steps">
-                <li>Buka tautan tracer study yang diberikan Dinas Pendidikan (atau menu tracer di aplikasi).</li>
-                <li>Export <strong>responden alumni</strong> untuk sekolah Anda → file <span class="mono">export_responden_alumni_satpen_…xlsx</span>.</li>
-                <li>Unggah di Upload Data → kartu <strong>4</strong>.</li>
+                <li>Buka <strong>https://tracervokasi.kemendikdasmen.go.id/login</strong>.</li>
+                <li>Pilih peran <strong>SMK</strong>, isi <strong>Surel DAPODIK</strong> (email operator yang terdaftar di Dapodik) dan <strong>NPSN</strong> sekolah, lalu klik <strong>Masuk &amp; Mulai Survey</strong>.</li>
+                <li>Di dashboard, pilih <strong>Tahun Lulus</strong> (satu angkatan per file) → klik <strong>FILTER</strong>.</li>
+                <li>Pilih <strong>Tahun Tracer</strong> → klik tombol hijau <strong>Unduh Hasil</strong>. File <span class="mono">export_responden_alumni_satpen_&lt;id&gt;.xlsx</span> terunduh. Ulangi untuk setiap tahun lulus.</li>
+                <li>Unggah di Upload Data <strong>kartu 4</strong>. (Tombol merah "Unduh Data" di tabel bukan ini — itu daftar progress pengisian.)</li>
             </ol>
+
+            <figure class="panduan-figure" style="margin-bottom:12px">
+                <img src="{{ asset('img/panduan/tracer-login.png') }}" alt="Halaman login Tracer Study Vokasi" loading="lazy">
+                <figcaption>Login tracer: peran SMK → Surel DAPODIK → NPSN → Masuk &amp; Mulai Survey.</figcaption>
+            </figure>
+
+            <figure class="panduan-figure">
+                <img src="{{ asset('img/panduan/tracer-unduh.png') }}" alt="Dashboard tracer: pilih tahun lulus lalu Unduh Hasil" loading="lazy">
+                <figcaption>Dashboard tracer: Tahun Lulus → FILTER → Tahun Tracer → Unduh Hasil.</figcaption>
+            </figure>
+
+            <details class="panduan-detail">
+                <summary>Gambar lebih besar / buka di tab baru</summary>
+                <p class="small muted">
+                    <a href="{{ asset('img/panduan/tracer-login.png') }}" target="_blank" rel="noopener" class="row-link">Buka gambar login</a> ·
+                    <a href="{{ asset('img/panduan/tracer-unduh.png') }}" target="_blank" rel="noopener" class="row-link">Buka gambar dashboard</a>
+                </p>
+            </details>
         </div>
     </div>
 @endsection
