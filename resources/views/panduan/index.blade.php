@@ -100,8 +100,10 @@
             <ol class="panduan-steps">
                 <li>Buka <strong>https://tracervokasi.kemendikdasmen.go.id/login</strong>.</li>
                 <li>Pilih peran <strong>SMK</strong>, isi <strong>Surel DAPODIK</strong> (email operator yang terdaftar di Dapodik) dan <strong>NPSN</strong> sekolah, lalu klik <strong>Masuk &amp; Mulai Survey</strong>.</li>
-                <li>Di dashboard, pilih <strong>Tahun Lulus</strong> (satu angkatan per file) → klik <strong>FILTER</strong>.</li>
-                <li>Pilih <strong>Tahun Tracer</strong> → klik tombol hijau <strong>Unduh Hasil</strong>. File <span class="mono">export_responden_alumni_satpen_&lt;id&gt;.xlsx</span> terunduh. Ulangi untuk setiap tahun lulus.</li>
+                <li>Di dashboard, pilih <strong>Tahun Lulus</strong> (dropdown kiri, satu angkatan per file).</li>
+                <li>Pilih <strong>Tahun Tracer</strong> (dropdown kanan).</li>
+                <li>Klik tombol biru <strong>FILTER</strong>.</li>
+                <li>Klik tombol hijau <strong>Unduh Hasil</strong>. File <span class="mono">export_responden_alumni_satpen_&lt;id&gt;.xlsx</span> terunduh. Ulangi untuk setiap tahun lulus.</li>
                 <li>Unggah di Upload Data <strong>kartu 4</strong>. (Tombol merah "Unduh Data" di tabel bukan ini — itu daftar progress pengisian.)</li>
             </ol>
 
@@ -112,7 +114,7 @@
 
             <figure class="panduan-figure">
                 <img src="{{ asset('img/panduan/tracer-unduh.png') }}" alt="Dashboard tracer: pilih tahun lulus lalu Unduh Hasil" loading="lazy">
-                <figcaption>Dashboard tracer: Tahun Lulus → FILTER → Tahun Tracer → Unduh Hasil.</figcaption>
+                <figcaption>Dashboard tracer: Tahun Lulus (kiri) → Tahun Tracer (kanan) → FILTER → Unduh Hasil.</figcaption>
             </figure>
 
             <details class="panduan-detail">
