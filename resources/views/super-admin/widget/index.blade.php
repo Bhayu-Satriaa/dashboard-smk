@@ -51,14 +51,18 @@
         <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative">Sedang ditampilkan</p>
         <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($totalTampil) }}</p>
         <p class="mt-2 text-xs font-semibold text-white/95 relative">
-            {{ $unit }} · {{ $kotaAktif !== '' ? $kotaAktif : 'semua kab/kota' }}
+            @if ($kotaAktif !== '')
+                {{ $unit }} · {{ $kotaAktif }} · {{ $sekolahKota->count() }} sekolah
+            @else
+                {{ $unit }} · semua kab/kota · {{ $perKota->sum('sekolah') }} sekolah
+            @endif
         </p>
     </div>
     <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
         <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10"></span>
         <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative">Kab/kota terdata</p>
-        <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($perKota->count()) }}</p>
-        <p class="mt-2 text-xs font-semibold text-white/95 relative">wilayah terdaftar</p>
+        <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($perKota->count()) }} <span class="text-base font-bold">kab/kota</span></p>
+        <p class="mt-2 text-xs font-semibold text-white/95 relative">{{ $perKota->sum('sekolah') }} sekolah tersebar</p>
     </div>
 </div>
 
