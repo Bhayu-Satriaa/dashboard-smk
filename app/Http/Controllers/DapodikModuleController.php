@@ -99,10 +99,12 @@ class DapodikModuleController extends Controller
                 'berkas' => array_sum($dokumenPerMitra),
             ];
 
-            // filter ?mou=ada (default) / ?mou=semua
+            // filter ?mou=ada (default) | belum | semua
             $modeMou = (string) request()->query('mou', 'ada');
             if ($modeMou === 'semua') {
-                $modeMou = 'semua';
+                // tidak difilter
+            } elseif ($modeMou === 'belum') {
+                $query->where(fn ($w) => $w->whereNull('nomor_mou')->orWhereRaw("TRIM(nomor_mou) IN ('', '-')"));
             } else {
                 $modeMou = 'ada';
                 $query->whereNotNull('nomor_mou')->whereRaw("TRIM(nomor_mou) NOT IN ('', '-')");

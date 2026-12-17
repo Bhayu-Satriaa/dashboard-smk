@@ -10,6 +10,7 @@ Illuminate\Support\Facades\Auth::guard('web')->setUser($user);
 foreach ([
     '/mou-kerjasama',
     '/mou-kerjasama?mou=ada',
+    '/mou-kerjasama?mou=belum',
     '/mou-kerjasama?mou=semua',
     '/mou-kerjasama?mou=semua&search=Telkom',
 ] as $url) {

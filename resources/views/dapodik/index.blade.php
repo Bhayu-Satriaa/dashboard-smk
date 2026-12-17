@@ -70,8 +70,9 @@
                         @endforeach
                         <label for="mou" class="small muted">Tampilkan</label>
                         <select id="mou" name="mou" class="select select-sm" onchange="this.form.submit()">
-                            <option value="ada" @selected(($modeMou ?? 'ada') === 'ada')>Punya MoU ({{ number_format($ringkasDokumen['punya'], 0, ',', '.') }})</option>
-                            <option value="semua" @selected(($modeMou ?? 'ada') === 'semua')>Semua MoU ({{ number_format($ringkasDokumen['total'], 0, ',', '.') }})</option>
+                            <option value="ada" @selected(($modeMou ?? 'ada') === 'ada')>Punya nomor MoU ({{ number_format($ringkasDokumen['punya'], 0, ',', '.') }})</option>
+                            <option value="belum" @selected(($modeMou ?? 'ada') === 'belum')>Belum punya nomor ({{ number_format($ringkasDokumen['belum'], 0, ',', '.') }})</option>
+                            <option value="semua" @selected(($modeMou ?? 'ada') === 'semua')>Semua ({{ number_format($ringkasDokumen['total'], 0, ',', '.') }})</option>
                         </select>
                         <noscript><button type="submit" class="btn btn-quiet btn-sm">Terapkan</button></noscript>
                     </form>
