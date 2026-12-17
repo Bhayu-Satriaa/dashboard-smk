@@ -6,11 +6,11 @@
 @php
     $angka = fn ($v) => number_format((int) $v, 0, ',', '.');
     $kartu = [
-        ['label' => 'Total Alumni', 'nilai' => $stats['total'], 'persen' => null, 'warna' => 'text-gray-800', 'bg' => 'bg-white'],
-        ['label' => 'Bekerja', 'nilai' => $stats['bekerja'], 'persen' => $stats['persen_bekerja'], 'warna' => 'text-blue-700', 'bg' => 'bg-blue-50'],
-        ['label' => 'Melanjutkan Studi', 'nilai' => $stats['kuliah'], 'persen' => $stats['persen_kuliah'], 'warna' => 'text-amber-700', 'bg' => 'bg-amber-50'],
-        ['label' => 'Wirausaha', 'nilai' => $stats['wirausaha'], 'persen' => $stats['persen_wirausaha'], 'warna' => 'text-emerald-700', 'bg' => 'bg-emerald-50'],
-        ['label' => 'Pengangguran', 'nilai' => $stats['pengangguran'], 'persen' => $stats['persen_pengangguran'], 'warna' => 'text-gray-700', 'bg' => 'bg-gray-50'],
+        ['label' => 'Total Alumni', 'nilai' => $stats['total'], 'persen' => null, 'bg' => 'linear-gradient(135deg,#2563eb,#1e40af)'],
+        ['label' => 'Bekerja', 'nilai' => $stats['bekerja'], 'persen' => $stats['persen_bekerja'], 'bg' => 'linear-gradient(135deg,#047857,#065f46)'],
+        ['label' => 'Melanjutkan Studi', 'nilai' => $stats['kuliah'], 'persen' => $stats['persen_kuliah'], 'bg' => 'linear-gradient(135deg,#c2410c,#9a3412)'],
+        ['label' => 'Wirausaha', 'nilai' => $stats['wirausaha'], 'persen' => $stats['persen_wirausaha'], 'bg' => 'linear-gradient(135deg,#7c3aed,#5b21b6)'],
+        ['label' => 'Pengangguran', 'nilai' => $stats['pengangguran'], 'persen' => $stats['persen_pengangguran'], 'bg' => 'linear-gradient(135deg,#475569,#334155)'],
     ];
     $chartTahun = collect($tahunList)->map(fn ($t) => array_merge(['tahun' => (string) $t], $statsPerTahun[$t]))->values();
     $sekolahJson = [
@@ -38,7 +38,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <button type="button" onclick="exportExcel()"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
                 Export Excel
             </button>
             <button type="button" onclick="exportPdf()"
@@ -54,7 +54,7 @@
 
     {{-- Filter rentang tahun lulus (ikon dipakai export juga) --}}
     <form method="GET" action="{{ route('super-admin.statistik.alumni', $sekolah->NPSN) }}"
-          class="bg-white rounded-lg shadow-md p-4 mb-6 flex flex-wrap items-end gap-3">
+          class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6 flex flex-wrap items-end gap-3">
         <div>
             <label for="dari" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Dari tahun lulus</label>
             <select id="dari" name="dari" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
@@ -83,27 +83,28 @@
     {{-- Kartu ringkasan --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         @foreach ($kartu as $k)
-            <div class="{{ $k['bg'] }} rounded-lg shadow-md p-4">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $k['label'] }}</p>
+            <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:{{ $k['bg'] }}">
+                <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></span>
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative leading-tight">{{ $k['label'] }}</p>
                 @if ($k['persen'] !== null)
-                    <p class="text-2xl font-bold {{ $k['warna'] }} tabular-nums">{{ $k['persen'] }}%</p>
-                    <p class="text-xs text-gray-500">{{ $angka($k['nilai']) }} alumni</p>
+                    <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $k['persen'] }}%</p>
+                    <p class="mt-2 text-xs font-medium text-white/90 relative">{{ $angka($k['nilai']) }} alumni</p>
                 @else
-                    <p class="text-2xl font-bold {{ $k['warna'] }} tabular-nums">{{ $angka($k['nilai']) }}</p>
-                    <p class="text-xs text-gray-500">responden tracer study</p>
+                    <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($k['nilai']) }}</p>
+                    <p class="mt-2 text-xs font-medium text-white/90 relative">responden tracer study</p>
                 @endif
             </div>
         @endforeach
     </div>
 
     @if ($stats['total'] === 0)
-        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center">
             <p class="text-gray-500">Belum ada data alumni untuk sekolah ini.</p>
         </div>
     @else
         {{-- Chart keseluruhan --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <div class="bg-white rounded-lg shadow-md p-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                 <h2 class="text-base font-semibold text-gray-800 mb-1">Distribusi status alumni</h2>
                 <p class="text-xs text-gray-500 mb-4">Seluruh tahun lulus digabung. Alumni berstatus gabungan (mis. kuliah sambil bekerja) dihitung di tiap kategori yang dijalaninya.</p>
                 <div class="relative h-72">
@@ -111,7 +112,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-lg shadow-md p-5">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
                 <h2 class="text-base font-semibold text-gray-800 mb-1">Jumlah alumni per tahun lulus</h2>
                 <p class="text-xs text-gray-500 mb-4">Total responden tracer study tiap angkatan.</p>
                 <div class="relative h-72">
@@ -121,7 +122,7 @@
         </div>
 
         {{-- Chart per tahun (stacked) --}}
-        <div class="bg-white rounded-lg shadow-md p-5 mb-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
             <h2 class="text-base font-semibold text-gray-800 mb-1">Komposisi status per tahun lulus</h2>
             <p class="text-xs text-gray-500 mb-4">Jumlah alumni per kategori (bukan persen). Satu alumni bisa tercatat di lebih dari satu kategori.</p>
             <div class="relative h-80">
@@ -130,7 +131,7 @@
         </div>
 
         {{-- Tabel per tahun --}}
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-gray-100">
                 <h2 class="text-base font-semibold text-gray-800">Rekap per tahun lulus</h2>
                 <p class="text-xs text-gray-500">Angka diambil dari responden tracer study sekolah ini.</p>

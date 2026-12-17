@@ -10,7 +10,8 @@ class AuthController extends Controller
 {
     public function showLoginForm()
     {
-        return view('super-admin.login');
+        // Satu pintu login: tab "Super admin" di /login.
+        return redirect()->route('login', ['mode' => 'superadmin']);
     }
 
     public function login(Request $request)
@@ -49,6 +50,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('super-admin.login');
+        return redirect()->route('login', ['mode' => 'superadmin']);
     }
 }

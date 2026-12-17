@@ -28,21 +28,26 @@
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">Dashboard Super Admin</h1>
-            <p class="text-sm text-gray-500">Statistik, analitik, dan laporan agregat seluruh sekolah.</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 mb-1">Ringkasan Eksekutif</p>
+            <h1 class="text-[26px] font-extrabold tracking-tight text-slate-900">Dashboard Super Admin</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Statistik, analitik, dan laporan agregat seluruh sekolah Kalimantan Timur.</p>
         </div>
+        <span class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Data live dari akun sekolah
+        </span>
     </div>
 
     {{-- Filter Kota --}}
-    <div class="bg-white rounded-lg shadow-sm p-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-2">Filter kab/kota</p>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('super-admin.dashboard') }}"
-               class="px-3 py-1.5 rounded-md text-sm font-medium transition {{ !$kotaFilter ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+               class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition {{ !$kotaFilter ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua
             </a>
             @foreach ($daftarKota as $kota)
                 <a href="{{ route('super-admin.dashboard', ['kota' => $kota]) }}"
-                   class="px-3 py-1.5 rounded-md text-sm font-medium transition {{ $kotaFilter === $kota ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                   class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition {{ $kotaFilter === $kota ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                     {{ $kota }}
                 </a>
             @endforeach
@@ -50,7 +55,7 @@
     </div>
 
     {{-- Rentang tahun lulus (untuk alumni, tracer, tren) + Export Excel --}}
-    <div class="bg-white rounded-lg shadow-sm p-4 flex flex-wrap items-end gap-3">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-end gap-3">
         <form method="GET" action="{{ route('super-admin.dashboard') }}" class="flex flex-wrap items-end gap-3">
             @if ($kotaFilter)
                 <input type="hidden" name="kota" value="{{ $kotaFilter }}">
@@ -81,36 +86,48 @@
             @endif
         </form>
         <button type="button" onclick="exportDashboardExcel()"
-                class="ml-auto px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
+                class="ml-auto px-4 py-2 rounded-md bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
             Export Excel
         </button>
     </div>
 
-    {{-- Kartu statistik --}}
-    <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
-        @foreach ($kartu as $k)
-            <div class="bg-white rounded-lg shadow-sm p-4">
-                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{{ $k['label'] }}</p>
-                <p class="mt-1 text-2xl font-bold text-gray-800 tabular-nums">{{ $angka($k['nilai']) }}</p>
-                <p class="text-xs text-gray-400">{{ $k['sub'] }}</p>
+    {{-- Kartu statistik: berwarna penuh, 4 aksen berulang (biru, emerald, oranye, ungu) --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        @php
+            $kpiGrad = [
+                'linear-gradient(135deg,#2563eb,#1e40af)',
+                'linear-gradient(135deg,#047857,#065f46)',
+                'linear-gradient(135deg,#ea580c,#c2410c)',
+                'linear-gradient(135deg,#7c3aed,#5b21b6)',
+            ];
+        @endphp
+        @foreach ($kartu as $i => $k)
+            <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:{{ $kpiGrad[$i % 4] }}">
+                <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></span>
+                <div class="flex items-start justify-between gap-2 relative">
+                    <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 leading-tight">{{ $k['label'] }}</p>
+                    <span class="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-xs font-extrabold">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                </div>
+                <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($k['nilai']) }}</p>
+                <p class="mt-2 text-xs font-medium text-white/90 relative">{{ $k['sub'] }}</p>
             </div>
         @endforeach
     </div>
 
     {{-- Analitik (Chart.js) --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-lg shadow-sm p-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-base font-semibold text-gray-800">Sebaran sekolah per kab/kota</h2>
                     <p class="text-xs text-gray-500">Jumlah sekolah terdaftar di tiap wilayah.</p>
                 </div>
-                <span class="text-xs font-medium text-gray-400 tabular-nums">{{ $angka($ringkasan['sekolah']) }} sekolah</span>
+                <span class="text-xs font-semibold text-slate-500 tabular-nums">{{ $angka($ringkasan['sekolah']) }} sekolah</span>
             </div>
             <div class="relative h-72"><canvas id="chartSebaran"></canvas></div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-sm p-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-base font-semibold text-gray-800">Status alumni (agregat)</h2>
@@ -120,7 +137,7 @@
             <div class="relative h-72"><canvas id="chartStatus"></canvas></div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-sm p-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-base font-semibold text-gray-800">Responden per tahun lulus</h2>
@@ -130,7 +147,7 @@
             <div class="relative h-72"><canvas id="chartTren"></canvas></div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-sm p-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
                 <div>
                     <h2 class="text-base font-semibold text-gray-800">Sekolah dengan siswa aktif terbanyak</h2>
@@ -149,7 +166,7 @@
     @endphp
 
     {{-- Rekap prestasi siswa (dari akun sekolah) --}}
-    <div class="bg-white rounded-lg shadow-sm">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200">
         <div class="px-5 py-4 border-b border-gray-100">
             <h2 class="text-base font-semibold text-gray-800">Rekap prestasi siswa per kab/kota</h2>
             <p class="text-xs text-gray-500">Data ditarik dari input akun sekolah. Total {{ $angka($ringkasan['prestasi'] ?? 0) }} prestasi.</p>
@@ -203,7 +220,7 @@
     </div>
 
     {{-- Laporan kelengkapan --}}
-    <div class="bg-white rounded-lg shadow-sm p-5">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <h2 class="text-base font-semibold text-gray-800">Kelengkapan data sekolah</h2>
         <p class="text-xs text-gray-500 mb-4">Jumlah sekolah yang belum memiliki data pada tiap kategori.</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -218,7 +235,7 @@
     </div>
 
     {{-- Laporan tabel --}}
-    <div class="bg-white rounded-lg shadow-sm">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200">
         <div class="px-5 py-4 border-b border-gray-100">
             <h2 class="text-base font-semibold text-gray-800">
                 Laporan ringkas per sekolah {{ $kotaFilter ? '– '.$kotaFilter : '' }}
@@ -297,7 +314,7 @@ const TOP_DATA = @json($chartTop);
 
 Chart.defaults.font.family = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 Chart.defaults.font.size = 11;
-Chart.defaults.color = '#6b7280';
+Chart.defaults.color = '#475569';
 
 // Plugin: angka di ujung bar (horizontal) atau di atas bar (vertikal)
 const valueLabelPlugin = {
@@ -380,12 +397,12 @@ if (document.getElementById('chartStatus')) {
             }]
         },
         options: {
-            responsive: true, maintainAspectRatio: false, cutout: '62%',
+            responsive: true, maintainAspectRatio: false, cutout: '58%',
             plugins: {
                 legend: {
-                    position: 'bottom',
+                    position: 'right',
                     labels: {
-                        usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14,
+                        usePointStyle: true, pointStyle: 'circle', boxWidth: 9, padding: 12, color: '#334155', font: { size: 11.5, weight: '600' },
                         generateLabels(chart) {
                             const d = chart.data;
                             return d.labels.map((label, i) => {
