@@ -1329,3 +1329,6 @@ table.data.industry td.actions { width: 92px; }
 .head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 .btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft, rgba(16,185,129,.08)); }
+
+.mou-filter { display: inline-flex; align-items: center; gap: 6px; }
+.select-sm, .mou-filter select { height: 30px; padding: 0 8px; font-size: 12px; }

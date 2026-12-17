@@ -21,6 +21,9 @@
     </div>
 
     <form method="GET" action="{{ route('dapodik.index', $slug) }}" class="control-bar">
+        @if ($slug === 'mou-kerjasama')
+            <input type="hidden" name="mou" value="{{ $modeMou ?? 'ada' }}">
+        @endif
         <div class="field grow">
             <label for="q">Cari</label>
             <div class="search-wrap">
@@ -61,20 +64,22 @@
             <h2 class="card-title">Daftar {{ strtolower($def['label']) }}</h2>
             <div class="head-actions">
                 @if (!empty($ringkasDokumen))
-                    <a href="{{ request()->fullUrlWithQuery(['mou' => request('mou') === 'ada' ? null : 'ada']) }}"
-                       class="btn btn-quiet btn-sm {{ request('mou') === 'ada' ? 'on' : '' }}"
-                       title="Tampilkan hanya mitra yang dokumen MoU-nya sudah diunggah">
-                        Memiliki MoU
-                    </a>
-                    <span class="chip chip-ok">ada {{ number_format($ringkasDokumen['punya'], 0, ',', '.') }}</span>
+                    <form method="GET" action="{{ route('dapodik.index', $slug) }}" class="mou-filter">
+                        @foreach (request()->except(['mou', 'page']) as $k => $v)
+                            @if (is_scalar($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+                        @endforeach
+                        <label for="mou" class="small muted">Tampilkan</label>
+                        <select id="mou" name="mou" class="select select-sm" onchange="this.form.submit()">
+                            <option value="ada" @selected(($modeMou ?? 'ada') === 'ada')>Punya MoU ({{ number_format($ringkasDokumen['punya'], 0, ',', '.') }})</option>
+                            <option value="semua" @selected(($modeMou ?? 'ada') === 'semua')>Semua MoU ({{ number_format($ringkasDokumen['total'], 0, ',', '.') }})</option>
+                        </select>
+                        <noscript><button type="submit" class="btn btn-quiet btn-sm">Terapkan</button></noscript>
+                    </form>
+                    <span class="chip chip-ok">punya {{ number_format($ringkasDokumen['punya'], 0, ',', '.') }}</span>
                     <span class="chip chip-warn">belum {{ number_format($ringkasDokumen['belum'], 0, ',', '.') }}</span>
-                    <a href="{{ request()->fullUrlWithQuery(['mou' => request('mou') === 'nomor' ? null : 'nomor']) }}"
-                       class="btn btn-quiet btn-sm {{ request('mou') === 'nomor' ? 'on' : '' }}"
-                       title="Tampilkan hanya mitra yang sudah ada nomor MoU-nya">
-                        Punya nomor MoU
-                    </a>
-                    <span class="chip chip-ok">nomor {{ number_format($ringkasNomor['ada'] ?? 0, 0, ',', '.') }}</span>
-                    <span class="chip chip-warn">tanpa {{ number_format($ringkasNomor['belum'] ?? 0, 0, ',', '.') }}</span>
+                    @if (($ringkasDokumen['berkas'] ?? 0) > 0)
+                        <span class="chip chip-info">{{ number_format($ringkasDokumen['berkas'], 0, ',', '.') }} berkas</span>
+                    @endif
                 @endif
                 <span class="small muted mono">
                     @if (!empty($tahunList)){{ $tahun }} · @endif{{ number_format($data->total(), 0, ',', '.') }} {{ $def['unit'] }}
