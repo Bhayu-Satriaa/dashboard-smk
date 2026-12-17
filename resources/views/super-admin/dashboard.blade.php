@@ -49,6 +49,43 @@
         </div>
     </div>
 
+    {{-- Rentang tahun lulus (untuk alumni, tracer, tren) + Export Excel --}}
+    <div class="bg-white rounded-lg shadow-sm p-4 flex flex-wrap items-end gap-3">
+        <form method="GET" action="{{ route('super-admin.dashboard') }}" class="flex flex-wrap items-end gap-3">
+            @if ($kotaFilter)
+                <input type="hidden" name="kota" value="{{ $kotaFilter }}">
+            @endif
+            <div>
+                <label for="dari" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Dari tahun lulus</label>
+                <select id="dari" name="dari" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
+                    <option value="">Semua</option>
+                    @foreach ($semuaTahun as $th)
+                        <option value="{{ $th }}" @selected($dari === $th)>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="sampai" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Sampai tahun lulus</label>
+                <select id="sampai" name="sampai" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
+                    <option value="">Semua</option>
+                    @foreach ($semuaTahun as $th)
+                        <option value="{{ $th }}" @selected($sampai === $th)>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">Terapkan</button>
+            @if ($adaRentang)
+                <a href="{{ route('super-admin.dashboard', array_filter(['kota' => $kotaFilter])) }}"
+                   class="px-4 py-2 rounded-md bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition">Reset</a>
+                <span class="text-xs text-gray-500">Tahun lulus {{ $dari !== '' ? $dari : $semuaTahun->first() }} s.d. {{ $sampai !== '' ? $sampai : $semuaTahun->last() }} — hanya memengaruhi kolom Alumni, Lulusan, Isi tracer, status alumni & tren.</span>
+            @endif
+        </form>
+        <button type="button" onclick="exportDashboardExcel()"
+                class="ml-auto px-4 py-2 rounded-md bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition">
+            Export Excel
+        </button>
+    </div>
+
     {{-- Kartu statistik --}}
     <div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
         @foreach ($kartu as $k)
@@ -263,4 +300,84 @@
         </div>
     </div>
 </div>
+
+
+
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const KOTA = @json($kotaFilter ?: 'semua-kota');
+const RENTANG = @json(($dari !== '' || $sampai !== '') ? (($dari !== '' ? $dari : ($semuaTahun->first() ?? '')) . '-' . ($sampai !== '' ? $sampai : ($semuaTahun->last() ?? ''))) : 'semua-tahun');
+const RINGKASAN = @json($ringkasan);
+const LAPORAN = @json($laporan->sortByDesc('siswa')->values());
+const SEBARAN = @json($sebaranKota);
+const STATUS = @json($statusAlumni);
+const TREN = @json($trenTahun);
+const PRESTASI = @json($prestasiPerKota);
+
+function exportDashboardExcel() {
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1: laporan per sekolah
+    const a1 = [
+        ['LAPORAN RINGKAS PER SEKOLAH'],
+        ['Filter kota', KOTA],
+        ['Rentang tahun lulus', RENTANG],
+        ['Dicetak', new Date().toLocaleString('id-ID')],
+        [],
+        ['No', 'Sekolah', 'NPSN', 'Kab/Kota', 'Status', 'Siswa', 'PKL', 'PTK', 'Industri', 'MoU', 'Alumni', 'Lulusan', 'Isi tracer %'],
+    ];
+    LAPORAN.forEach((s, i) => a1.push([
+        i + 1, s.nama, s.npsn, s.kota || '-', s.status || '-',
+        s.siswa, s.pkl, s.ptk, s.industri, s.mou, s.alumni, s.lulusan, s.tracer,
+    ]));
+    a1.push(['', 'TOTAL', '', '', '', RINGKASAN.siswa, RINGKASAN.pkl, RINGKASAN.ptk, RINGKASAN.industri, RINGKASAN.mou, RINGKASAN.alumni, RINGKASAN.lulusan, '']);
+    const ws1 = XLSX.utils.aoa_to_sheet(a1);
+    ws1['!cols'] = [{ wch: 5 }, { wch: 38 }, { wch: 11 }, { wch: 16 }, { wch: 9 }, { wch: 8 }, { wch: 7 }, { wch: 7 }, { wch: 9 }, { wch: 7 }, { wch: 8 }, { wch: 9 }, { wch: 11 }];
+    XLSX.utils.book_append_sheet(wb, ws1, 'Laporan Sekolah');
+
+    // Sheet 2: ringkasan & analitik
+    const a2 = [
+        ['RINGKASAN & ANALITIK'],
+        ['Filter kota', KOTA], ['Rentang tahun lulus', RENTANG], [],
+        ['RINGKASAN', 'Jumlah'],
+        ['Sekolah', RINGKASAN.sekolah], ['Siswa aktif', RINGKASAN.siswa], ['Peserta PKL', RINGKASAN.pkl],
+        ['Guru (PTK)', RINGKASAN.ptk], ['Industri mitra', RINGKASAN.industri], ['MoU kerjasama', RINGKASAN.mou],
+        ['Responden alumni', RINGKASAN.alumni], ['Total lulusan', RINGKASAN.lulusan], ['Prestasi siswa', RINGKASAN.prestasi || 0],
+        ['% pengisian tracer', RINGKASAN.lulusan > 0 ? (RINGKASAN.alumni / RINGKASAN.lulusan * 100).toFixed(1) + '%' : '0%'],
+        [],
+        ['SEBARAN SEKOLAH PER KAB/KOTA', 'Jumlah sekolah'],
+    ];
+    Object.entries(SEBARAN).forEach(([k, v]) => a2.push([k || '-', v]));
+    a2.push([], ['STATUS ALUMNI (AGREGAT)', 'Jumlah', 'Persen']);
+    const totalAlumni = RINGKASAN.alumni || 0;
+    const pct = (n) => totalAlumni > 0 ? (n / totalAlumni * 100).toFixed(1) + '%' : '0%';
+    a2.push(['Bekerja', STATUS.bekerja, pct(STATUS.bekerja)]);
+    a2.push(['Melanjutkan studi', STATUS.kuliah, pct(STATUS.kuliah)]);
+    a2.push(['Wirausaha', STATUS.wirausaha, pct(STATUS.wirausaha)]);
+    a2.push(['Pengangguran', STATUS.pengangguran, pct(STATUS.pengangguran)]);
+    a2.push(['Lainnya', STATUS.lain, pct(STATUS.lain)]);
+    a2.push([], ['RESPONDEN PER TAHUN LULUS', 'Jumlah']);
+    Object.entries(TREN).forEach(([k, v]) => a2.push([k, v]));
+    const ws2 = XLSX.utils.aoa_to_sheet(a2);
+    ws2['!cols'] = [{ wch: 30 }, { wch: 14 }, { wch: 10 }];
+    XLSX.utils.book_append_sheet(wb, ws2, 'Ringkasan');
+
+    // Sheet 3: rekap prestasi per kota
+    const a3 = [['REKAP PRESTASI SISWA PER KAB/KOTA'], ['Filter kota', KOTA], [],
+        ['Kab/Kota', 'Negeri', 'Swasta', 'Akademik', 'Non-akademik', 'Tingkat lomba', 'Juara', 'Jenis prestasi']];
+    Object.entries(PRESTASI).forEach(([kota, r]) => {
+        const fmt = (o) => Object.entries(o).map(([n, c]) => n + ' (' + c + ')').join(', ') || '-';
+        a3.push([kota || '-', r.negeri, r.swasta, r.akademik, r.nonakademik, fmt(r.tingkat), fmt(r.juara), fmt(r.jenis)]);
+    });
+    const ws3 = XLSX.utils.aoa_to_sheet(a3);
+    ws3['!cols'] = [{ wch: 18 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 13 }, { wch: 40 }, { wch: 40 }, { wch: 32 }];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Rekap Prestasi');
+
+    const slug = String(KOTA).toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + RENTANG + '-' + new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, 'laporan-bkk-' + slug + '.xlsx');
+}
+</script>
+@endpush
