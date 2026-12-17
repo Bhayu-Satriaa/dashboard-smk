@@ -1472,3 +1472,57 @@ body { background: var(--canvas); }
 
 /* filter pill SA & teks minor lebih kontras */
 .sa-pill { border-radius: 999px; }
+
+
+/* ==========================================================================
+   Rapi-rapi dashboard sekolah: scrollbar sidebar, topbar sejajar konten,
+   progress bar fill (span inline), kartu KPI klik-able, glow lembut.
+   ========================================================================== */
+
+/* scrollbar sidebar dibuat tipis & senada gradient biru */
+.sidebar-nav { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent; min-height: 0; }
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 999px; }
+.sidebar-nav::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.4); }
+.sidebar-foot { flex: none; }
+.sidebar-foot .brand-text { line-height: 1.25; }
+.sidebar-foot .brand-text strong { font-size: 12.5px; }
+.sidebar-foot .brand-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* topbar sejajar lebar konten (1320px) di layar lebar */
+@media (min-width: 1024px) {
+    .topbar { left: calc(var(--sidebar-w) + 24px); right: 24px; }
+}
+@media (min-width: 1620px) {
+    .topbar {
+        left: calc(50% + var(--sidebar-w) / 2 - 660px);
+        right: auto;
+        width: 1320px;
+    }
+}
+
+/* bayangan kartu KPI dijaga lembut & seragam (tanpa glow warna tebal) */
+.stat-row > .stat { box-shadow: 0 6px 18px rgba(15, 23, 42, .10) !important; }
+.stat-row > .stat:nth-child(4n + 4) { background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%); }
+.stat-row > .stat { box-shadow: 0 6px 18px rgba(15, 23, 42, .10); }
+
+/* kartu KPI dashboard sekolah: bisa diklik (interaktif) */
+.stat-link { display: flex; flex-direction: column; transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); text-decoration: none; color: inherit; cursor: pointer; }
+.stat-link:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(15, 23, 42, .16) !important; }
+.stat-link:active { transform: translateY(0); }
+.stat-link .stat-go { margin-left: auto; opacity: .75; font-weight: 700; transition: transform 120ms var(--ease), opacity 120ms var(--ease); }
+.stat-link:hover .stat-go { opacity: 1; transform: translateX(2px); }
+.stat-link .stat-meta { display: flex; align-items: center; gap: 6px; }
+.stat-flat.stat-link { border-radius: 0; padding: 0 0 0 12px; }
+.stat-flat.stat-link:hover { background: var(--accent-soft); box-shadow: none !important; transform: none; }
+.stat-flat.stat-link:first-child { padding-left: 0; }
+.stat-flat .stat-go { color: var(--accent); }
+.stat-label { display: flex; align-items: center; gap: 6px; }
+
+/* progress bar: .bar-fill adalah span -> wajib block agar lebar/tinggi terpakai */
+.bar-track { display: block; }
+.bar-fill { display: block; height: 100%; }
+
+/* jangan biarkan kartu flat dalam card membawa tinggi minimum kartu KPI */
+.stat-row-tight > .stat { min-height: 0; }

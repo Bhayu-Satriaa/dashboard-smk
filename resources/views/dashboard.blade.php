@@ -28,34 +28,34 @@
     </div>
 
     <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
-        <div class="stat">
-            <p class="stat-label">Peserta didik aktif</p>
+        <a href="{{ route('peserta-aktif.index') }}" class="stat stat-link" title="Buka Peserta Didik Aktif">
+            <p class="stat-label">Peserta didik aktif <span class="stat-go">→</span></p>
             <p class="stat-value">{{ number_format($countAktif, 0, ',', '.') }}</p>
             @php
                 $totalDapodik = (int) (optional(optional($statistik ?? collect())->get('Jenis kelamin'))->firstWhere('label', 'Total')->total ?? 0);
             @endphp
             <p class="stat-meta">Mengulang {{ number_format($countMengulang, 0, ',', '.') }} · berhenti {{ number_format($countBerhenti, 0, ',', '.') }}</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Peserta PKL</p>
+        </a>
+        <a href="{{ route('peserta-pkl.index') }}" class="stat stat-link" title="Buka Peserta PKL">
+            <p class="stat-label">Peserta PKL <span class="stat-go">→</span></p>
             <p class="stat-value">{{ number_format($countPkl, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($pklStats['selesai'] ?? 0, 0, ',', '.') }} selesai · {{ number_format($pklStats['sedang_berjalan'] ?? 0, 0, ',', '.') }} berjalan</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Mitra industri</p>
+        </a>
+        <a href="{{ route('data-industri.index') }}" class="stat stat-link" title="Buka Data Industri">
+            <p class="stat-label">Mitra industri <span class="stat-go">→</span></p>
             <p class="stat-value">{{ number_format($countIndustri, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }} dokumen MoU</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Responden terlacak</p>
+        </a>
+        <a href="{{ route('alumni-bekerja.index') }}" class="stat stat-link" title="Buka Responden Lulusan">
+            <p class="stat-label">Responden terlacak <span class="stat-go">→</span></p>
             <p class="stat-value">{{ number_format($totalAlumni, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ $pctFmt($alumniStats['bekerja'] ?? 0) }}% bekerja · {{ $pctFmt($alumniStats['kuliah'] ?? 0) }}% kuliah</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Pengisian tracer</p>
+        </a>
+        <a href="{{ route('penelusuran.index') }}" class="stat stat-link" title="Buka Rekap Penelusuran">
+            <p class="stat-label">Pengisian tracer <span class="stat-go">→</span></p>
             <p class="stat-value">{{ $tracerPersen ?? 0 }}%</p>
             <p class="stat-meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
-        </div>
+        </a>
     </div>
 
 
@@ -67,22 +67,22 @@
         </div>
         <div class="card-body">
             <div class="stat-row stat-row-tight">
-                <div class="stat stat-flat">
-                    <p class="stat-label">Guru & tenaga kependidikan</p>
+                <a href="{{ route('dapodik.index', ['data-guru']) }}" class="stat stat-flat stat-link" title="Buka Data Guru (PTK)">
+                    <p class="stat-label">Guru & tenaga kependidikan <span class="stat-go">→</span></p>
                     <p class="stat-value">{{ number_format($dapodik['guru'] ?? 0, 0, ',', '.') }}</p>
-                </div>
-                <div class="stat stat-flat">
-                    <p class="stat-label">MoU kerjasama</p>
+                </a>
+                <a href="{{ route('dapodik.index', ['mou-kerjasama']) }}" class="stat stat-flat stat-link" title="Buka MoU Kerjasama">
+                    <p class="stat-label">MoU kerjasama <span class="stat-go">→</span></p>
                     <p class="stat-value">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }}</p>
-                </div>
-                <div class="stat stat-flat">
-                    <p class="stat-label">Rombongan belajar</p>
+                </a>
+                <a href="{{ route('dapodik.index', ['rombel']) }}" class="stat stat-flat stat-link" title="Buka Rombongan Belajar">
+                    <p class="stat-label">Rombongan belajar <span class="stat-go">→</span></p>
                     <p class="stat-value">{{ number_format($dapodik['rombel'] ?? 0, 0, ',', '.') }}</p>
-                </div>
-                <div class="stat stat-flat">
-                    <p class="stat-label">Kompetensi keahlian</p>
+                </a>
+                <a href="{{ route('dapodik.index', ['kompetensi-keahlian']) }}" class="stat stat-flat stat-link" title="Buka Kompetensi Keahlian">
+                    <p class="stat-label">Kompetensi keahlian <span class="stat-go">→</span></p>
                     <p class="stat-value">{{ number_format($dapodik['jurusan'] ?? 0, 0, ',', '.') }}</p>
-                </div>
+                </a>
             </div>
 
             @if (!empty($statistik) && $statistik->isNotEmpty())
