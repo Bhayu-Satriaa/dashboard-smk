@@ -159,7 +159,7 @@ class DashboardController extends Controller
         }
 
         // Analytics: 10 sekolah dengan siswa terbanyak
-        $topSekolah = $laporan->sortByDesc('siswa')->take(10)->values();
+        $topSekolah = $laporan->where('siswa', '>', 0)->sortByDesc('siswa')->take(10)->values();
 
 
         // Prestasi siswa: ditarik dari akun sekolah, direkap per kab/kota

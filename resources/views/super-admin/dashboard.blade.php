@@ -97,84 +97,56 @@
         @endforeach
     </div>
 
-    {{-- Analitik --}}
+    {{-- Analitik (Chart.js) --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {{-- Sebaran sekolah per kota --}}
         <div class="bg-white rounded-lg shadow-sm p-5">
-            <h2 class="text-base font-semibold text-gray-800">Sebaran sekolah per kab/kota</h2>
-            <p class="text-xs text-gray-500 mb-4">Jumlah sekolah terdaftar.</p>
-            @forelse ($sebaranKota as $kota => $jumlah)
-                <div class="mb-3 last:mb-0">
-                    <div class="flex justify-between text-sm text-gray-700">
-                        <span class="truncate pr-2">{{ $kota ?: 'Tidak diketahui' }}</span>
-                        <span class="tabular-nums text-gray-500">{{ $jumlah }} sekolah · {{ $pct($jumlah, $ringkasan['sekolah']) }}%</span>
-                    </div>
-                    <div class="mt-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-500" style="width: {{ $pct($jumlah, $ringkasan['sekolah']) }}%"></div>
-                    </div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-semibold text-gray-800">Sebaran sekolah per kab/kota</h2>
+                    <p class="text-xs text-gray-500">Jumlah sekolah terdaftar di tiap wilayah.</p>
                 </div>
-            @empty
-                <p class="text-sm text-gray-500">Belum ada data sekolah.</p>
-            @endforelse
+                <span class="text-xs font-medium text-gray-400 tabular-nums">{{ $angka($ringkasan['sekolah']) }} sekolah</span>
+            </div>
+            <div class="relative h-72"><canvas id="chartSebaran"></canvas></div>
         </div>
 
-        {{-- Status alumni --}}
         <div class="bg-white rounded-lg shadow-sm p-5">
-            <h2 class="text-base font-semibold text-gray-800">Status alumni (agregat)</h2>
-            <p class="text-xs text-gray-500 mb-4">Total {{ $angka($ringkasan['alumni']) }} responden tracer study.</p>
-            @foreach ($statusLabel as $key => $label)
-                <div class="mb-3 last:mb-0">
-                    <div class="flex justify-between text-sm text-gray-700">
-                        <span>{{ $label }}</span>
-                        <span class="tabular-nums text-gray-500">{{ $angka($statusAlumni[$key]) }} · {{ $pct($statusAlumni[$key], $ringkasan['alumni']) }}%</span>
-                    </div>
-                    <div class="mt-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-emerald-500" style="width: {{ $pct($statusAlumni[$key], $ringkasan['alumni']) }}%"></div>
-                    </div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-semibold text-gray-800">Status alumni (agregat)</h2>
+                    <p class="text-xs text-gray-500">Dari {{ $angka($ringkasan['alumni']) }} responden tracer study.</p>
                 </div>
-            @endforeach
+            </div>
+            <div class="relative h-72"><canvas id="chartStatus"></canvas></div>
         </div>
 
-        {{-- Tren per tahun lulus --}}
         <div class="bg-white rounded-lg shadow-sm p-5">
-            <h2 class="text-base font-semibold text-gray-800">Responden per tahun lulus</h2>
-            <p class="text-xs text-gray-500 mb-4">Urut dari tahun terlama.</p>
-            @php $maxTahun = $trenTahun->max() ?: 1; @endphp
-            @forelse ($trenTahun as $tahun => $jumlah)
-                <div class="mb-3 last:mb-0">
-                    <div class="flex justify-between text-sm text-gray-700">
-                        <span class="tabular-nums">{{ $tahun }}</span>
-                        <span class="tabular-nums text-gray-500">{{ $angka($jumlah) }}</span>
-                    </div>
-                    <div class="mt-1 h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-indigo-500" style="width: {{ $pct($jumlah, $maxTahun) }}%"></div>
-                    </div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-semibold text-gray-800">Responden per tahun lulus</h2>
+                    <p class="text-xs text-gray-500">Urut dari tahun terlama.</p>
                 </div>
-            @empty
-                <p class="text-sm text-gray-500">Belum ada responden.</p>
-            @endforelse
+            </div>
+            <div class="relative h-72"><canvas id="chartTren"></canvas></div>
         </div>
 
-        {{-- Top sekolah --}}
         <div class="bg-white rounded-lg shadow-sm p-5">
-            <h2 class="text-base font-semibold text-gray-800">10 sekolah, siswa aktif terbanyak</h2>
-            <p class="text-xs text-gray-500 mb-4">Berdasarkan data peserta didik aktif.</p>
-            <ol class="divide-y divide-gray-100">
-                @forelse ($topSekolah as $i => $s)
-                    <li class="py-2 flex items-center gap-3">
-                        <span class="w-6 text-sm font-semibold text-gray-400 tabular-nums">{{ $i + 1 }}</span>
-                        <div class="min-w-0 flex-1">
-                            <a href="{{ route('super-admin.statistik.alumni', $s['npsn']) }}" class="text-sm font-medium text-gray-800 hover:text-blue-600 truncate block">{{ $s['nama'] }}</a>
-                            <span class="text-xs text-gray-500">{{ $s['kota'] }}</span>
-                        </div>
-                        <span class="text-sm font-semibold text-gray-700 tabular-nums">{{ $angka($s['siswa']) }}</span>
-                    </li>
-                @empty
-                    <li class="py-2 text-sm text-gray-500">Belum ada data.</li>
-                @endforelse
-            </ol>
+            <div class="flex items-start justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-semibold text-gray-800">Sekolah dengan siswa aktif terbanyak</h2>
+                    <p class="text-xs text-gray-500">Diambil dari data peserta didik aktif; sekolah tanpa data tidak ditampilkan.</p>
+                </div>
+            </div>
+            <div class="relative h-72"><canvas id="chartTop"></canvas></div>
         </div>
     </div>
+
+    @php
+        $chartKota = $sebaranKota->map(fn ($v, $k) => ['nama' => ($k ?: 'Tidak diketahui'), 'n' => (int) $v])->values();
+        $chartStatus = collect($statusLabel)->map(fn ($label, $key) => ['nama' => $label, 'n' => (int) ($statusAlumni[$key] ?? 0)])->values();
+        $chartTren = collect($trenTahun)->map(fn ($v, $k) => ['nama' => (string) $k, 'n' => (int) $v])->values();
+        $chartTop = $topSekolah->map(fn ($s) => ['nama' => $s['nama'], 'n' => (int) $s['siswa'], 'npsn' => $s['npsn']])->values();
+    @endphp
 
     {{-- Rekap prestasi siswa (dari akun sekolah) --}}
     <div class="bg-white rounded-lg shadow-sm">
@@ -306,6 +278,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const KOTA = @json($kotaFilter ?: 'semua-kota');
@@ -316,6 +289,173 @@ const SEBARAN = @json($sebaranKota);
 const STATUS = @json($statusAlumni);
 const TREN = @json($trenTahun);
 const PRESTASI = @json($prestasiPerKota);
+
+const KOTA_DATA = @json($chartKota);
+const STATUS_DATA = @json($chartStatus);
+const TREN_DATA = @json($chartTren);
+const TOP_DATA = @json($chartTop);
+
+Chart.defaults.font.family = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6b7280';
+
+// Plugin: angka di ujung bar (horizontal) atau di atas bar (vertikal)
+const valueLabelPlugin = {
+    id: 'valueLabel',
+    afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const horizontal = chart.options.indexAxis === 'y';
+        chart.data.datasets.forEach((ds, i) => {
+            const meta = chart.getDatasetMeta(i);
+            meta.data.forEach((el, j) => {
+                const val = ds.data[j];
+                if (val === undefined || val === null) return;
+                ctx.save();
+                ctx.fillStyle = '#374151';
+                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                if (horizontal) {
+                    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+                    ctx.fillText(Number(val).toLocaleString('id-ID'), el.x + 6, el.y);
+                } else {
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+                    ctx.fillText(Number(val).toLocaleString('id-ID'), el.x, el.y - 4);
+                }
+                ctx.restore();
+            });
+        });
+    }
+};
+
+const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#0ea5e9', '#14b8a6', '#f97316', '#6366f1', '#64748b'];
+
+// 1. Sebaran sekolah per kab/kota — horizontal bar
+if (document.getElementById('chartSebaran')) {
+    new Chart(document.getElementById('chartSebaran'), {
+        type: 'bar',
+        data: {
+            labels: KOTA_DATA.map(d => d.nama),
+            datasets: [{ data: KOTA_DATA.map(d => d.n), backgroundColor: '#3b82f6', hoverBackgroundColor: '#2563eb', borderRadius: 6, barThickness: 15 }]
+        },
+        plugins: [valueLabelPlugin],
+        options: {
+            layout: { padding: { right: 32 } },
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah' } } },
+            scales: {
+                x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
+                y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            }
+        }
+    });
+}
+
+// 2. Status alumni — doughnut + total di tengah
+if (document.getElementById('chartStatus')) {
+    const totalStatus = STATUS_DATA.reduce((a, b) => a + b.n, 0);
+    const centerText = {
+        id: 'centerText',
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            const cx = (chartArea.left + chartArea.right) / 2;
+            const cy = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 22px ui-sans-serif, system-ui, sans-serif';
+            ctx.fillText(totalStatus.toLocaleString('id-ID'), cx, cy - 2);
+            ctx.fillStyle = '#6b7280';
+            ctx.font = '500 11px ui-sans-serif, system-ui, sans-serif';
+            ctx.fillText('responden', cx, cy + 14);
+            ctx.restore();
+        }
+    };
+    new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: STATUS_DATA.map(d => d.nama),
+            datasets: [{
+                data: STATUS_DATA.map(d => d.n),
+                backgroundColor: ['#3b82f6', '#f59e0b', '#10b981', '#6b7280', '#ef4444'],
+                borderColor: '#fff', borderWidth: 3, hoverOffset: 6,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false, cutout: '62%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14,
+                        generateLabels(chart) {
+                            const d = chart.data;
+                            return d.labels.map((label, i) => {
+                                const val = d.datasets[0].data[i] || 0;
+                                const p = totalStatus ? (val / totalStatus * 100).toFixed(1) : '0';
+                                return {
+                                    text: label + ' · ' + val.toLocaleString('id-ID') + ' (' + p + '%)',
+                                    fillStyle: d.datasets[0].backgroundColor[i],
+                                    strokeStyle: d.datasets[0].backgroundColor[i],
+                                    pointStyle: 'circle', hidden: !chart.getDataVisibility(i), index: i,
+                                };
+                            });
+                        }
+                    }
+                },
+                tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)' } }
+            }
+        },
+        plugins: [centerText]
+    });
+}
+
+// 3. Responden per tahun lulus — bar vertikal
+if (document.getElementById('chartTren')) {
+    new Chart(document.getElementById('chartTren'), {
+        type: 'bar',
+        data: {
+            labels: TREN_DATA.map(d => d.nama),
+            datasets: [{ data: TREN_DATA.map(d => d.n), backgroundColor: '#6366f1', hoverBackgroundColor: '#4f46e5', borderRadius: 8, maxBarThickness: 54 }]
+        },
+        plugins: [valueLabelPlugin],
+        options: {
+            layout: { padding: { top: 16 } },
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden' } }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }
+            }
+        }
+    });
+}
+
+// 4. Top 10 sekolah — horizontal bar
+if (document.getElementById('chartTop')) {
+    const short = (s, n = 28) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+    new Chart(document.getElementById('chartTop'), {
+        type: 'bar',
+        data: {
+            labels: TOP_DATA.map(d => short(d.nama)),
+            datasets: [{ data: TOP_DATA.map(d => d.n), backgroundColor: '#10b981', hoverBackgroundColor: '#059669', borderRadius: 6, barThickness: 15 }]
+        },
+        plugins: [valueLabelPlugin],
+        options: {
+            layout: { padding: { right: 24 } },
+            indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif' } }
+            },
+            scales: {
+                x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
+                y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+            }
+        }
+    });
+}
 
 function exportDashboardExcel() {
     const wb = XLSX.utils.book_new();
