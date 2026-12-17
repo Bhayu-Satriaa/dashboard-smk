@@ -15,6 +15,9 @@
                 Ada {{ $totalFile }} file excel yang perlu diunggah. Urutannya penting — ikuti nomor 1 sampai {{ $totalFile }}.
             </p>
         </div>
+        <div class="page-actions">
+            <a href="{{ route('panduan.index') }}" class="btn">{!! $ic('info') !!} Panduan ambil data</a>
+        </div>
     </div>
 
     @if (session('success'))

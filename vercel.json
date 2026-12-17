@@ -1,21 +1,41 @@
 {
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
     "functions": {
         "api/index.php": {
             "runtime": "vercel-php@0.9.0",
-            "memory": 1024
+            "memory": 1024,
+            "maxDuration": 30
         }
     },
     "routes": [
         {
             "src": "/build/(.*)",
-            "dest": "/build/$1"
+            "dest": "/public/build/$1"
+        },
+        {
+            "src": "/css/(.*)",
+            "dest": "/public/css/$1"
+        },
+        {
+            "src": "/js/(.*)",
+            "dest": "/public/js/$1"
+        },
+        {
+            "src": "/fonts/(.*)",
+            "dest": "/public/fonts/$1"
+        },
+        {
+            "src": "/favicon.ico",
+            "dest": "/public/favicon.ico"
+        },
+        {
+            "src": "/img/(.*)",
+            "dest": "/public/img/$1"
         },
         {
             "src": "/(.*)",
             "dest": "/api/index.php"
         }
-    ],
-    "buildCommand": "npm run build",
-    "outputDirectory": "public",
-    "framework": null
+    ]
 }
