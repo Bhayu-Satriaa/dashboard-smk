@@ -59,16 +59,34 @@ class DashboardController extends Controller
             'selesai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Selesai')->count(),
         ];
 
-        $recentPkl = PesertaDidikPkl::where('npsn', $npsn)->latest()->take(5)->get();
-        $recentAlumni = AlumniBekerja::where('npsn', $npsn)->latest()->take(5)->get();
-        $recentIndustri = DataIndustri::where('npsn', $npsn)->latest()->take(5)->get();
+        // Mitra industri yang tampil di dashboard: hanya yang punya nomor MoU terisi.
+        $nomorMou = DB::table('mou_kerjasama')
+            ->where('npsn', $npsn)
+            ->whereNotNull('nomor_mou')
+            ->whereRaw("TRIM(nomor_mou) NOT IN ('', '-')")
+            ->pluck('nomor_mou', 'nama_dudi');
+
+        $recentIndustri = $nomorMou->isEmpty()
+            ? collect()
+            : DataIndustri::where('npsn', $npsn)
+                ->whereIn('nama_industri', $nomorMou->keys()->all())
+                ->latest()
+                ->take(5)
+                ->get()
+                ->each(fn ($i) => $i->nomor_mou = $nomorMou[$i->nama_industri] ?? '');
+
+        // PKL terbaru & lulusan terbaru dibuang; diganti prestasi siswa terbaru.
+        $recentPrestasi = Schema::hasTable('prestasi_siswa')
+            ? DB::table('prestasi_siswa')->where('npsn', $npsn)
+                ->orderByDesc('tahun')->orderByDesc('id')->take(5)->get()
+            : collect();
 
         return view('dashboard', compact(
             'countAktif', 'countPkl', 'countMengulang', 'countBerhenti',
             'countIndustri', 'countGuruMagang', 'countGuruTamu',
             'alumniStats', 'pklStats',
             'dapodik', 'statistik', 'tahun',
-            'recentPkl', 'recentAlumni', 'recentIndustri',
+            'recentIndustri', 'recentPrestasi',
             'tracerPersen', 'lulusan',
         ));
     }

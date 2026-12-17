@@ -676,7 +676,7 @@ table.data td.clip-sm { max-width: 170px; overflow: hidden; text-overflow: ellip
 
 /* ---------------------------------------------------------- split layout --- */
 
-.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
 @media (min-width: 1080px) { .split-70-30 { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); } }
 
 /* --------------------------------------------------------- progress bars --- */
@@ -1526,3 +1526,19 @@ body { background: var(--canvas); }
 
 /* jangan biarkan kartu flat dalam card membawa tinggi minimum kartu KPI */
 .stat-row-tight > .stat { min-height: 0; }
+
+
+/* widget chart dashboard sekolah: status lulusan & sebaran dapodik */
+.chart-split { display: grid; grid-template-columns: minmax(0, 230px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.chart-box { position: relative; height: 230px; min-width: 0; }
+.chart-box canvas { width: 100% !important; height: 100% !important; }
+.chart-legend { display: flex; flex-direction: column; gap: 7px; min-width: 0; max-width: 420px; }
+.legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12.5px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend-label { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend-val { font-family: var(--font-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 720px) {
+    .chart-split { grid-template-columns: minmax(0, 1fr); }
+    .chart-box { height: 210px; }
+}
