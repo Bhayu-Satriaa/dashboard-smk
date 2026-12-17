@@ -1,14 +1,24 @@
 @extends('layouts.guest')
 
-@section('title', 'Masuk')
+@section('title', request('mode') === 'superadmin' ? 'Masuk Super Admin' : 'Masuk')
 
 @section('content')
+    @php $modeSuper = request('mode') === 'superadmin'; @endphp
     <div class="auth-wrap">
         <div class="auth-card">
             <div class="auth-head">
                 <span class="brand-mark">BKK</span>
-                <h1 class="auth-title">Masuk ke dashboard</h1>
-                <p class="auth-sub">Gunakan NPSN sekolah dan password akun operator.</p>
+                <h1 class="auth-title">{{ $modeSuper ? 'Masuk sebagai super admin' : 'Masuk ke dashboard' }}</h1>
+                <p class="auth-sub">
+                    {{ $modeSuper
+                        ? 'Gunakan email dan password akun super admin.'
+                        : 'Gunakan NPSN sekolah dan password akun operator.' }}
+                </p>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <a href="{{ route('login') }}" class="auth-tab {{ !$modeSuper ? 'on' : '' }}" role="tab">Operator sekolah</a>
+                <a href="{{ route('login', ['mode' => 'superadmin']) }}" class="auth-tab {{ $modeSuper ? 'on' : '' }}" role="tab">Super admin</a>
             </div>
 
             @if ($errors->any())
@@ -18,27 +28,51 @@
                 </div>
             @endif
 
-            <form method="POST" action="/login">
-                @csrf
+            @if ($modeSuper)
+                <form method="POST" action="{{ route('super-admin.login.submit') }}">
+                    @csrf
 
-                <div class="field" style="margin-bottom:14px">
-                    <label for="npsn">NPSN sekolah</label>
-                    <input id="npsn" name="npsn" type="text" inputmode="numeric" maxlength="8"
-                           value="{{ old('npsn') }}" placeholder="30403017" autocomplete="username" required
-                           class="input" @error('npsn') aria-invalid="true" @enderror>
-                    @error('npsn')
-                        <span class="field-error">{{ $message }}</span>
-                    @enderror
-                </div>
+                    <div class="field" style="margin-bottom:14px">
+                        <label for="email">Email super admin</label>
+                        <input id="email" name="email" type="email" value="{{ old('email') }}"
+                               placeholder="admin@bkk-kaltim.go.id" autocomplete="username" required
+                               class="input" @error('email') aria-invalid="true" @enderror>
+                        @error('email')
+                            <span class="field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
 
-                <div class="field" style="margin-bottom:18px">
-                    <label for="password">Password</label>
-                    <input id="password" name="password" type="password" required
-                           placeholder="••••••••" autocomplete="current-password" class="input">
-                </div>
+                    <div class="field" style="margin-bottom:18px">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" required
+                               placeholder="••••••••" autocomplete="current-password" class="input">
+                    </div>
 
-                <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk</button>
-            </form>
+                    <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk super admin</button>
+                </form>
+            @else
+                <form method="POST" action="/login">
+                    @csrf
+
+                    <div class="field" style="margin-bottom:14px">
+                        <label for="npsn">NPSN sekolah</label>
+                        <input id="npsn" name="npsn" type="text" inputmode="numeric" maxlength="8"
+                               value="{{ old('npsn') }}" placeholder="30403017" autocomplete="username" required
+                               class="input" @error('npsn') aria-invalid="true" @enderror>
+                        @error('npsn')
+                            <span class="field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="field" style="margin-bottom:18px">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" required
+                               placeholder="••••••••" autocomplete="current-password" class="input">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk</button>
+                </form>
+            @endif
 
             <p class="auth-foot">Bursa Kerja Khusus · Dinas Pendidikan Provinsi Kalimantan Timur</p>
         </div>

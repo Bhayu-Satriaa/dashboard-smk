@@ -32,7 +32,12 @@ class AuthController extends Controller
             return redirect()->intended(route('super-admin.dashboard'));
         }
 
-        return back()->withErrors([
+        // Kembali ke halaman asal form (bisa /super-admin/login atau /login?mode=superadmin)
+        $tujuan = str_contains((string) url()->previous(), 'mode=superadmin')
+            ? route('login', ['mode' => 'superadmin'])
+            : route('super-admin.login');
+
+        return redirect()->to($tujuan)->withErrors([
             'email' => 'Email atau password salah.',
         ])->onlyInput('email');
     }
