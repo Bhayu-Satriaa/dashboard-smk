@@ -24,10 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        TrustProxies::at(array_values(array_filter(array_map(
-            'trim',
-            explode(',', (string) config('app.trusted_proxies', '')),
-        ))));
+        $proxies = trim((string) config('app.trusted_proxies', ''));
+        TrustProxies::at($proxies === '*' ? '*' : array_values(array_filter(array_map('trim', explode(',', $proxies)))));
 
         RateLimiter::for('login', function (Request $request) {
             $pesan = 'Terlalu banyak percobaan login. Coba lagi dalam 1 menit.';
