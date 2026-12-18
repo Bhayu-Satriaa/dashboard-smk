@@ -45,6 +45,7 @@ class WidgetController extends Controller
     {
         $def = $this->def($widget);
         $kotaAktif = (string) $request->query('kota', '');
+        $search = trim((string) $request->query('search', ''));
 
         $sekolahAll = DB::table('tabel_sekolah')
             ->select('NPSN', 'NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA')
@@ -83,12 +84,26 @@ class WidgetController extends Controller
                 ->sortByDesc('jumlah')
                 ->values();
 
+        // Pencarian: level provinsi -> cari kab/kota; level kab/kota -> cari nama sekolah / NPSN
         $totalProvinsi = $perKota->sum('jumlah');
-        $totalTampil = $kotaAktif === '' ? $totalProvinsi : ($perKota[$kotaAktif]['jumlah'] ?? 0);
+        if ($search !== '') {
+            if ($kotaAktif === '') {
+                $perKota = $perKota->filter(fn ($r, $kota) => mb_stripos((string) $kota, $search) !== false);
+                $sekolahKota = collect();
+                $totalTampil = $perKota->sum('jumlah');
+            } else {
+                $sekolahKota = $sekolahKota->filter(fn ($s) => mb_stripos((string) $s['nama'], $search) !== false
+                    || str_contains((string) $s['npsn'], $search))->values();
+                $totalTampil = $sekolahKota->sum('jumlah');
+            }
+        } else {
+            $totalTampil = $kotaAktif === '' ? $totalProvinsi : ($perKota[$kotaAktif]['jumlah'] ?? 0);
+        }
 
         return view('super-admin.widget.index', [
             'def' => $def,
             'kotaAktif' => $kotaAktif,
+            'search' => $search,
             'perKota' => $perKota,
             'sekolahKota' => $sekolahKota,
             'totalProvinsi' => $totalProvinsi,
@@ -420,6 +435,8 @@ class WidgetController extends Controller
         $def = $this->def($widget);
         $kota = trim((string) $request->query('kota', ''));
 
+        $search = trim((string) $request->query('search', ''));
+
         $sekolahAll = DB::table('tabel_sekolah')
             ->select('NPSN', 'NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA')
             ->orderBy('NAMA_SEKOLAH')
@@ -430,8 +447,23 @@ class WidgetController extends Controller
             ? $sekolahAll->pluck('NPSN')->all()
             : $sekolahAll->where('KAB_KOTA', $kota)->pluck('NPSN')->values()->all();
 
-        if ($kota !== '' && $npsnList === []) {
+        if ($npsnList === [] && $kota !== '') {
             abort(404);
+        }
+
+        if ($search !== '') {
+            $kandidat = $sekolahAll->whereIn('NPSN', $npsnList);
+            if ($kota === '') {
+                $cocok = $kandidat->filter(fn ($s) => mb_stripos((string) $s->KAB_KOTA, $search) !== false);
+            } else {
+                $cocok = $kandidat->filter(fn ($s) => mb_stripos((string) $s->NAMA_SEKOLAH, $search) !== false
+                    || str_contains((string) $s->NPSN, $search));
+            }
+            $npsnList = $cocok->pluck('NPSN')->values()->all();
+            // hasil kosong tetap menghasilkan file Excel berisi header saja (bukan 404)
+            if ($kota !== '' && $npsnList === []) {
+                $npsnList = ['-'];
+            }
         }
 
         if ($widget === 'sekolah') {

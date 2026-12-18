@@ -31,7 +31,7 @@
         </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('super-admin.widget.export', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null])) }}"
+        <a href="{{ route('super-admin.widget.export', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null, 'search' => $search !== '' ? $search : null])) }}"
            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-md shadow-emerald-600/20">
             Download Excel {{ $kotaAktif !== '' ? $kotaAktif : 'semua kab/kota' }}
         </a>
@@ -43,6 +43,20 @@
         @endif
     </div>
 </div>
+
+<form method="GET" action="{{ route('super-admin.widget.index', $def['key']) }}" class="mb-5 flex flex-wrap gap-2">
+    @if ($kotaAktif !== '')
+        <input type="hidden" name="kota" value="{{ $kotaAktif }}">
+    @endif
+    <input type="text" name="search" value="{{ $search }}"
+           placeholder="{{ $kotaAktif === '' ? 'Cari kab/kota…' : 'Cari nama sekolah / NPSN…' }}"
+           class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-md shadow-blue-600/20">Cari</button>
+    @if ($search !== '')
+        <a href="{{ route('super-admin.widget.index', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null])) }}"
+           class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">Reset</a>
+    @endif
+</form>
 
 {{-- Ringkasan angka: berubah mengikuti filter --}}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -76,9 +90,18 @@
     {{-- Daftar kab/kota --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100">
-            <h2 class="text-base font-semibold text-slate-800">Pilih kab/kota</h2>
-            <p class="text-xs text-slate-500">Klik satu wilayah untuk melihat sebaran {{ $unit }} per sekolah di wilayah tersebut.</p>
+            <h2 class="text-base font-semibold text-slate-800">{{ $search !== '' ? 'Hasil pencarian kab/kota' : 'Pilih kab/kota' }}</h2>
+            <p class="text-xs text-slate-500">
+                @if ($search !== '')
+                    {{ $perKota->count() }} kab/kota cocok dengan "{{ $search }}" · klik untuk melihat sebaran {{ $unit }} per sekolah.
+                @else
+                    Klik satu wilayah untuk melihat sebaran {{ $unit }} per sekolah di wilayah tersebut.
+                @endif
+            </p>
         </div>
+        @if ($perKota->isEmpty())
+            <p class="px-5 py-6 text-sm text-slate-500">Tidak ada kab/kota yang cocok dengan "{{ $search }}".</p>
+        @endif
         <div class="divide-y divide-slate-100">
             @php $maks = max(1, (int) $perKota->max('jumlah')); @endphp
             @foreach ($perKota as $kota => $r)
@@ -106,12 +129,12 @@
         <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-base font-semibold text-slate-800">Sekolah di {{ $kotaAktif }}</h2>
-                <p class="text-xs text-slate-500">{{ $sekolahKota->count() }} sekolah · klik untuk membuka tabel {{ $unit }}.</p>
+                <p class="text-xs text-slate-500">{{ $sekolahKota->count() }} sekolah{{ $search !== '' ? ' cocok dengan "' . $search . '"' : '' }} · klik untuk membuka tabel {{ $unit }}.</p>
             </div>
             <span class="text-xs font-semibold text-slate-500">{{ $angka($totalTampil) }} {{ $unit }}</span>
         </div>
         @if ($sekolahKota->isEmpty())
-            <p class="px-5 py-6 text-sm text-slate-500">Tidak ada sekolah di kab/kota ini.</p>
+            <p class="px-5 py-6 text-sm text-slate-500">{{ $search !== '' ? 'Tidak ada sekolah yang cocok dengan "' . $search . '".' : 'Tidak ada sekolah di kab/kota ini.' }}</p>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
