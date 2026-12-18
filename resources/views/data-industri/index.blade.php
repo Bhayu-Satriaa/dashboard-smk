@@ -66,7 +66,7 @@
                             <th style="width:10%">Website</th>
                             <th class="tight" style="width:7%">Lintang</th>
                             <th class="tight" style="width:8%">Bujur</th>
-                            <th style="width:92px">Aksi</th>
+                            <th style="width:108px">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>

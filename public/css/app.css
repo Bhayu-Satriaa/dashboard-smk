@@ -1599,3 +1599,9 @@ nav.pager .pager-page { min-width: 32px; padding: 0 6px; }
     nav.pager .pager-dots { display: none; }
     nav.pager .pager-btn { min-width: 36px; height: 36px; }
 }
+
+
+/* tabel industri: kolom aksi jangan terpotong (Edit + Hapus muat) */
+table.data.industry td.actions { width: 108px; overflow: visible; text-overflow: clip; }
+table.data.industry td.actions .row-actions { display: inline-flex; align-items: center; gap: 2px; }
+table.data.industry td.actions .row-link { padding: 0 6px; }
