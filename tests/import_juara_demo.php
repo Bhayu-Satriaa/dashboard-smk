@@ -9,8 +9,10 @@ require __DIR__ . '/../vendor/autoload.php';
 $app = require __DIR__ . '/../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => __DIR__ . '/../database/demo.sqlite']);
-Illuminate\Support\Facades\DB::purge('sqlite');
+if (!getenv('IMPORT_TARGET_ENV')) {
+    config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => __DIR__ . '/../database/demo.sqlite']);
+    Illuminate\Support\Facades\DB::purge('sqlite');
+}
 
 $npsn = '30403017';
 $data = json_decode(file_get_contents(__DIR__ . '/../database/juara_parsed.json'), true);
