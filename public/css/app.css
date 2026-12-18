@@ -1619,8 +1619,7 @@ table.data.industry td.actions .row-link { padding: 0 6px; }
     .dash-filter { position: static; }
 }
 
-/* ==========================================================================
-   Pembaruan tampilan (sisi sekolah):
+/* ===================================================================   Pembaruan tampilan (sisi sekolah):
    - kartu KPI netral: tanpa gradien, lingkaran dekoratif, dan warna acak
    - label dan pemisah biasa: tanpa huruf kapital, panah dekoratif, atau titik tengah
    - dua kolom di layar kecil; banner tutorial dengan tautan di baris sendiri
@@ -1688,3 +1687,12 @@ table.data.industry td.actions .row-link { padding: 0 6px; }
 .tab-group + .tab-group { margin-top: 8px; }
 .tab-group + .control-bar { margin-top: 14px; }
 .stat-row > .stat .stat-meta { margin-top: 4px; }
+=======
+/* Bulk update PKL */
+.bulk-panel{margin:0 0 14px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#f8fafc}
+.bulk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.bulk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.bulk-grid .field{min-width:0}
+.bulk-grid .input,.bulk-grid .select{width:100%}
+.bulk-action .btn{width:100%}
+@media (max-width:640px){.bulk-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}

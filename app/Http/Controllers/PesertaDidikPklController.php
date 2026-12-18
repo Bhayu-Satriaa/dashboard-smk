@@ -87,7 +87,11 @@ class PesertaDidikPklController extends Controller
             ->pluck('id', 'nama')
             ->all();
 
-        return view('peserta-pkl.index', compact('peserta', 'summary', 'siswaMap', 'search', 'konsentrasiFilter', 'statusFilter', 'konsentrasiList', 'tahunAjaran', 'tahunAjaranList'));
+        $industriList = DataIndustri::where('npsn', $npsn)
+            ->orderBy('nama_industri')
+            ->get(['id', 'nama_industri']);
+
+        return view('peserta-pkl.index', compact('peserta', 'summary', 'siswaMap', 'search', 'konsentrasiFilter', 'statusFilter', 'konsentrasiList', 'tahunAjaran', 'tahunAjaranList', 'industriList'));
     }
 
     public function create()
@@ -179,5 +183,70 @@ class PesertaDidikPklController extends Controller
 
         return redirect('/peserta-pkl')
             ->with('success', 'Data peserta didik PKL berhasil dihapus.');
+    }
+
+    public function bulkUpdate(Request $request)
+    {
+        $npsn = auth()->user()->npsn;
+
+        $validated = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+            'status' => 'nullable|in:Belum Mulai,Sedang Berjalan,Selesai',
+            'tanggal_mulai' => 'nullable|date',
+            'tanggal_selesai' => 'nullable|date',
+            'data_industri_id' => ['nullable', Rule::exists('data_industri', 'id')->where('npsn', $npsn)],
+            'nama_pembimbing_1' => 'nullable|string|max:120',
+            'nama_pembimbing_2' => 'nullable|string|max:120',
+            'kelas' => 'nullable|string|max:20',
+            'konsentrasi_keahlian' => 'nullable|string|max:180',
+            'tahun_pelajaran' => 'nullable|integer|min:2023|max:2026',
+        ]);
+
+        $updates = collect($validated)
+            ->except('ids')
+            ->filter(fn ($v) => $v !== null && $v !== '')
+            ->all();
+
+        if ($updates === []) {
+            return back()->withErrors(['bulk' => 'Pilih minimal satu kolom yang mau diubah.']);
+        }
+
+        if (isset($updates['tanggal_mulai'], $updates['tanggal_selesai'])
+            && $updates['tanggal_selesai'] < $updates['tanggal_mulai']) {
+            return back()->withErrors(['bulk' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.']);
+        }
+
+        $rows = PesertaDidikPkl::where('npsn', $npsn)
+            ->whereIn('id', array_unique($validated['ids']))
+            ->get(['id', 'tanggal_mulai', 'tanggal_selesai']);
+
+        if ($rows->isEmpty()) {
+            return back()->withErrors(['bulk' => 'Data PKL terpilih tidak ditemukan.']);
+        }
+
+        if (!isset($updates['tanggal_mulai']) && isset($updates['tanggal_selesai'])) {
+            $bad = $rows->filter(fn ($r) => $r->tanggal_mulai && $r->tanggal_mulai > $updates['tanggal_selesai'])->count();
+            if ($bad > 0) {
+                return back()->withErrors(['bulk' => "Ada {$bad} data dengan tanggal mulai sesudah tanggal selesai baru. Isi juga Tanggal mulai."]);
+            }
+        }
+        if (isset($updates['tanggal_mulai']) && !isset($updates['tanggal_selesai'])) {
+            $bad = $rows->filter(fn ($r) => $r->tanggal_selesai && $r->tanggal_selesai < $updates['tanggal_mulai'])->count();
+            if ($bad > 0) {
+                return back()->withErrors(['bulk' => "Ada {$bad} data dengan tanggal selesai sebelum tanggal mulai baru. Isi juga Tanggal selesai."]);
+            }
+        }
+
+        if (isset($updates['data_industri_id'])) {
+            $industri = DataIndustri::where('npsn', $npsn)->findOrFail($updates['data_industri_id']);
+            $updates['nama_industri'] = $industri->nama_industri;
+        }
+
+        $updated = PesertaDidikPkl::where('npsn', $npsn)
+            ->whereIn('id', $rows->pluck('id'))
+            ->update($updates);
+
+        return back()->with('success', "{$updated} data peserta PKL berhasil diperbarui sekaligus.");
     }
 }

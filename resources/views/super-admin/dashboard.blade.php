@@ -40,63 +40,6 @@
 
     <div class="dash-with-filter">
     <div class="dash-main">
-    {{-- Filter Kota --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-4">
-        <p class="text-sm font-semibold text-slate-700 mb-2">Filter kab/kota</p>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('super-admin.dashboard', array_filter(['tahun_ajaran' => $taFilter])) }}"
-               class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition {{ !$kotaFilter ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                Semua
-            </a>
-            @foreach ($daftarKota as $kota)
-                <a href="{{ route('super-admin.dashboard', array_filter(['kota' => $kota, 'tahun_ajaran' => $taFilter])) }}"
-                   class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition {{ $kotaFilter === $kota ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
-                    {{ $kota }}
-                </a>
-            @endforeach
-        </div>
-    </div>
-
-    {{-- Rentang tahun lulus (untuk alumni, tracer, tren) + Export Excel --}}
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-end gap-3">
-        <form method="GET" action="{{ route('super-admin.dashboard') }}" class="flex flex-wrap items-end gap-3">
-            @if ($kotaFilter)
-                <input type="hidden" name="kota" value="{{ $kotaFilter }}">
-            @endif
-            @if ($taFilter)
-                <input type="hidden" name="tahun_ajaran" value="{{ $taFilter }}">
-            @endif
-            <div>
-                <label for="dari" class="block text-sm font-medium text-gray-500 mb-1">Dari tahun lulus</label>
-                <select id="dari" name="dari" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
-                    <option value="">Semua</option>
-                    @foreach ($semuaTahun as $th)
-                        <option value="{{ $th }}" @selected($dari === $th)>{{ $th }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="sampai" class="block text-sm font-medium text-gray-500 mb-1">Sampai tahun lulus</label>
-                <select id="sampai" name="sampai" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
-                    <option value="">Semua</option>
-                    @foreach ($semuaTahun as $th)
-                        <option value="{{ $th }}" @selected($sampai === $th)>{{ $th }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <button type="submit" class="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">Terapkan</button>
-            @if ($adaRentang)
-                <a href="{{ route('super-admin.dashboard', array_filter(['kota' => $kotaFilter, 'tahun_ajaran' => $taFilter])) }}"
-                   class="px-4 py-2 rounded-md bg-gray-100 text-gray-700 text-sm font-medium hover:bg-gray-200 transition">Reset</a>
-                <span class="text-xs text-gray-500">Tahun lulus {{ $dari !== '' ? $dari : $semuaTahun->first() }} s.d. {{ $sampai !== '' ? $sampai : $semuaTahun->last() }} — hanya memengaruhi kolom Alumni, Lulusan, Isi tracer, status alumni & tren.</span>
-            @endif
-        </form>
-        <button type="button" onclick="exportDashboardExcel()"
-                class="ml-auto px-4 py-2 rounded-md bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
-            Export Excel
-        </button>
-    </div>
-
     {{-- Kartu statistik: netral; warna hanya dipakai untuk status --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
         @foreach ($kartu as $i => $k)
@@ -340,7 +283,9 @@
                 </div>
                 <button type="button" id="saTerapkan" class="w-full px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">Terapkan filter</button>
                 <button type="button" id="saReset" class="w-full px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200 transition">Reset</button>
-                <p class="text-[11px] text-slate-400" id="saFilterState">Widget &amp; chart bereaksi tanpa reload halaman.</p>
+                <button type="button" onclick="exportDashboardExcel()" class="w-full px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">Export Excel</button>
+                <p class="text-[11px] text-slate-500" id="saFilterState">Widget &amp; chart bereaksi tanpa reload halaman.</p>
+                <p class="text-[11px] text-slate-400">Tahun ajaran memengaruhi siswa, PKL, PTK, MoU, industri, prestasi. Tahun lulus hanya memengaruhi alumni, tracer, status alumni &amp; tren.</p>
             </div>
         </div>
     </aside>

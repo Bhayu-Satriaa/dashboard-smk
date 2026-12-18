@@ -221,7 +221,7 @@
     {{-- Panel filter kanan: widget & chart bereaksi via fetch JSON tanpa reload --}}
     <aside class="dash-filter" aria-label="Filter dashboard">
         <div class="card">
-            <div class="card-head"><h2 class="card-title">Filter</h2></div>
+            <div class="card-head"><h2 class="card-title">Filter Data</h2></div>
             <div class="card-body">
                 <div class="field">
                     <label for="f_tahun_ajaran">Tahun ajaran</label>

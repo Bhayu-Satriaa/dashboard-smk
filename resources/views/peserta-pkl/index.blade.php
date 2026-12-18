@@ -85,6 +85,68 @@
             <span class="small muted mono">{{ $peserta->total() }} baris</span>
         </div>
 
+        @if (!$peserta->isEmpty())
+            <form id="pklBulkForm" method="POST" action="{{ route('peserta-pkl.bulk-update') }}" class="bulk-panel">
+                @csrf
+                <div class="bulk-head">
+                    <strong>Update data sekaligus</strong>
+                    <span class="small muted">Terpilih: <span id="pklSelectedCount">0</span> baris · kolom kosong tidak diubah</span>
+                </div>
+                @error('bulk')<p class="field-error" style="margin-bottom:8px">{{ $message }}</p>@enderror
+                @if (is_array($errors->get('ids'))) @foreach ($errors->get('ids') as $e) <p class="field-error">{{ $e }}</p> @endforeach @endif
+                <div class="bulk-grid">
+                    <div class="field">
+                        <label for="bulk_status">Status</label>
+                        <select id="bulk_status" name="status" class="select">
+                            <option value="">Tidak diubah</option>
+                            @foreach (['Belum Mulai', 'Sedang Berjalan', 'Selesai'] as $st)
+                                <option value="{{ $st }}">{{ $st }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="bulk_tanggal_mulai">Tanggal mulai</label>
+                        <input id="bulk_tanggal_mulai" name="tanggal_mulai" type="date" class="input">
+                        @error('tanggal_mulai')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="bulk_tanggal_selesai">Tanggal selesai</label>
+                        <input id="bulk_tanggal_selesai" name="tanggal_selesai" type="date" class="input">
+                        @error('tanggal_selesai')<span class="field-error">{{ $message }}</span>@enderror
+                    </div>
+                    <div class="field">
+                        <label for="bulk_industri">Industri</label>
+                        <select id="bulk_industri" name="data_industri_id" class="select">
+                            <option value="">Tidak diubah</option>
+                            @foreach ($industriList as $industri)
+                                <option value="{{ $industri->id }}">{{ $industri->nama_industri }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="bulk_pembimbing_1">Pembimbing I</label>
+                        <input id="bulk_pembimbing_1" name="nama_pembimbing_1" class="input" placeholder="Kosongkan = tidak diubah">
+                    </div>
+                    <div class="field">
+                        <label for="bulk_pembimbing_2">Pembimbing II</label>
+                        <input id="bulk_pembimbing_2" name="nama_pembimbing_2" class="input" placeholder="Kosongkan = tidak diubah">
+                    </div>
+                    <div class="field">
+                        <label for="bulk_tahun">Tahun pelajaran</label>
+                        <select id="bulk_tahun" name="tahun_pelajaran" class="select">
+                            <option value="">Tidak diubah</option>
+                            @foreach (['2023', '2024', '2025', '2026'] as $thn)
+                                <option value="{{ $thn }}">{{ $thn }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="field bulk-action">
+                        <button type="submit" class="btn btn-primary">Update data terpilih</button>
+                    </div>
+                </div>
+            </form>
+        @endif
+
         @if ($peserta->isEmpty())
             <div class="empty">
                 <strong>Belum ada data PKL</strong>
@@ -95,6 +157,7 @@
                 <table class="data">
                     <thead>
                         <tr>
+                            <th style="width:34px"><input type="checkbox" id="pklCheckAll" form="pklBulkForm" aria-label="Pilih semua baris di halaman ini"></th>
                             <th class="col-xs" style="width:40px">No</th>
                             <th>Nama peserta</th>
                             <th class="tight" style="width:130px">Kelas</th>
@@ -108,6 +171,7 @@
                     <tbody>
                         @foreach ($peserta as $item)
                             <tr>
+                                <td><input type="checkbox" name="ids[]" value="{{ $item->id }}" form="pklBulkForm" class="pkl-check" aria-label="Pilih {{ $item->nama_peserta }}"></td>
                                 <td class="num col-xs">{{ $peserta->firstItem() + $loop->index }}</td>
                                 <td class="strong clip" title="{{ $item->nama_peserta }}">
                                     @php $siswaId = $item->peserta_didik_id ?? ($siswaMap[$item->nama_peserta] ?? null); @endphp
@@ -162,4 +226,39 @@
             <div class="pagination">{{ $peserta->links() }}</div>
         @endif
     </div>
+@push('scripts')
+<script>
+(() => {
+    const form = document.getElementById('pklBulkForm');
+    if (!form) return;
+    const checks = Array.from(document.querySelectorAll('.pkl-check'));
+    const all = document.getElementById('pklCheckAll');
+    const count = document.getElementById('pklSelectedCount');
+    const sync = () => {
+        const n = checks.filter(c => c.checked).length;
+        if (count) count.textContent = n;
+        if (all) {
+            all.checked = n > 0 && n === checks.length;
+            all.indeterminate = n > 0 && n < checks.length;
+        }
+    };
+    if (all) all.addEventListener('change', () => {
+        checks.forEach(c => { c.checked = all.checked; });
+        sync();
+    });
+    checks.forEach(c => c.addEventListener('change', sync));
+    form.addEventListener('submit', (e) => {
+        const n = checks.filter(c => c.checked).length;
+        if (n === 0) {
+            e.preventDefault();
+            alert('Centang minimal satu data PKL yang mau diubah.');
+            return;
+        }
+        const fields = Array.from(form.querySelectorAll('select, input')).filter(el => el.name && el.type !== 'hidden' && el.value !== '' && el.name !== 'status');
+        if (!confirm('Update ' + n + ' data PKL sekaligus?')) e.preventDefault();
+    });
+    sync();
+})();
+</script>
+@endpush
 @endsection

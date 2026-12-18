@@ -100,6 +100,7 @@ Route::middleware(['auth', 'active', 'permission:akses-operator'])->group(functi
     Route::get('peserta-pkl/import-dapodik', [PesertaDidikPklDapodikImportController::class, 'showForm'])->name('peserta-pkl.import-dapodik.form');
     Route::post('peserta-pkl/import-dapodik/preview', [PesertaDidikPklDapodikImportController::class, 'preview'])->name('peserta-pkl.import-dapodik.preview');
     Route::post('peserta-pkl/import-dapodik/store', [PesertaDidikPklDapodikImportController::class, 'store'])->name('peserta-pkl.import-dapodik.store');
+    Route::post('peserta-pkl/bulk-update', [PesertaDidikPklController::class, 'bulkUpdate'])->name('peserta-pkl.bulk-update');
     Route::resource('peserta-pkl', PesertaDidikPklController::class)->except(['show']);
 
     Route::get('peserta-aktif/import', [PesertaDidikAktifImportController::class, 'showForm'])->name('peserta-aktif.import.form');
