@@ -83,6 +83,9 @@ class DashboardController extends Controller
         $siswa = \App\Support\Visibilitas::filter($scopeTA(DB::table('peserta_didik_aktif')->where('npsn', $npsn), 'peserta_didik_aktif'), 'peserta_didik_aktif', $npsn)
             ->select('jk', 'kelas', 'agama', 'tanggal_lahir')->get();
         $sebaran = $this->hitungSebaranSiswa($siswa);
+        if ($siswa->isEmpty()) {
+            $sebaran = [];
+        }
 
         $alumniStats = $this->hitungStatistikAlumni($npsn, $tahunLulusAktif);
 
@@ -132,7 +135,7 @@ class DashboardController extends Controller
                 'tahun_lulus' => $tahunLulusAktif,
                 'cards' => [
                     'aktif' => $countAktif, 'pkl' => $countPkl, 'industri' => $countIndustri,
-                    'alumni' => $alumniStats['total'] ?? 0, 'tracer_persen' => $tracerPersen,
+                    'alumni' => $alumniStats['total'] ?? 0, 'tracer_persen' => (float) str_replace(',', '.', (string) $tracerPersen),
                     'lulusan' => $lulusan,
                 ],
                 'dapodik' => $dapodik,

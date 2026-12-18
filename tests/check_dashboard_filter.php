@@ -27,5 +27,11 @@ $res4 = $kernel->handle(Illuminate\Http\Request::create('/dashboard?format=json&
 $j4 = json_decode($res4->getContent(), true);
 $ok('operator filter TA+lulusan jalan', $res4->getStatusCode() === 200 && isset($j4['cards']['alumni']));
 
+// TA lama tanpa data: KPI 0, sebaran kosong, tracer numerik (bukan NaN)
+$res5 = $kernel->handle(Illuminate\Http\Request::create('/dashboard?format=json&tahun_ajaran=2022/2023', 'GET'));
+$j5 = json_decode($res5->getContent(), true);
+$ok('TA 2022/2023: siswa 0, sebaran []', $res5->getStatusCode() === 200 && ($j5['cards']['aktif'] ?? -1) === 0 && ($j5['sebaran'] ?? null) === []);
+$ok('TA 2022/2023: tracer_persen numerik & bukan NaN', is_numeric($j5['cards']['tracer_persen'] ?? 'x'));
+
 echo $gagal===0 ? "SEMUA OK\n" : "GAGAL: $gagal\n";
 exit($gagal===0?0:1);

@@ -56,7 +56,7 @@
         <a href="{{ route('penelusuran.index') }}" class="stat stat-link" title="Buka Rekap Penelusuran">
             <p class="stat-label">Pengisian tracer <span class="stat-go">→</span></p>
             <p class="stat-value" data-k="tracer_persen">{{ $tracerPersen ?? 0 }}%</p>
-            <p class="stat-meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
+            <p class="stat-meta" data-k="tracer_meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
         </a>
     </div>
 
@@ -422,7 +422,11 @@
             const set = (k, v) => document.querySelectorAll('[data-k="' + k + '"]').forEach(el => el.textContent = fmt(v));
             if (d.cards) {
                 set('aktif', d.cards.aktif); set('pkl', d.cards.pkl); set('industri', d.cards.industri);
-                set('alumni', d.cards.alumni); set('tracer_persen', String(d.cards.tracer_persen || 0).replace('.', ',') + '%');
+                set('alumni', d.cards.alumni);
+                const tp = Number(d.cards.tracer_persen || 0);
+                const tpStr = (isNaN(tp) ? 0 : tp).toFixed(1).replace('.', ',') + '%';
+                document.querySelectorAll('[data-k="tracer_persen"]').forEach(el => el.textContent = tpStr);
+                document.querySelectorAll('[data-k="tracer_meta"]').forEach(el => el.textContent = fmt(d.cards.alumni) + ' dari ' + fmt(d.cards.lulusan) + ' lulusan');
             }
             if (d.dapodik) {
                 document.querySelectorAll('[data-k-dapodik]').forEach(el => {
@@ -439,7 +443,12 @@
             }
             if (Array.isArray(d.sebaran)) {
                 SEBARAN = d.sebaran;
-                if (tabsEl) {
+                if (SEBARAN.length === 0) {
+                    if (chartSebaran) { chartSebaran.destroy(); chartSebaran = null; }
+                    const legend = document.getElementById('sebaranLegend');
+                    if (legend) legend.innerHTML = '<p class="small muted">Tidak ada siswa pada tahun ajaran ini.</p>';
+                    if (tabsEl) tabsEl.innerHTML = '';
+                } else if (tabsEl) {
                     const cur = Math.min(sebaranIdx, Math.max(0, SEBARAN.length - 1));
                     tabsEl.innerHTML = SEBARAN.map((sb, i) => '<button type="button" class="' + (i === cur ? 'on' : '') + '" data-idx="' + i + '">' + esc(sb.kelompok) + '</button>').join('');
                     tabsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
@@ -447,7 +456,7 @@
                         renderSebaran(Number(btn.dataset.idx));
                     }));
                     renderSebaran(cur);
-                } else if (SEBARAN.length) {
+                } else {
                     renderSebaran(0);
                 }
             }
