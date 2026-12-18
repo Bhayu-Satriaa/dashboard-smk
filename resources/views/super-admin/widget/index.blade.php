@@ -28,10 +28,16 @@
             @else
                 Kab/kota <strong class="text-slate-700">{{ $kotaAktif }}</strong> — pilih sekolah untuk melihat tabel datanya.
             @endif
+            @if (($tahunWidget ?? '') !== '')
+                <span class="ml-1 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+                    Angkatan {{ $tahunWidget }}
+                    <a href="{{ route('super-admin.widget.index', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null])) }}" class="hover:text-blue-900">✕</a>
+                </span>
+            @endif
         </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('super-admin.widget.export', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null, 'search' => $search !== '' ? $search : null])) }}"
+        <a href="{{ route('super-admin.widget.export', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null, 'search' => $search !== '' ? $search : null, 'tahun' => ($tahunWidget ?? '') !== '' ? $tahunWidget : null])) }}"
            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-md shadow-emerald-600/20">
             Download Excel {{ $kotaAktif !== '' ? $kotaAktif : 'semua kab/kota' }}
         </a>

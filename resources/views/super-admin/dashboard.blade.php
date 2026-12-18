@@ -357,7 +357,16 @@ const valueLabelPlugin = {
 
 const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#0ea5e9', '#14b8a6', '#f97316', '#6366f1', '#64748b'];
 
-// 1. Sebaran sekolah per kab/kota — horizontal bar
+// Helper: buka URL drill-down saat elemen chart diklik
+const bukaDetail = (url) => { if (url) window.location.href = url; };
+const pointerOnHover = {
+    onHover(event, elements) {
+        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+    }
+};
+const WIDGET_BASE = @json(url('/super-admin/widget'));
+
+// 1. Sebaran sekolah per kab/kota — horizontal bar -> /super-admin/widget/sekolah?kota=...
 if (document.getElementById('chartSebaran')) {
     new Chart(document.getElementById('chartSebaran'), {
         type: 'bar',
@@ -369,7 +378,15 @@ if (document.getElementById('chartSebaran')) {
         options: {
             layout: { padding: { right: 32 } },
             indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah' } } },
+            onHover: pointerOnHover.onHover,
+            onClick(event, elements) {
+                if (!elements.length) return;
+                const d = KOTA_DATA[elements[0].index];
+                if (d && d.nama && d.nama !== 'Tidak diketahui') {
+                    bukaDetail(WIDGET_BASE + '/sekolah?kota=' + encodeURIComponent(d.nama));
+                }
+            },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah', footer: () => 'Klik untuk lihat sekolah di kota ini →' } } },
             scales: {
                 x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
                 y: { grid: { display: false }, ticks: { font: { size: 11 } } }
@@ -378,7 +395,7 @@ if (document.getElementById('chartSebaran')) {
     });
 }
 
-// 2. Status alumni — doughnut + total di tengah
+// 2. Status alumni — doughnut + total di tengah -> widget Responden Alumni
 if (document.getElementById('chartStatus')) {
     const totalStatus = STATUS_DATA.reduce((a, b) => a + b.n, 0);
     const centerText = {
@@ -410,6 +427,11 @@ if (document.getElementById('chartStatus')) {
         },
         options: {
             responsive: true, maintainAspectRatio: false, cutout: '58%',
+            onHover: pointerOnHover.onHover,
+            onClick(event, elements) {
+                if (!elements.length) return;
+                bukaDetail(WIDGET_BASE + '/alumni');
+            },
             plugins: {
                 legend: {
                     position: 'right',
@@ -430,14 +452,14 @@ if (document.getElementById('chartStatus')) {
                         }
                     }
                 },
-                tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)', footer: () => 'Klik untuk buka widget Responden Alumni →' } }
             }
         },
         plugins: [centerText]
     });
 }
 
-// 3. Responden per tahun lulus — bar vertikal
+// 3. Responden per tahun lulus — bar vertikal -> widget alumni?tahun=...
 if (document.getElementById('chartTren')) {
     new Chart(document.getElementById('chartTren'), {
         type: 'bar',
@@ -449,9 +471,15 @@ if (document.getElementById('chartTren')) {
         options: {
             layout: { padding: { top: 16 } },
             responsive: true, maintainAspectRatio: false,
+            onHover: pointerOnHover.onHover,
+            onClick(event, elements) {
+                if (!elements.length) return;
+                const d = TREN_DATA[elements[0].index];
+                if (d && d.nama) bukaDetail(WIDGET_BASE + '/alumni?tahun=' + encodeURIComponent(d.nama));
+            },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden', footer: () => 'Klik untuk lihat responden angkatan ini →' } }
             },
             scales: {
                 x: { grid: { display: false } },
@@ -461,7 +489,7 @@ if (document.getElementById('chartTren')) {
     });
 }
 
-// 4. Top 10 sekolah — horizontal bar
+// 4. Top 10 sekolah — horizontal bar -> detail siswa sekolah
 if (document.getElementById('chartTop')) {
     const short = (s, n = 28) => s.length > n ? s.slice(0, n - 1) + '…' : s;
     new Chart(document.getElementById('chartTop'), {
@@ -474,9 +502,15 @@ if (document.getElementById('chartTop')) {
         options: {
             layout: { padding: { right: 24 } },
             indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+            onHover: pointerOnHover.onHover,
+            onClick(event, elements) {
+                if (!elements.length) return;
+                const d = TOP_DATA[elements[0].index];
+                if (d && d.npsn) bukaDetail(WIDGET_BASE + '/siswa/' + encodeURIComponent(d.npsn));
+            },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif', footer: () => 'Klik untuk lihat data siswa sekolah ini →' } }
             },
             scales: {
                 x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },

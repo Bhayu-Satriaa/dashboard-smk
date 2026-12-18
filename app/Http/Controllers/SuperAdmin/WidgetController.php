@@ -47,6 +47,7 @@ class WidgetController extends Controller
         $def = $this->def($widget);
         $kotaAktif = (string) $request->query('kota', '');
         $search = trim((string) $request->query('search', ''));
+        $tahunWidget = preg_match('/^\d{4}$/', (string) $request->query('tahun', '')) ? (string) $request->query('tahun') : '';
 
         $sekolahAll = DB::table('tabel_sekolah')
             ->select('NPSN', 'NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA')
@@ -58,6 +59,11 @@ class WidgetController extends Controller
         $perNpsnLulusan = collect();
         if ($def['table'] !== null) {
             $perNpsn = DB::table($def['table'])
+                ->selectRaw('npsn, count(*) as n')
+                ->groupBy('npsn')
+                ->pluck('n', 'npsn');
+        } elseif ($widget === 'alumni' && $tahunWidget !== '') {
+            $perNpsn = DB::table('alumni_bekerja')->where('tahun_lulus', $tahunWidget)
                 ->selectRaw('npsn, count(*) as n')
                 ->groupBy('npsn')
                 ->pluck('n', 'npsn');
@@ -177,6 +183,7 @@ class WidgetController extends Controller
             'totalTampil' => $totalTampil,
             'tracerBelum' => $tracerBelum,
             'tracerSummary' => $tracerSummary,
+            'tahunWidget' => $tahunWidget,
         ]);
     }
 
@@ -632,6 +639,9 @@ class WidgetController extends Controller
             [$modHeaders, $extract] = $this->kolomModul($widget);
             $headers = array_merge(['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah'], $modHeaders);
             $query = DB::table($def['table'])->whereIn('npsn', $npsnList)->orderBy('npsn')->orderBy('id');
+            if ($widget === 'alumni' && preg_match('/^\d{4}$/', (string) $request->query('tahun', ''))) {
+                $query->where('tahun_lulus', (string) $request->query('tahun'));
+            }
             $rows = (function () use ($query, $sekolahAll, $extract) {
                 $i = 0;
                 foreach ($query->cursor() as $r) {
