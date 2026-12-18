@@ -20,7 +20,7 @@
 
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
-        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 mb-1">Detail Widget</p>
+        <p class="text-sm font-medium text-slate-500 mb-1">Detail Widget</p>
         <h1 class="text-[26px] font-extrabold tracking-tight text-slate-900">{{ $def['label'] }}</h1>
         <p class="text-sm text-slate-500 mt-0.5">
             @if ($kotaAktif === '')
@@ -66,29 +66,26 @@
 
 {{-- Ringkasan angka: berubah mengikuti filter --}}
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:linear-gradient(135deg,#2563eb,#1e40af)">
-        <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10"></span>
-        <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative">Total provinsi</p>
-        <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($totalProvinsi) }}</p>
-        <p class="mt-2 text-xs font-semibold text-white/95 relative">{{ $unit }} · {{ $perKota->sum('sekolah') }} sekolah</p>
+    <div class="rounded-2xl p-4 bg-white border border-slate-200">
+        <p class="text-[12.5px] font-semibold text-slate-500 leading-tight">Total provinsi</p>
+        <p class="mt-2 text-[30px] font-bold text-slate-900 leading-none tabular-nums">{{ $angka($totalProvinsi) }}</p>
+        <p class="mt-2 text-xs text-slate-500">{{ $unit }}, {{ $perKota->sum('sekolah') }} sekolah</p>
     </div>
-    <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:linear-gradient(135deg,#047857,#065f46)">
-        <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10"></span>
-        <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative">Sedang ditampilkan</p>
-        <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($totalTampil) }}</p>
-        <p class="mt-2 text-xs font-semibold text-white/95 relative">
+    <div class="rounded-2xl p-4 bg-white border border-slate-200">
+        <p class="text-[12.5px] font-semibold text-slate-500 leading-tight">Sedang ditampilkan</p>
+        <p class="mt-2 text-[30px] font-bold text-slate-900 leading-none tabular-nums">{{ $angka($totalTampil) }}</p>
+        <p class="mt-2 text-xs text-slate-500">
             @if ($kotaAktif !== '')
-                {{ $unit }} · {{ $kotaAktif }} · {{ $sekolahKota->count() }} sekolah
+                {{ $unit }}, {{ $kotaAktif }}, {{ $sekolahKota->count() }} sekolah
             @else
-                {{ $unit }} · semua kab/kota · {{ $perKota->sum('sekolah') }} sekolah
+                {{ $unit }}, semua kab/kota, {{ $perKota->sum('sekolah') }} sekolah
             @endif
         </p>
     </div>
-    <div class="relative overflow-hidden rounded-2xl p-4 text-white shadow-lg" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)">
-        <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10"></span>
-        <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 relative">Kab/kota terdata</p>
-        <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($perKota->count()) }} <span class="text-base font-bold">kab/kota</span></p>
-        <p class="mt-2 text-xs font-semibold text-white/95 relative">{{ $perKota->sum('sekolah') }} sekolah tersebar</p>
+    <div class="rounded-2xl p-4 bg-white border border-slate-200">
+        <p class="text-[12.5px] font-semibold text-slate-500 leading-tight">Kab/kota terdata</p>
+        <p class="mt-2 text-[30px] font-bold text-slate-900 leading-none tabular-nums">{{ $angka($perKota->count()) }} <span class="text-base font-bold">kab/kota</span></p>
+        <p class="mt-2 text-xs text-slate-500">{{ $perKota->sum('sekolah') }} sekolah tersebar</p>
     </div>
 </div>
 
@@ -102,22 +99,22 @@
     @endphp
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">Total lulusan</p>
+            <p class="text-[12.5px] font-semibold text-slate-500">Total lulusan</p>
             <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-slate-900">{{ $angka($aggLulusan) }}</p>
             <p class="mt-2 text-xs text-slate-500">dari data penelusuran lulusan</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-emerald-700">Sudah mengisi tracer</p>
+            <p class="text-[12.5px] font-semibold text-emerald-700">Sudah mengisi tracer</p>
             <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-emerald-700">{{ $angka($aggIsi) }}</p>
             <p class="mt-2 text-xs text-slate-500">responden alumni</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-orange-700">Belum mengisi</p>
+            <p class="text-[12.5px] font-semibold text-orange-700">Belum mengisi</p>
             <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-orange-700">{{ $angka($aggBelum) }}</p>
             <p class="mt-2 text-xs text-slate-500">lulusan belum terdata</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-blue-700">Persentase pengisian</p>
+            <p class="text-[12.5px] font-semibold text-blue-700">Persentase pengisian</p>
             <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-blue-700">{{ number_format($aggPersen, 1, ',', '.') }}%</p>
             <p class="mt-2 text-xs text-slate-500">{{ $angka($aggIsi) }} dari {{ $angka($aggLulusan) }} lulusan</p>
         </div>
@@ -150,22 +147,22 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">Belum mulai (0%)</p>
+                <p class="text-[12.5px] font-semibold text-slate-500">Belum mulai (0%)</p>
                 <p class="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">{{ $angka($dist['nol']) }}</p>
                 <p class="text-xs text-slate-500">sekolah</p>
             </div>
             <div class="rounded-xl border border-red-200 bg-red-50 p-3">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-red-700">Baru 1–49%</p>
+                <p class="text-[12.5px] font-semibold text-red-700">Baru 1–49%</p>
                 <p class="mt-1 text-2xl font-extrabold tabular-nums text-red-700">{{ $angka($dist['bawah_50']) }}</p>
                 <p class="text-xs text-red-600/80">sekolah</p>
             </div>
             <div class="rounded-xl border border-orange-200 bg-orange-50 p-3">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-orange-700">50–99%</p>
+                <p class="text-[12.5px] font-semibold text-orange-700">50–99%</p>
                 <p class="mt-1 text-2xl font-extrabold tabular-nums text-orange-700">{{ $angka($dist['lima_puluh']) }}</p>
                 <p class="text-xs text-orange-600/80">sekolah</p>
             </div>
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-emerald-700">Lengkap 100%</p>
+                <p class="text-[12.5px] font-semibold text-emerald-700">Lengkap 100%</p>
                 <p class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-700">{{ $angka($dist['lengkap']) }}</p>
                 <p class="text-xs text-emerald-600/80">sekolah</p>
             </div>
@@ -176,7 +173,7 @@
                 <p class="px-4 py-5 text-sm text-slate-500">Semua sekolah di wilayah ini tracer-nya sudah lengkap 100%.</p>
             @else
                 <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide sticky top-0">
+                    <thead class="bg-slate-50 text-slate-500 text-xs font-semibold sticky top-0">
                         <tr>
                             <th class="px-3 py-2.5 text-left w-10">No</th>
                             <th class="px-3 py-2.5 text-left">Sekolah</th>
@@ -202,7 +199,7 @@
                                 <td class="px-3 py-2 text-right tabular-nums text-orange-700 font-semibold">{{ $angka($sb['belum']) }}</td>
                                 <td class="px-3 py-2 text-right tabular-nums font-bold {{ $sb['persen'] < 50 ? 'text-red-600' : 'text-orange-600' }}">{{ number_format($sb['persen'], 1, ',', '.') }}%</td>
                                 <td class="px-3 py-2 text-right">
-                                    <a href="{{ route('super-admin.widget.sekolah', ['widget' => 'tracer', 'npsn' => $sb['npsn']]) }}" class="text-blue-600 hover:underline font-medium">Rincian →</a>
+                                    <a href="{{ route('super-admin.widget.sekolah', ['widget' => 'tracer', 'npsn' => $sb['npsn']]) }}" class="text-blue-600 hover:underline font-medium">Rincian</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -220,7 +217,7 @@
             <h2 class="text-base font-semibold text-slate-800">{{ $search !== '' ? 'Hasil pencarian kab/kota' : 'Pilih kab/kota' }}</h2>
             <p class="text-xs text-slate-500">
                 @if ($search !== '')
-                    {{ $perKota->count() }} kab/kota cocok dengan "{{ $search }}" · klik untuk melihat sebaran {{ $unit }} per sekolah.
+                    {{ $perKota->count() }} kab/kota cocok dengan "{{ $search }}", klik untuk melihat sebaran {{ $unit }} per sekolah.
                 @else
                     Klik satu wilayah untuk melihat sebaran {{ $unit }} per sekolah di wilayah tersebut.
                 @endif
@@ -238,10 +235,10 @@
                         <p class="font-semibold text-slate-800 group-hover:text-blue-600 text-sm">{{ $kota ?: 'Tidak diketahui' }}</p>
                         <p class="text-xs text-slate-400">{{ $r['sekolah'] }} sekolah</p>
                         @if ($def['key'] === 'tracer')
-                            <p class="text-xs text-slate-500 mt-0.5">{{ $angka($r['lulusan']) }} lulusan · {{ $angka($r['belum']) }} belum mengisi · <strong>{{ number_format($r['persen'], 1, ',', '.') }}%</strong></p>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $angka($r['lulusan']) }} lulusan, {{ $angka($r['belum']) }} belum mengisi, <strong>{{ number_format($r['persen'], 1, ',', '.') }}%</strong></p>
                         @endif
                         <div class="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden max-w-md">
-                            <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-700" style="width:{{ round($r['jumlah'] / $maks * 100, 1) }}%"></div>
+                            <div class="h-full rounded-full bg-blue-600" style="width:{{ round($r['jumlah'] / $maks * 100, 1) }}%"></div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -259,7 +256,7 @@
         <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-base font-semibold text-slate-800">Sekolah di {{ $kotaAktif }}</h2>
-                <p class="text-xs text-slate-500">{{ $sekolahKota->count() }} sekolah{{ $search !== '' ? ' cocok dengan "' . $search . '"' : '' }} · klik untuk membuka tabel {{ $unit }}.</p>
+                <p class="text-xs text-slate-500">{{ $sekolahKota->count() }} sekolah{{ $search !== '' ? ' cocok dengan "' . $search . '"' : '' }}, klik untuk membuka tabel {{ $unit }}.</p>
             </div>
             <span class="text-xs font-semibold text-slate-500">{{ $angka($totalTampil) }} {{ $unit }}</span>
         </div>
@@ -268,7 +265,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                    <thead class="bg-slate-50 text-slate-500 text-xs font-semibold">
                         <tr>
                             <th class="px-4 py-3 text-left w-10">No</th>
                             <th class="px-4 py-3 text-left">Sekolah</th>
@@ -305,7 +302,7 @@
                                     @if ($def['key'] === 'sekolah')
                                         <a href="{{ route('super-admin.statistik.alumni', $s['npsn']) }}" class="text-blue-600 hover:underline font-medium">Statistik alumni</a>
                                     @else
-                                        <a href="{{ route('super-admin.widget.sekolah', ['widget' => $def['key'], 'npsn' => $s['npsn']]) }}" class="text-blue-600 hover:underline font-medium">Lihat detail →</a>
+                                        <a href="{{ route('super-admin.widget.sekolah', ['widget' => $def['key'], 'npsn' => $s['npsn']]) }}" class="text-blue-600 hover:underline font-medium">Lihat detail</a>
                                     @endif
                                 </td>
                             </tr>

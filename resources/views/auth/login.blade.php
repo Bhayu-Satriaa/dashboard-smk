@@ -82,7 +82,7 @@
                 </form>
             @endif
 
-            <p class="auth-foot">Bursa Kerja Khusus · Dinas Pendidikan Provinsi Kalimantan Timur</p>
+            <p class="auth-foot">Bursa Kerja Khusus, Dinas Pendidikan Provinsi Kalimantan Timur</p>
         </div>
     </div>
 

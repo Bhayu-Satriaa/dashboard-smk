@@ -44,7 +44,7 @@
             @foreach ($groups as $groupTitle => $rows)
                 <section class="rounded-md border border-line bg-surface">
                     <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                        <h2 class="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-3">
+                        <h2 class="text-[12.5px] font-semibold text-ink-3">
                             {{ $groupTitle }}
                         </h2>
                     </header>
@@ -80,7 +80,7 @@
     @if ($slug === 'mou-kerjasama')
         <section class="mt-3.5 rounded-md border border-line bg-surface">
             <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                <h2 class="text-[11px] font-semibold uppercase tracking-[0.07em] text-ink-3">
+                <h2 class="text-[12.5px] font-semibold text-ink-3">
                     Dokumen MoU
                 </h2>
                 <span class="font-mono text-[11px] text-ink-3">{{ $dokumenMou->count() }} berkas</span>
@@ -115,7 +115,7 @@
                       enctype="multipart/form-data" class="flex flex-wrap items-end gap-2">
                     @csrf
                     <label class="flex min-w-0 flex-1 flex-col gap-1">
-                        <span class="text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-3">Unggah dokumen</span>
+                        <span class="text-[12.5px] font-semibold text-ink-3">Unggah dokumen</span>
                         <input type="file" name="dokumen" accept=".pdf,.jpg,.jpeg,.png" required
                                class="w-full rounded-sm border border-line bg-surface px-2 py-1.5 text-[12px]">
                     </label>

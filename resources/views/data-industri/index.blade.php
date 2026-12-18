@@ -45,7 +45,7 @@
     <div class="card">
         <div class="card-head">
             <h2 class="card-title">Daftar mitra</h2>
-            <span class="small muted mono">@if (!empty($tahunList)){{ $tahun }} · @endif{{ $data->total() }} industri</span>
+            <span class="small muted mono">@if (!empty($tahunList)){{ $tahun }}, @endif{{ $data->total() }} industri</span>
         </div>
 
         @if ($data->isEmpty())

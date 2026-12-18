@@ -13,34 +13,29 @@
         </div>
     </div>
 
-    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(132px,1fr))">
+    <div class="stat-row kpi-grid">
         <div class="stat">
             <p class="stat-label">Total siswa</p>
             <p class="stat-value">{{ number_format($stats['totalSiswa'], 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($stats['totalRombel'], 0, ',', '.') }} rombel</p>
         </div>
-        <div class="stat">
-            <p class="stat-label">Laki-laki</p>
-            <p class="stat-value">{{ number_format($stats['totalLaki'], 0, ',', '.') }}</p>
-            <p class="stat-meta">{{ $stats['totalSiswa'] > 0 ? number_format($stats['totalLaki'] / $stats['totalSiswa'] * 100, 1, ',', '.') : 0 }}%</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Perempuan</p>
-            <p class="stat-value">{{ number_format($stats['totalPerempuan'], 0, ',', '.') }}</p>
-            <p class="stat-meta">{{ $stats['totalSiswa'] > 0 ? number_format($stats['totalPerempuan'] / $stats['totalSiswa'] * 100, 1, ',', '.') : 0 }}%</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Kelas X</p>
-            <p class="stat-value">{{ number_format($stats['totalKelasX'], 0, ',', '.') }}</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Kelas XI</p>
-            <p class="stat-value">{{ number_format($stats['totalKelasXI'], 0, ',', '.') }}</p>
-        </div>
-        <div class="stat">
-            <p class="stat-label">Kelas XII</p>
-            <p class="stat-value">{{ number_format($stats['totalKelasXII'], 0, ',', '.') }}</p>
-        </div>
+    </div>
+
+    @php
+        $urlTab = fn (array $q) => request()->fullUrlWithQuery(array_merge($q, ['page' => null]));
+    @endphp
+    <div class="tab-group" role="group" aria-label="Filter jenis kelamin">
+        <span class="tab-label">Jenis kelamin</span>
+        <a href="{{ $urlTab(['jk' => null]) }}" class="tab {{ $jkFilter ? '' : 'on' }}">Semua <span class="tab-count">{{ number_format($totalKelompok, 0, ',', '.') }}</span></a>
+        <a href="{{ $urlTab(['jk' => 'L']) }}" class="tab {{ $jkFilter === 'L' ? 'on' : '' }}">Laki-laki <span class="tab-count">{{ number_format($perJk['L'] ?? 0, 0, ',', '.') }}</span></a>
+        <a href="{{ $urlTab(['jk' => 'P']) }}" class="tab {{ $jkFilter === 'P' ? 'on' : '' }}">Perempuan <span class="tab-count">{{ number_format($perJk['P'] ?? 0, 0, ',', '.') }}</span></a>
+    </div>
+    <div class="tab-group" role="group" aria-label="Filter tingkat kelas">
+        <span class="tab-label">Tingkat kelas</span>
+        <a href="{{ $urlTab(['kelas' => null]) }}" class="tab {{ $kelasFilter ? '' : 'on' }}">Semua <span class="tab-count">{{ number_format($totalKelompok, 0, ',', '.') }}</span></a>
+        @foreach (['X', 'XI', 'XII'] as $tk)
+            <a href="{{ $urlTab(['kelas' => $tk]) }}" class="tab {{ $kelasFilter === $tk ? 'on' : '' }}">Kelas {{ $tk }} <span class="tab-count">{{ number_format($perKelas[$tk] ?? 0, 0, ',', '.') }}</span></a>
+        @endforeach
     </div>
 
     <form method="GET" action="{{ route('peserta-aktif.index') }}" class="control-bar">
@@ -151,7 +146,7 @@
                                 <td class="mono small tight">{{ $item->nisn ?: '—' }}</td>
                                 <td class="tight">{{ $item->jk ?: '—' }}</td>
                                 <td class="tight small">{{ $item->rombel ?: '—' }}</td>
-                                <td class="tight small col-md">{{ $item->tempat_lahir ?: '—' }}</td>
+                                <td class="tight small col-md">{{ $item->tempat_lahir ? mb_convert_case(mb_strtolower($item->tempat_lahir), MB_CASE_TITLE, 'UTF-8') : '—' }}</td>
                                 <td class="mono small tight col-md">{{ $tgl ?: '—' }}</td>
                                 <td class="mono small tight col-md">{{ $item->hp ?: '—' }}</td>
                                 <td class="mono small tight col-lg">{{ $item->nik ?: '—' }}</td>
@@ -166,7 +161,7 @@
                                         ]);
                                     @endphp
                                     @if ($detailAlamat !== [])
-                                        <span class="muted mono small" style="display:block">{{ implode(' · ', $detailAlamat) }}</span>
+                                        <span class="muted mono small" style="display:block">{{ implode(', ', $detailAlamat) }}</span>
                                     @endif
                                 </td>
                                 <td class="tight small col-lg">{{ $item->kelurahan ?: '—' }}</td>

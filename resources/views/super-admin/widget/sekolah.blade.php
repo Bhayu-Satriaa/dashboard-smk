@@ -19,10 +19,10 @@
 
 <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div>
-        <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 mb-1">{{ $def['label'] }} · Detail sekolah</p>
+        <p class="text-sm font-medium text-slate-500 mb-1">{{ $def['label'] }}, detail sekolah</p>
         <h1 class="text-[24px] font-extrabold tracking-tight text-slate-900">{{ $sekolah->NAMA_SEKOLAH }}</h1>
         <p class="text-sm text-slate-500 mt-0.5">
-            NPSN {{ $sekolah->NPSN }} · {{ $sekolah->KAB_KOTA }} · {{ $sekolah->STATUS }}
+            NPSN {{ $sekolah->NPSN }}, {{ $sekolah->KAB_KOTA }}, {{ $sekolah->STATUS }}
         </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -40,7 +40,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 {{ count($ringkasStatus) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-6' }} gap-3 mb-5">
         @foreach ($ringkasStatus as $status => $n)
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-col">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-tight min-h-[2.5em]">{{ $status ?: 'Tidak diketahui' }}</p>
+                <p class="text-[12.5px] font-semibold text-slate-500 leading-tight min-h-[2.5em]">{{ $status ?: 'Tidak diketahui' }}</p>
                 <p class="mt-auto text-2xl font-extrabold tabular-nums text-slate-900">{{ is_numeric($n) ? $angka($n) : $n }}</p>
             </div>
         @endforeach
@@ -50,7 +50,7 @@
 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
     <div class="px-5 py-4 border-b border-slate-100">
         <h2 class="text-base font-semibold text-slate-800">{{ $judul }}</h2>
-        <p class="text-xs text-slate-500">{{ $angka($total) }} baris{{ $search !== '' ? ' · pencarian "' . $search . '"' : '' }}</p>
+        <p class="text-xs text-slate-500">{{ $angka($total) }} baris{{ $search !== '' ? ', pencarian "' . $search . '"' : '' }}</p>
     </div>
 
     {{-- Filter chips --}}
@@ -87,7 +87,7 @@
     @else
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                <thead class="bg-slate-50 text-slate-500 text-xs font-semibold">
                     <tr>
                         <th class="px-4 py-3 text-left w-10">No</th>
                         @foreach (array_keys($columns) as $label)

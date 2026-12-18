@@ -29,7 +29,7 @@
 <div class="max-w-7xl mx-auto space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 mb-1">Ringkasan Eksekutif</p>
+            <p class="text-sm font-medium text-slate-500 mb-1">Ringkasan Eksekutif</p>
             <h1 class="text-[26px] font-extrabold tracking-tight text-slate-900">Dashboard Super Admin</h1>
             <p class="text-sm text-slate-500 mt-0.5">Statistik, analitik, dan laporan agregat seluruh sekolah Kalimantan Timur.</p>
         </div>
@@ -42,7 +42,7 @@
     <div class="dash-main">
     {{-- Filter Kota --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-4">
-        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-2">Filter kab/kota</p>
+        <p class="text-sm font-semibold text-slate-700 mb-2">Filter kab/kota</p>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('super-admin.dashboard', array_filter(['tahun_ajaran' => $taFilter])) }}"
                class="px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition {{ !$kotaFilter ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
@@ -67,7 +67,7 @@
                 <input type="hidden" name="tahun_ajaran" value="{{ $taFilter }}">
             @endif
             <div>
-                <label for="dari" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Dari tahun lulus</label>
+                <label for="dari" class="block text-sm font-medium text-gray-500 mb-1">Dari tahun lulus</label>
                 <select id="dari" name="dari" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
                     <option value="">Semua</option>
                     @foreach ($semuaTahun as $th)
@@ -76,7 +76,7 @@
                 </select>
             </div>
             <div>
-                <label for="sampai" class="block text-xs font-medium uppercase tracking-wide text-gray-500 mb-1">Sampai tahun lulus</label>
+                <label for="sampai" class="block text-sm font-medium text-gray-500 mb-1">Sampai tahun lulus</label>
                 <select id="sampai" name="sampai" class="border border-gray-300 rounded-md px-3 py-2 text-sm bg-white">
                     <option value="">Semua</option>
                     @foreach ($semuaTahun as $th)
@@ -97,30 +97,17 @@
         </button>
     </div>
 
-    {{-- Kartu statistik: berwarna penuh, 4 aksen berulang (biru, emerald, oranye, ungu) --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        @php
-            $kpiGrad = [
-                'linear-gradient(135deg,#2563eb,#1e40af)',
-                'linear-gradient(135deg,#047857,#065f46)',
-                'linear-gradient(135deg,#ea580c,#c2410c)',
-                'linear-gradient(135deg,#7c3aed,#5b21b6)',
-            ];
-        @endphp
+    {{-- Kartu statistik: netral; warna hanya dipakai untuk status --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
         @foreach ($kartu as $i => $k)
             <a href="{{ route('super-admin.widget.index', $k['key']) }}"
-               class="group relative overflow-hidden rounded-2xl p-4 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-300/50"
-               style="background:{{ $kpiGrad[$i % 4] }}"
+               class="group flex flex-col rounded-2xl p-4 bg-white border border-slate-200 transition hover:border-blue-300 focus:outline-none focus:ring-4 focus:ring-blue-300/50"
                title="Klik untuk lihat rincian per kab/kota">
-                <span class="absolute -right-8 -bottom-8 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></span>
-                <div class="flex items-start justify-between gap-2 relative">
-                    <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 leading-tight">{{ $k['label'] }}</p>
-                    <span class="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-xs font-extrabold">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                </div>
-                <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative" data-kpi="{{ $k['key'] }}">{{ is_numeric($k['nilai']) ? $angka($k['nilai']) : $k['nilai'] }}</p>
-                <p class="mt-2 text-xs font-semibold text-white/95 relative flex items-center justify-between gap-2">
+                <p class="text-[12.5px] font-semibold text-slate-500 leading-tight">{{ $k['label'] }}</p>
+                <p class="mt-2 text-[30px] font-bold text-slate-900 leading-none tabular-nums" data-kpi="{{ $k['key'] }}">{{ is_numeric($k['nilai']) ? $angka($k['nilai']) : $k['nilai'] }}</p>
+                <p class="mt-2 text-xs text-slate-500 mt-auto pt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span data-kpi-sub="{{ $k['key'] }}">{{ $k['sub'] }}</span>
-                    <span class="text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition">Lihat detail →</span>
+                    <span class="text-blue-600 font-semibold group-hover:underline">Lihat detail</span>
                 </p>
             </a>
         @endforeach
@@ -128,7 +115,7 @@
 
     {{-- Analitik (Chart.js) --}}
     <p class="text-xs text-slate-500" id="chartAppliedInfo" style="margin-top:2px">
-        Chart menampilkan: semua kab/kota · semua tahun lulus · semua tahun ajaran.
+        Chart menampilkan: semua kab/kota, semua tahun lulus, semua tahun ajaran.
     </p>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
@@ -188,7 +175,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-                <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
+                <thead class="bg-gray-50 text-gray-500 text-xs font-semibold">
                     <tr>
                         <th class="px-4 py-3 text-left">Kab/kota</th>
                         <th class="px-4 py-3 text-right">Negeri</th>
@@ -249,7 +236,7 @@
             <a href="{{ route('super-admin.widget.index', 'tracer') }}" class="rounded-lg border border-orange-200 bg-orange-50 p-3 hover:border-orange-400 transition">
                 <p class="text-xs text-orange-700 font-semibold">Tracer belum lengkap</p>
                 <p class="text-xl font-bold text-orange-700 tabular-nums">{{ $angka($belumLengkap['tracer']) }}</p>
-                <p class="text-xs text-orange-600/80">{{ number_format($belumLengkap['persen_tracer'], 1, ',', '.') }}% · dari {{ $angka($ringkasan['sekolah']) }} sekolah →</p>
+                <p class="text-xs text-orange-600/80">{{ number_format($belumLengkap['persen_tracer'], 1, ',', '.') }}%, dari {{ $angka($ringkasan['sekolah']) }} sekolah</p>
             </a>
         </div>
     </div>
@@ -260,11 +247,11 @@
             <h2 class="text-base font-semibold text-gray-800">
                 Laporan ringkas per sekolah {{ $kotaFilter ? '– '.$kotaFilter : '' }}
             </h2>
-            <p class="text-xs text-gray-500">{{ $laporan->count() }} sekolah · klik nama untuk statistik alumni.</p>
+            <p class="text-xs text-gray-500">{{ $laporan->count() }} sekolah, klik nama untuk statistik alumni.</p>
         </div>
         <div class="overflow-x-auto">
             <table id="laporanSekolah" class="min-w-full text-sm">
-                <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
+                <thead class="bg-gray-50 text-gray-500 text-xs font-semibold">
                     <tr>
                         <th class="px-4 py-3 text-left">Sekolah</th>
                         <th class="px-4 py-3 text-left">Kab/Kota</th>
@@ -313,7 +300,7 @@
     {{-- Panel filter kanan: semua widget & chart bereaksi via fetch JSON --}}
     <aside class="dash-filter" aria-label="Filter dashboard">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-            <h2 class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-3">Filter data</h2>
+            <h2 class="text-sm font-semibold text-slate-700 mb-3">Filter data</h2>
             <div class="space-y-3">
                 <div>
                     <label for="saTahunAjaran" class="block text-xs font-semibold text-slate-600 mb-1">Tahun ajaran (siswa, PKL, PTK, MoU, rombel, industri, prestasi)</label>
@@ -444,7 +431,7 @@ if (document.getElementById('chartSebaran')) {
                     bukaDetail(WIDGET_BASE + '/sekolah?kota=' + encodeURIComponent(d.nama));
                 }
             },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah', footer: () => 'Klik untuk lihat sekolah di kota ini →' } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah', footer: () => 'Klik untuk lihat sekolah di kota ini' } } },
             scales: {
                 x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
                 y: { grid: { display: false }, ticks: { font: { size: 11 } } }
@@ -501,7 +488,7 @@ if (document.getElementById('chartStatus')) {
                                 const val = d.datasets[0].data[i] || 0;
                                 const p = totalStatus ? (val / totalStatus * 100).toFixed(1) : '0';
                                 return {
-                                    text: label + ' · ' + val.toLocaleString('id-ID') + ' (' + p + '%)',
+                                    text: label + ', ' + val.toLocaleString('id-ID') + ' (' + p + '%)',
                                     fillStyle: d.datasets[0].backgroundColor[i],
                                     strokeStyle: d.datasets[0].backgroundColor[i],
                                     pointStyle: 'circle', hidden: !chart.getDataVisibility(i), index: i,
@@ -510,7 +497,7 @@ if (document.getElementById('chartStatus')) {
                         }
                     }
                 },
-                tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)', footer: () => 'Klik untuk buka widget Responden Alumni →' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)', footer: () => 'Klik untuk buka widget Responden Alumni' } }
             }
         },
         plugins: [centerText]
@@ -537,7 +524,7 @@ if (document.getElementById('chartTren')) {
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden', footer: () => 'Klik untuk lihat responden angkatan ini →' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden', footer: () => 'Klik untuk lihat responden angkatan ini' } }
             },
             scales: {
                 x: { grid: { display: false } },
@@ -568,7 +555,7 @@ if (document.getElementById('chartTop')) {
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif', footer: () => 'Klik untuk lihat data siswa sekolah ini →' } }
+                tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif', footer: () => 'Klik untuk lihat data siswa sekolah ini' } }
             },
             scales: {
                 x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
@@ -610,7 +597,7 @@ function gambarUlangCharts() {
                     const d = DATA_SEBARAN[elements[0].index];
                     if (d && d.nama && d.nama !== 'Tidak diketahui') bukaDetail(WIDGET_BASE + '/sekolah?kota=' + encodeURIComponent(d.nama));
                 },
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah', footer: () => 'Klik untuk lihat sekolah di kota ini →' } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' sekolah', footer: () => 'Klik untuk lihat sekolah di kota ini' } } },
                 scales: { x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
             }
         });
@@ -649,12 +636,12 @@ function gambarUlangCharts() {
                                 return d.labels.map((label, i) => {
                                     const val = d.datasets[0].data[i] || 0;
                                     const p = totalStatus ? (val / totalStatus * 100).toFixed(1) : '0';
-                                    return { text: label + ' · ' + val.toLocaleString('id-ID') + ' (' + p + '%)', fillStyle: d.datasets[0].backgroundColor[i], strokeStyle: d.datasets[0].backgroundColor[i], pointStyle: 'circle', hidden: !chart.getDataVisibility(i), index: i };
+                                    return { text: label + ', ' + val.toLocaleString('id-ID') + ' (' + p + '%)', fillStyle: d.datasets[0].backgroundColor[i], strokeStyle: d.datasets[0].backgroundColor[i], pointStyle: 'circle', hidden: !chart.getDataVisibility(i), index: i };
                                 });
                             }
                         }
                     },
-                    tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)', footer: () => 'Klik untuk buka widget Responden Alumni →' } }
+                    tooltip: { callbacks: { label: (c) => ' ' + c.label + ': ' + c.raw.toLocaleString('id-ID') + ' (' + (totalStatus ? (c.raw / totalStatus * 100).toFixed(1) : 0) + '%)', footer: () => 'Klik untuk buka widget Responden Alumni' } }
                 }
             },
             plugins: [center]
@@ -674,7 +661,7 @@ function gambarUlangCharts() {
                     const d = DATA_TREN[elements[0].index];
                     if (d && d.nama) bukaDetail(WIDGET_BASE + '/alumni?tahun=' + encodeURIComponent(d.nama));
                 },
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden', footer: () => 'Klik untuk lihat responden angkatan ini →' } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' responden', footer: () => 'Klik untuk lihat responden angkatan ini' } } },
                 scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } } }
             }
         });
@@ -693,7 +680,7 @@ function gambarUlangCharts() {
                     const d = DATA_TOP[elements[0].index];
                     if (d && d.npsn) bukaDetail(WIDGET_BASE + '/siswa/' + encodeURIComponent(d.npsn));
                 },
-                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif', footer: () => 'Klik untuk lihat data siswa sekolah ini →' } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => ' ' + c.raw.toLocaleString('id-ID') + ' siswa aktif', footer: () => 'Klik untuk lihat data siswa sekolah ini' } } },
                 scales: { x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { precision: 0 } }, y: { grid: { display: false }, ticks: { font: { size: 11 } } } }
             }
         });
@@ -746,9 +733,9 @@ async function muatSA() {
             const a = (fSaKota && fSaKota.value) ? fSaKota.value : 'semua kota';
             const b = (fSaTA && fSaTA.value) ? 'TA ' + fSaTA.value : 'semua TA';
             const c = (fSaDari && fSaDari.value) || (fSaSampai && fSaSampai.value) ? ('lulusan ' + (fSaDari.value || 'awal') + '–' + (fSaSampai.value || 'akhir')) : 'semua lulusan';
-            stateSa.textContent = 'Aktif: ' + a + ' · ' + b + ' · ' + c + ' · data diperbarui.';
+            stateSa.textContent = 'Aktif: ' + a + ', ' + b + ', ' + c + ', data diperbarui.';
             const info = document.getElementById('chartAppliedInfo');
-            if (info) info.textContent = 'Chart menampilkan: ' + a + ' · ' + c + ' · ' + b + ' (chart diperbarui).';
+            if (info) info.textContent = 'Chart menampilkan: ' + a + ', ' + c + ', ' + b + ' (chart diperbarui).';
         }
     } catch (e) { /* biarkan data lama */ }
 }

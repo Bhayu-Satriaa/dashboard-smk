@@ -29,32 +29,32 @@
 
     <div class="dash-with-filter">
     <div class="dash-main">
-    <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+    <div class="stat-row kpi-grid">
         <a href="{{ route('peserta-aktif.index') }}" class="stat stat-link" title="Buka Peserta Didik Aktif">
-            <p class="stat-label">Peserta didik aktif <span class="stat-go">→</span></p>
+            <p class="stat-label">Peserta didik aktif</p>
             <p class="stat-value" data-k="aktif">{{ number_format($countAktif, 0, ',', '.') }}</p>
             @php
                 $totalDapodik = (int) (optional(optional($statistik ?? collect())->get('Jenis kelamin'))->firstWhere('label', 'Total')->total ?? 0);
             @endphp
-            <p class="stat-meta">Mengulang {{ number_format($countMengulang, 0, ',', '.') }} · berhenti {{ number_format($countBerhenti, 0, ',', '.') }}</p>
+            <p class="stat-meta">Mengulang {{ number_format($countMengulang, 0, ',', '.') }}, berhenti {{ number_format($countBerhenti, 0, ',', '.') }}</p>
         </a>
         <a href="{{ route('peserta-pkl.index') }}" class="stat stat-link" title="Buka Peserta PKL">
-            <p class="stat-label">Peserta PKL <span class="stat-go">→</span></p>
+            <p class="stat-label">Peserta PKL</p>
             <p class="stat-value" data-k="pkl">{{ number_format($countPkl, 0, ',', '.') }}</p>
-            <p class="stat-meta">{{ number_format($pklStats['selesai'] ?? 0, 0, ',', '.') }} selesai · {{ number_format($pklStats['sedang_berjalan'] ?? 0, 0, ',', '.') }} berjalan</p>
+            <p class="stat-meta">{{ number_format($pklStats['selesai'] ?? 0, 0, ',', '.') }} selesai, {{ number_format($pklStats['sedang_berjalan'] ?? 0, 0, ',', '.') }} berjalan</p>
         </a>
         <a href="{{ route('data-industri.index') }}" class="stat stat-link" title="Buka Data Industri">
-            <p class="stat-label">Mitra industri <span class="stat-go">→</span></p>
+            <p class="stat-label">Mitra industri</p>
             <p class="stat-value" data-k="industri">{{ number_format($countIndustri, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }} dokumen MoU</p>
         </a>
         <a href="{{ route('alumni-bekerja.index') }}" class="stat stat-link" title="Buka Responden Lulusan">
-            <p class="stat-label">Responden terlacak <span class="stat-go">→</span></p>
+            <p class="stat-label">Responden terlacak</p>
             <p class="stat-value" data-k="alumni">{{ number_format($totalAlumni, 0, ',', '.') }}</p>
-            <p class="stat-meta">{{ $pctFmt($alumniStats['bekerja'] ?? 0) }}% bekerja · {{ $pctFmt($alumniStats['kuliah'] ?? 0) }}% kuliah</p>
+            <p class="stat-meta">{{ $pctFmt($alumniStats['bekerja'] ?? 0) }}% bekerja, {{ $pctFmt($alumniStats['kuliah'] ?? 0) }}% kuliah</p>
         </a>
         <a href="{{ route('penelusuran.index') }}" class="stat stat-link" title="Buka Rekap Penelusuran">
-            <p class="stat-label">Pengisian tracer <span class="stat-go">→</span></p>
+            <p class="stat-label">Pengisian tracer</p>
             <p class="stat-value" data-k="tracer_persen">{{ $tracerPersen ?? 0 }}%</p>
             <p class="stat-meta" data-k="tracer_meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
         </a>
@@ -70,19 +70,19 @@
         <div class="card-body">
             <div class="stat-row stat-row-tight">
                 <a href="{{ route('dapodik.index', ['data-guru']) }}" class="stat stat-flat stat-link" title="Buka Data PTK">
-                    <p class="stat-label">Guru & tenaga kependidikan <span class="stat-go">→</span></p>
+                    <p class="stat-label">Guru & tenaga kependidikan</p>
                     <p class="stat-value" data-k-dapodik="guru">{{ number_format($dapodik['guru'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['mou-kerjasama']) }}" class="stat stat-flat stat-link" title="Buka MoU Kerjasama">
-                    <p class="stat-label">MoU kerjasama <span class="stat-go">→</span></p>
+                    <p class="stat-label">MoU kerjasama</p>
                     <p class="stat-value" data-k-dapodik="mou">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['rombel']) }}" class="stat stat-flat stat-link" title="Buka Rombongan Belajar">
-                    <p class="stat-label">Rombongan belajar <span class="stat-go">→</span></p>
+                    <p class="stat-label">Rombongan belajar</p>
                     <p class="stat-value" data-k-dapodik="rombel">{{ number_format($dapodik['rombel'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['kompetensi-keahlian']) }}" class="stat stat-flat stat-link" title="Buka Kompetensi Keahlian">
-                    <p class="stat-label">Kompetensi keahlian <span class="stat-go">→</span></p>
+                    <p class="stat-label">Kompetensi keahlian</p>
                     <p class="stat-value" data-k-dapodik="jurusan">{{ number_format($dapodik['jurusan'] ?? 0, 0, ',', '.') }}</p>
                 </a>
             </div>
@@ -132,7 +132,7 @@
                     <div class="chart-box" style="height:210px"><canvas id="chartStatusLulusan"></canvas></div>
 
                     <div class="bar-section">
-                        <p class="bar-section-title">Status PKL · {{ number_format($pklTotal, 0, ',', '.') }} peserta</p>
+                        <p class="bar-section-title">Status PKL, {{ number_format($pklTotal, 0, ',', '.') }} peserta</p>
                         <div class="pill-row">
                             <span class="chip chip-ok">Selesai {{ number_format($pklStats['selesai'] ?? 0, 0, ',', '.') }}</span>
                             <span class="chip chip-info">Sedang berjalan {{ number_format($pklStats['sedang_berjalan'] ?? 0, 0, ',', '.') }}</span>
@@ -246,7 +246,7 @@
                 <button type="button" id="resetFilterDash" class="btn btn-quiet" style="width:100%">Reset filter</button>
                 <p class="hint" id="filterState" style="margin-top:8px">
                     @if ($taAktif !== '' || $tahunLulusAktif !== '')
-                        Aktif: {{ $taAktif ?: 'semua TA' }} · {{ $tahunLulusAktif ?: 'semua lulusan' }}
+                        Aktif: {{ $taAktif ?: 'semua TA' }}, {{ $tahunLulusAktif ?: 'semua lulusan' }}
                     @else
                         Semua data ditampilkan.
                     @endif
@@ -272,7 +272,7 @@
             const pct = total > 0 ? (r.n / total * 100).toFixed(1).replace('.', ',') : '0';
             return '<div class="legend-row"><span class="legend-dot" style="background:' + PALETTE[i % PALETTE.length] + '"></span>'
                 + '<span class="legend-label">' + esc(r.label) + '</span>'
-                + '<span class="legend-val">' + fmt(r.n) + ' · ' + pct + '%</span></div>';
+                + '<span class="legend-val">' + fmt(r.n) + ', ' + pct + '%</span></div>';
         }).join('') || '<p class="small muted">Tidak ada data.</p>';
     }
 
@@ -320,7 +320,7 @@
                 ctx.font = '700 11.5px "Plus Jakarta Sans", system-ui, sans-serif';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(fmt(val) + ' · ' + pct + '%', el.x + 8, el.y);
+                ctx.fillText(fmt(val) + ', ' + pct + '%', el.x + 8, el.y);
                 ctx.restore();
             });
         }
@@ -463,7 +463,7 @@
             if (stateEl) {
                 const a = (fTA && fTA.value) ? fTA.value : 'semua TA';
                 const b = (fTL && fTL.value) ? fTL.value : 'semua lulusan';
-                stateEl.textContent = 'Aktif: ' + a + ' · ' + b;
+                stateEl.textContent = 'Aktif: ' + a + ', ' + b;
             }
         } catch (e) { /* biarkan data lama */ }
     };

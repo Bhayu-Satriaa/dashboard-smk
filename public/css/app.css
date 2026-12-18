@@ -1618,3 +1618,73 @@ table.data.industry td.actions .row-link { padding: 0 6px; }
     .dash-with-filter { grid-template-columns: 1fr; }
     .dash-filter { position: static; }
 }
+
+/* ==========================================================================
+   Pembaruan tampilan (sisi sekolah):
+   - kartu KPI netral: tanpa gradien, lingkaran dekoratif, dan warna acak
+   - label dan pemisah biasa: tanpa huruf kapital, panah dekoratif, atau titik tengah
+   - dua kolom di layar kecil; banner tutorial dengan tautan di baris sendiri
+   Blok ini sengaja di akhir file agar menang atas aturan lama di atasnya.
+   ========================================================================== */
+
+.stat-row > .stat,
+.stat-row > .stat:nth-child(4n + 2),
+.stat-row > .stat:nth-child(4n + 3),
+.stat-row > .stat:nth-child(4n + 4),
+.stat-row > .stat.stat-link {
+    background: var(--surface) !important;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    box-shadow: none !important;
+    padding: 16px 18px;
+}
+.stat-row > .stat::after { display: none !important; }
+.stat-row > .stat .stat-label {
+    position: static;
+    color: var(--ink-3);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.stat-row > .stat .stat-value {
+    position: static;
+    color: var(--ink);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.stat-row > .stat .stat-meta { position: static; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+.stat-row > .stat .stat-go { display: none; }
+.stat-row > .stat.stat-link:hover { border-color: var(--line-strong); box-shadow: none !important; transform: none; }
+
+.stat-row.kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+    .stat-row.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+}
+
+.sidebar .nav-section-label { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; }
+.tab-label { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; }
+
+.tutorial-note-links { display: block; margin: 10px 0 0; }
+
+/* Label halaman Upload dan blok statistik: kalimat biasa, bukan huruf kapital */
+.sheet-tag,
+.upload-step,
+.upload-source-label,
+.tahun-bar-label,
+.stat-block-title {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+.upload-source-label, .tahun-bar-label { color: var(--ink-3); }
+
+/* Kartu KPI: tinggi mengikuti isi; jarak antara baris tab dan form */
+.stat-row > .stat { min-height: 0; }
+.stat-row + .tab-group { margin-top: 14px; }
+.tab-group + .tab-group { margin-top: 8px; }
+.tab-group + .control-bar { margin-top: 14px; }
+.stat-row > .stat .stat-meta { margin-top: 4px; }

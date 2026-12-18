@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
     @vite(['resources/css/app.css'])
-    <link rel="stylesheet" href="/css/app.css?v=16">
+    <link rel="stylesheet" href="/css/app.css?v=17">
 </head>
 <body x-data="{ open: false }">
 
@@ -143,7 +143,7 @@
     </button>
     <div class="topbar-school">
         <strong>{{ $schoolName }}</strong>
-        <span>{{ $school->KAB_KOTA ?? 'Kalimantan Timur' }} · NPSN {{ $npsn }}</span>
+        <span>{{ $school->KAB_KOTA ?? 'Kalimantan Timur' }}, NPSN {{ $npsn }}</span>
     </div>
     <span class="topbar-date">
         {{-- ponytail: tanggal pakai Carbon locale id; cukup untuk tampilan topbar --}}

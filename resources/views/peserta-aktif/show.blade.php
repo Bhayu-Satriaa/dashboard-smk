@@ -21,8 +21,8 @@
         <div>
             <h1 class="page-title">{{ $item->nama }}</h1>
             <p class="page-sub">
-                NISN {{ $item->nisn ?: '—' }} · {{ $item->kelas }} {{ $item->konsentrasi_keahlian }}
-                @if ($jk) · {{ $jk }} @endif
+                NISN {{ $item->nisn ?: '—' }}, {{ $item->kelas }} {{ $item->konsentrasi_keahlian }}
+                @if ($jk), {{ $jk }} @endif
             </p>
         </div>
         <div class="page-actions">
