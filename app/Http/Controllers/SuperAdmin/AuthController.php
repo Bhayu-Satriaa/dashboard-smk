@@ -40,7 +40,10 @@ class AuthController extends Controller
 
             Auth::guard('super_admin')->user()->update(['last_login_at' => now()]);
 
-            return redirect()->intended(route('super-admin.dashboard'));
+            // Jangan pakai intended(): url.intended bisa milik guard sekolah (mis. /dashboard).
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('super-admin.dashboard');
         }
 
         return redirect()->to($tujuan)->withErrors([

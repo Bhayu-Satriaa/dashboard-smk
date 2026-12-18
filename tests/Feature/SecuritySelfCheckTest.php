@@ -119,6 +119,26 @@ class SecuritySelfCheckTest extends TestCase
         }
     }
 
+    public function test_super_admin_login_redirects_to_super_admin_dashboard_not_intended_school_url(): void
+    {
+        DB::table('super_admins')->insert([
+            'name' => 'Test SA', 'email' => 'sectest@example.test',
+            'password' => bcrypt('rahasia123'), 'is_active' => true,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        try {
+            // Simulasikan sisa url.intended milik guard sekolah
+            $res = $this->withSession(['url.intended' => '/dashboard'])
+                ->post('/super-admin/login', ['email' => 'sectest@example.test', 'password' => 'rahasia123']);
+
+            $res->assertRedirect(route('super-admin.dashboard'));
+            $this->assertTrue(Auth::guard('super_admin')->check());
+        } finally {
+            DB::table('super_admins')->where('email', 'sectest@example.test')->delete();
+        }
+    }
+
     public function test_blob_upload_uses_random_filename(): void
     {
         config(['services.vercel-blob.token' => 'test-token', 'services.vercel-blob.store_id' => 'store_test123']);
