@@ -30,12 +30,18 @@
             @endif
         </p>
     </div>
-    @if ($kotaAktif !== '')
-        <a href="{{ route('super-admin.widget.index', $def['key']) }}"
-           class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            ← Semua kab/kota
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('super-admin.widget.export', array_filter(['widget' => $def['key'], 'kota' => $kotaAktif !== '' ? $kotaAktif : null])) }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-md shadow-emerald-600/20">
+            Download Excel {{ $kotaAktif !== '' ? $kotaAktif : 'semua kab/kota' }}
         </a>
-    @endif
+        @if ($kotaAktif !== '')
+            <a href="{{ route('super-admin.widget.index', $def['key']) }}"
+               class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                ← Semua kab/kota
+            </a>
+        @endif
+    </div>
 </div>
 
 {{-- Ringkasan angka: berubah mengikuti filter --}}

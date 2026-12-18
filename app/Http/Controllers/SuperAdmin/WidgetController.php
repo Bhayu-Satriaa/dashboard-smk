@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
+use App\Support\XlsxStream;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -407,4 +408,285 @@ class WidgetController extends Controller
             'ringkasStatus' => $ringkasStatus,
         ]);
     }
+
+
+    // ===================== EXPORT EXCEL (provinsi / kab-kota / sekolah) =====================
+
+    /**
+     * Export level provinsi (tanpa ?kota) atau level kab/kota (?kota=Samarinda).
+     */
+    public function export(Request $request, string $widget)
+    {
+        $def = $this->def($widget);
+        $kota = trim((string) $request->query('kota', ''));
+
+        $sekolahAll = DB::table('tabel_sekolah')
+            ->select('NPSN', 'NAMA_SEKOLAH', 'STATUS', 'KAB_KOTA')
+            ->orderBy('NAMA_SEKOLAH')
+            ->get()
+            ->keyBy('NPSN');
+
+        $npsnList = $kota === ''
+            ? $sekolahAll->pluck('NPSN')->all()
+            : $sekolahAll->where('KAB_KOTA', $kota)->pluck('NPSN')->values()->all();
+
+        if ($kota !== '' && $npsnList === []) {
+            abort(404);
+        }
+
+        if ($widget === 'sekolah') {
+            $headers = ['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah', 'Jumlah Sekolah'];
+            $list = $sekolahAll->whereIn('NPSN', $npsnList)->sortBy('NAMA_SEKOLAH')->values();
+            $rows = (function () use ($list) {
+                $i = 0;
+                foreach ($list as $s) {
+                    $i++;
+                    yield [$i, $s->NPSN, $s->NAMA_SEKOLAH, $s->KAB_KOTA, $s->STATUS, 1];
+                }
+            })();
+        } else {
+            [$modHeaders, $extract] = $this->kolomModul($widget);
+            $headers = array_merge(['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah'], $modHeaders);
+            $query = DB::table($def['table'])->whereIn('npsn', $npsnList)->orderBy('npsn')->orderBy('id');
+            $rows = (function () use ($query, $sekolahAll, $extract) {
+                $i = 0;
+                foreach ($query->cursor() as $r) {
+                    $i++;
+                    $s = $sekolahAll[$r->npsn] ?? null;
+                    $base = [$i, $r->npsn, $s->NAMA_SEKOLAH ?? '-', $s->KAB_KOTA ?? '-', $s->STATUS ?? '-'];
+                    foreach ($extract as $fn) {
+                        $base[] = $fn($r);
+                    }
+                    yield $base;
+                }
+            })();
+        }
+
+        $label = $kota === '' ? 'semua-kab-kota' : self::slug($kota);
+        $filename = 'bkk-' . $widget . '-' . $label . '-' . date('Y-m-d') . '.xlsx';
+
+        $path = XlsxStream::write($headers, $rows, $def['label']);
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Export level sekolah (ikut filter aktif: status, kelas, jk, nomor, kategori, tahun, search).
+     */
+    public function exportSekolah(Request $request, string $widget, string $npsn)
+    {
+        abort_if($widget === 'sekolah', 404);
+        $def = $this->def($widget);
+        $sekolah = DB::table('tabel_sekolah')->where('NPSN', $npsn)->first();
+        abort_if($sekolah === null, 404);
+
+        $query = DB::table($def['table'])->where('npsn', $npsn);
+        $this->applyFilters($query, $widget, $request);
+        $query->orderBy('id');
+
+        [$modHeaders, $extract] = $this->kolomModul($widget);
+        $headers = array_merge(['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah'], $modHeaders);
+
+        $rows = (function () use ($query, $sekolah, $extract) {
+            $i = 0;
+            foreach ($query->cursor() as $r) {
+                $i++;
+                $base = [$i, $sekolah->NPSN, $sekolah->NAMA_SEKOLAH, $sekolah->KAB_KOTA, $sekolah->STATUS];
+                foreach ($extract as $fn) {
+                    $base[] = $fn($r);
+                }
+                yield $base;
+            }
+        })();
+
+        $filename = 'bkk-' . $widget . '-' . $npsn . '-' . self::slug($sekolah->NAMA_SEKOLAH) . '-' . date('Y-m-d') . '.xlsx';
+        $path = XlsxStream::write($headers, $rows, $def['label']);
+
+        return response()->download($path, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    private static function slug(string $s): string
+    {
+        return trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($s)), '-') ?: 'data';
+    }
+
+    /**
+     * Filter yang sama dengan halaman detail sekolah.
+     */
+    private function applyFilters($base, string $widget, Request $request): void
+    {
+        $search = trim((string) $request->query('search', ''));
+
+        if ($widget === 'ptk') {
+            $key = (string) $request->query('status', '');
+            if ($key === 'pppk') {
+                $base->where('status_kepegawaian', 'PPPK');
+            } elseif ($key === 'pppk-paruh') {
+                $base->where('status_kepegawaian', 'PPPK Paruh Waktu');
+            } elseif ($key === 'asn') {
+                $base->whereIn('status_kepegawaian', ['PNS', 'ASN']);
+            } elseif ($key === 'honor') {
+                $base->where('status_kepegawaian', 'like', '%Honor%');
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama', 'like', "%{$search}%")
+                        ->orWhere('nip', 'like', "%{$search}%")
+                        ->orWhere('nuptk', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'siswa') {
+            $kelas = (string) $request->query('kelas', '');
+            $jk = (string) $request->query('jk', '');
+            if ($kelas !== '') {
+                $base->where('kelas', $kelas);
+            }
+            if ($jk !== '') {
+                $base->where('jk', $jk);
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama', 'like', "%{$search}%")->orWhere('nisn', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'pkl') {
+            $status = (string) $request->query('status', '');
+            if ($status !== '') {
+                $base->where('status', $status);
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama_peserta', 'like', "%{$search}%")->orWhere('nama_industri', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'industri') {
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama_industri', 'like', "%{$search}%")->orWhere('bidang_usaha', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'mou') {
+            $nomor = (string) $request->query('nomor', 'semua');
+            if ($nomor === 'ada') {
+                $base->whereNotNull('nomor_mou')->whereRaw("TRIM(nomor_mou) NOT IN ('', '-')");
+            } elseif ($nomor === 'belum') {
+                $base->where(fn ($w) => $w->whereNull('nomor_mou')->orWhereRaw("TRIM(nomor_mou) IN ('', '-')"));
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama_dudi', 'like', "%{$search}%")->orWhere('nomor_mou', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'alumni') {
+            $status = (string) $request->query('status', '');
+            $tahun = (string) $request->query('tahun', '');
+            if ($status !== '') {
+                $base->where('status', $status);
+            }
+            if ($tahun !== '') {
+                $base->where('tahun_lulus', $tahun);
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama_alumni', 'like', "%{$search}%")->orWhere('nama_perusahaan', 'like', "%{$search}%");
+                });
+            }
+        } elseif ($widget === 'prestasi') {
+            $kategori = (string) $request->query('kategori', '');
+            if ($kategori !== '') {
+                $base->where('kategori', $kategori);
+            }
+            if ($search !== '') {
+                $base->where(function ($q) use ($search) {
+                    $q->where('nama_siswa', 'like', "%{$search}%")->orWhere('nama_lomba', 'like', "%{$search}%");
+                });
+            }
+        }
+    }
+
+    /**
+     * Header + pengambil nilai kolom modul untuk export (sama dengan kolom di tabel detail).
+     *
+     * @return array{0: array<int,string>, 1: array<int, \Closure>}
+     */
+    private function kolomModul(string $widget): array
+    {
+        return match ($widget) {
+            'ptk' => [[
+                'Nama', 'NIP', 'NUPTK', 'JK', 'Status kepegawaian', 'Jenis PTK', 'Mengajar',
+            ], [
+                fn ($r) => ($r->nama ?: '-') . ((int) ($r->is_dummy ?? 0) === 1 ? ' [dummy]' : ''),
+                fn ($r) => $r->nip ?: '-',
+                fn ($r) => $r->nuptk ?: '-',
+                fn ($r) => $r->jk ?: '-',
+                fn ($r) => $r->status_kepegawaian ?: '-',
+                fn ($r) => $r->jenis_ptk ?: '-',
+                fn ($r) => $r->mengajar ?: '-',
+            ]],
+            'siswa' => [[
+                'Nama', 'NISN', 'JK', 'Kelas', 'Rombel', 'Konsentrasi',
+            ], [
+                fn ($r) => $r->nama ?: '-',
+                fn ($r) => $r->nisn ?: '-',
+                fn ($r) => $r->jk ?: '-',
+                fn ($r) => $r->kelas ?: '-',
+                fn ($r) => $r->rombel ?: '-',
+                fn ($r) => $r->konsentrasi_keahlian ?: '-',
+            ]],
+            'pkl' => [[
+                'Nama peserta', 'Kelas', 'Industri', 'Periode', 'Pembimbing', 'Status',
+            ], [
+                fn ($r) => $r->nama_peserta ?: '-',
+                fn ($r) => $r->kelas ?: '-',
+                fn ($r) => $r->nama_industri ?: '-',
+                fn ($r) => trim(($r->tanggal_mulai ?: '-') . ' s.d. ' . ($r->tanggal_selesai ?: '-')),
+                fn ($r) => $r->nama_pembimbing_1 ?: '-',
+                fn ($r) => $r->status ?: '-',
+            ]],
+            'industri' => [[
+                'Nama industri', 'Bidang usaha', 'Kecamatan', 'Kelurahan', 'Telepon', 'Email',
+            ], [
+                fn ($r) => $r->nama_industri ?: '-',
+                fn ($r) => $r->bidang_usaha ?: '-',
+                fn ($r) => $r->kecamatan ?: '-',
+                fn ($r) => $r->kelurahan ?: '-',
+                fn ($r) => $r->no_telepon_industri ?: '-',
+                fn ($r) => $r->email_industri ?: '-',
+            ]],
+            'mou' => [[
+                'Mitra', 'Jenis kerjasama', 'Nomor MoU', 'Periode', 'Contact person',
+            ], [
+                fn ($r) => $r->nama_dudi ?: '-',
+                fn ($r) => $r->jenis_kerjasama ?: '-',
+                fn ($r) => $r->nomor_mou ?: '-',
+                fn ($r) => trim(($r->tgl_mulai ?: '-') . ' s.d. ' . ($r->tgl_selesai ?: '-')),
+                fn ($r) => $r->contact_person ?: '-',
+            ]],
+            'alumni' => [[
+                'Nama alumni', 'Tahun lulus', 'Status', 'Perusahaan / PT', 'Posisi / jurusan',
+            ], [
+                fn ($r) => $r->nama_alumni ?: '-',
+                fn ($r) => $r->tahun_lulus ?: '-',
+                fn ($r) => $r->status ?: '-',
+                fn ($r) => $r->nama_perusahaan ?: ($r->nama_pt ?: '-'),
+                fn ($r) => $r->posisi ?: ($r->jurusan ?: '-'),
+            ]],
+            'prestasi' => [[
+                'Nama siswa', 'Lomba', 'Tahun', 'Kategori', 'Tingkat', 'Juara',
+            ], [
+                fn ($r) => $r->nama_siswa ?: '-',
+                fn ($r) => $r->nama_lomba ?: '-',
+                fn ($r) => $r->tahun ?: '-',
+                fn ($r) => $r->kategori ?: '-',
+                fn ($r) => $r->tingkat_lomba ?: '-',
+                fn ($r) => $r->juara ?: '-',
+            ]],
+            default => [[], []],
+        };
+    }
 }
+

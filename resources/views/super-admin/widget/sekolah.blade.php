@@ -28,6 +28,8 @@
     <div class="flex flex-wrap gap-2">
         <a href="{{ route('super-admin.widget.index', ['widget' => $def['key'], 'kota' => $sekolah->KAB_KOTA]) }}"
            class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">← {{ $sekolah->KAB_KOTA }}</a>
+        <a href="{{ route('super-admin.widget.sekolah.export', array_merge(['widget' => $def['key'], 'npsn' => $sekolah->NPSN], request()->except('page'))) }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 shadow-md shadow-emerald-600/20">Download Excel</a>
         <a href="{{ route('super-admin.statistik.alumni', $sekolah->NPSN) }}"
            class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-md shadow-blue-600/25">Statistik alumni</a>
     </div>

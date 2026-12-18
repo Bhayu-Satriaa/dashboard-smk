@@ -46,7 +46,9 @@ Route::prefix('super-admin')->name('super-admin.')->group(function () {
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/statistik/alumni/{npsn}', [SuperAdminStatistikController::class, 'alumni'])->name('statistik.alumni');
         Route::get('/widget/{widget}', [SuperAdminWidgetController::class, 'index'])->name('widget.index');
+        Route::get('/widget/{widget}/export', [SuperAdminWidgetController::class, 'export'])->name('widget.export');
         Route::get('/widget/{widget}/{npsn}', [SuperAdminWidgetController::class, 'sekolah'])->name('widget.sekolah');
+        Route::get('/widget/{widget}/{npsn}/export', [SuperAdminWidgetController::class, 'exportSekolah'])->name('widget.sekolah.export');
     });
 });
 
