@@ -67,27 +67,20 @@ class DashboardController extends Controller
         $ptk = $hitung('dapodik_ptk');
         $industri = $hitung('data_industri');
         $mou = $hitung('mou_kerjasama');
-        // Bila filter tahun ajaran dipilih dan rentang tahun lulus kosong, pakai TA:
-        // TA 2026/2027 mencakup lulusan 2026..2027 (umumnya lulusan tahun pertama TA).
-        $dariAlumni = $dari;
-        $sampaiAlumni = $sampai;
-        if ($taFilter !== null && !$adaRentang) {
-            $y1 = (int) substr($taFilter, 0, 4);
-            $dariAlumni = (string) $y1;
-            $sampaiAlumni = (string) ($y1 + 1);
-        }
+        // Alumni & tracer memakai filter TAHUN LULUS (bukan tahun ajaran).
+        // Tahun ajaran hanya memengaruhi data per tahun ajaran (siswa, PKL, PTK, MoU, dst).
         $alumniQuery = DB::table('alumni_bekerja')->whereIn('npsn', $npsn);
-        if ($adaRentang || $taFilter !== null) {
-            if ($dariAlumni !== '') $alumniQuery->where('tahun_lulus', '>=', $dariAlumni);
-            if ($sampaiAlumni !== '') $alumniQuery->where('tahun_lulus', '<=', $sampaiAlumni);
+        if ($adaRentang) {
+            if ($dari !== '') $alumniQuery->where('tahun_lulus', '>=', $dari);
+            if ($sampai !== '') $alumniQuery->where('tahun_lulus', '<=', $sampai);
         }
         $alumni = $npsn === [] ? collect() : $alumniQuery->selectRaw('npsn, count(*) as n')->groupBy('npsn')->pluck('n', 'npsn');
 
         // Total lulusan per sekolah (dari rekap penelusuran) untuk hitung % pengisian tracer.
         $lulusanQuery = DB::table('penelusuran_lulusan')->whereIn('npsn', $npsn);
-        if ($adaRentang || $taFilter !== null) {
-            if ($dariAlumni !== '') $lulusanQuery->where('tahun_lulus', '>=', $dariAlumni);
-            if ($sampaiAlumni !== '') $lulusanQuery->where('tahun_lulus', '<=', $sampaiAlumni);
+        if ($adaRentang) {
+            if ($dari !== '') $lulusanQuery->where('tahun_lulus', '>=', $dari);
+            if ($sampai !== '') $lulusanQuery->where('tahun_lulus', '<=', $sampai);
         }
         $lulusan = $npsn === [] ? collect() : $lulusanQuery
             ->selectRaw('npsn, sum(jumlah_lulusan) as n')
@@ -133,9 +126,9 @@ class DashboardController extends Controller
         $statusAlumni = ['bekerja' => 0, 'kuliah' => 0, 'wirausaha' => 0, 'pengangguran' => 0, 'lain' => 0];
         if ($npsn !== []) {
             $qStatus = DB::table('alumni_bekerja')->whereIn('npsn', $npsn);
-            if ($adaRentang || $taFilter !== null) {
-                if ($dariAlumni !== '') $qStatus->where('tahun_lulus', '>=', $dariAlumni);
-                if ($sampaiAlumni !== '') $qStatus->where('tahun_lulus', '<=', $sampaiAlumni);
+            if ($adaRentang) {
+                if ($dari !== '') $qStatus->where('tahun_lulus', '>=', $dari);
+                if ($sampai !== '') $qStatus->where('tahun_lulus', '<=', $sampai);
             }
             $mentah = $qStatus
                 ->selectRaw('status, count(*) as n')
@@ -164,9 +157,9 @@ class DashboardController extends Controller
             $qTren = DB::table('alumni_bekerja')
                 ->whereIn('npsn', $npsn)
                 ->whereNotNull('tahun_lulus');
-            if ($adaRentang || $taFilter !== null) {
-                if ($dariAlumni !== '') $qTren->where('tahun_lulus', '>=', $dariAlumni);
-                if ($sampaiAlumni !== '') $qTren->where('tahun_lulus', '<=', $sampaiAlumni);
+            if ($adaRentang) {
+                if ($dari !== '') $qTren->where('tahun_lulus', '>=', $dari);
+                if ($sampai !== '') $qTren->where('tahun_lulus', '<=', $sampai);
             }
             $trenTahun = $qTren
                 ->selectRaw('tahun_lulus, count(*) as n')

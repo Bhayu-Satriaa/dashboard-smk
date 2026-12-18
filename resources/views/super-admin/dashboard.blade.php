@@ -119,7 +119,7 @@
                 </div>
                 <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative" data-kpi="{{ $k['key'] }}">{{ is_numeric($k['nilai']) ? $angka($k['nilai']) : $k['nilai'] }}</p>
                 <p class="mt-2 text-xs font-semibold text-white/95 relative flex items-center justify-between gap-2">
-                    <span>{{ $k['sub'] }}</span>
+                    <span data-kpi-sub="{{ $k['key'] }}">{{ $k['sub'] }}</span>
                     <span class="text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition">Lihat detail →</span>
                 </p>
             </a>
@@ -127,6 +127,9 @@
     </div>
 
     {{-- Analitik (Chart.js) --}}
+    <p class="text-xs text-slate-500" id="chartAppliedInfo" style="margin-top:2px">
+        Chart menampilkan: semua kab/kota · semua tahun lulus · semua tahun ajaran.
+    </p>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
@@ -713,6 +716,7 @@ async function muatSA() {
             document.querySelectorAll('[data-kpi="' + k.key + '"]').forEach(el => {
                 el.textContent = (typeof k.nilai === 'string' && k.nilai.includes('%')) ? k.nilai : Number(k.nilai).toLocaleString('id-ID');
             });
+            document.querySelectorAll('[data-kpi-sub="' + k.key + '"]').forEach(el => { el.textContent = k.sub || ''; });
         });
 
         DATA_SEBARAN = d.chartKota || [];
@@ -743,6 +747,8 @@ async function muatSA() {
             const b = (fSaTA && fSaTA.value) ? 'TA ' + fSaTA.value : 'semua TA';
             const c = (fSaDari && fSaDari.value) || (fSaSampai && fSaSampai.value) ? ('lulusan ' + (fSaDari.value || 'awal') + '–' + (fSaSampai.value || 'akhir')) : 'semua lulusan';
             stateSa.textContent = 'Aktif: ' + a + ' · ' + b + ' · ' + c + ' · data diperbarui.';
+            const info = document.getElementById('chartAppliedInfo');
+            if (info) info.textContent = 'Chart menampilkan: ' + a + ' · ' + c + ' · ' + b + ' (chart diperbarui).';
         }
     } catch (e) { /* biarkan data lama */ }
 }
