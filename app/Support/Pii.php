@@ -17,33 +17,8 @@ class Pii
     /** Prefix payload terenkripsi Laravel: base64 dari {"iv":...}. */
     private const PREFIX = 'eyJpdiI';
 
-    /** table => kolom yang dienkripsi */
-    public const TABLES = [
-        'peserta_didik_aktif' => [
-            'tempat_lahir', 'tanggal_lahir', 'nik', 'alamat', 'rt', 'rw', 'dusun',
-            'kelurahan', 'kecamatan', 'kode_pos', 'jenis_tinggal', 'alat_transportasi',
-            'telepon', 'hp', 'email', 'skhun', 'penerima_kps', 'no_kps',
-            'ayah_nama', 'ayah_tahun_lahir', 'ayah_jenjang_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_nik',
-            'ibu_nama', 'ibu_tahun_lahir', 'ibu_jenjang_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_nik',
-            'wali_nama', 'wali_tahun_lahir', 'wali_jenjang_pendidikan', 'wali_pekerjaan', 'wali_penghasilan', 'wali_nik',
-            'no_peserta_un', 'no_seri_ijazah', 'penerima_kip', 'nomor_kip', 'nama_di_kip', 'nomor_kks',
-            'no_reg_akta_lahir', 'bank', 'no_rekening', 'rekening_atas_nama',
-            'layak_pip', 'alasan_layak_pip', 'kebutuhan_khusus', 'sekolah_asal', 'anak_ke',
-            'lintang', 'bujur', 'no_kk', 'berat_badan', 'tinggi_badan', 'lingkar_kepala',
-            'jml_saudara', 'jarak_rumah_km', 'raw_json',
-        ],
-        'dapodik_ptk' => ['tempat_lahir', 'tanggal_lahir', 'nik', 'raw_json'],
-        'dapodik_rombel' => ['raw_json'],
-        'dapodik_profil' => ['raw_json'],
-        'dapodik_blockgrant' => ['raw_json'],
-        'kompetensi_keahlian' => ['raw_json'],
-        'unit_produksi_tefa' => ['raw_json'],
-        'data_industri' => ['fax', 'npwp', 'raw_json'],
-        'mou_kerjasama' => ['npwp_dudi', 'telp_kantor', 'fax', 'contact_person', 'telp_contact', 'raw_json'],
-        'alumni_bekerja' => ['raw_json'],
-        'peserta_didik_pkl' => ['raw_json'],
-        'guru_magang_industri' => ['email_perusahaan', 'no_telepon_perusahaan', 'alamat_perusahaan'],
-    ];
+    /** table => kolom yang dienkripsi (kosong = enkripsi PII nonaktif). Pilihan kolom ditentukan user. */
+    public const TABLES = [];
 
     public static function isEncrypted($value): bool
     {
