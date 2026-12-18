@@ -42,7 +42,7 @@ Route::prefix('super-admin')->name('super-admin.')->group(function () {
         Route::post('/login', [SuperAdminAuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
     });
 
-    Route::middleware(['super_admin'])->group(function () {
+    Route::middleware(['super_admin', 'role:super_admin,super_admin'])->group(function () {
         Route::post('/logout', [SuperAdminAuthController::class, 'logout'])->name('logout');
         Route::get('/dashboard', [SuperAdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/statistik/alumni/{npsn}', [SuperAdminStatistikController::class, 'alumni'])->name('statistik.alumni');
@@ -62,7 +62,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:login');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'permission:akses-operator'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/upload', [UploadController::class, 'index'])->name('upload.index');

@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 class SuperAdmin extends Authenticatable
 {
+    use HasRoles;
+
+    protected $guard_name = 'super_admin';
+
     protected $table = 'super_admins';
 
     protected $fillable = [

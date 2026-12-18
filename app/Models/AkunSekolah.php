@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 class AkunSekolah extends Authenticatable
 {
+    use HasRoles;
+
+    protected $guard_name = 'web';
+
     protected $table = 'akun_sekolah';
 
     protected $fillable = [

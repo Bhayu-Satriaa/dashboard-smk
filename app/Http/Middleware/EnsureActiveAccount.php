@@ -21,6 +21,15 @@ class EnsureActiveAccount
             return redirect()->route('login')->withErrors(['npsn' => 'Akun dinonaktifkan.']);
         }
 
+        // Pastikan akun operator punya role dasar (untuk akun baru yang belum di-assign).
+        if ($user && method_exists($user, 'hasRole') && ! $user->roles()->exists()) {
+            try {
+                $user->assignRole('operator_sekolah');
+            } catch (\Throwable) {
+                // role belum di-seed; biarkan lewat agar halaman tetap bisa dibuka
+            }
+        }
+
         return $next($request);
     }
 }

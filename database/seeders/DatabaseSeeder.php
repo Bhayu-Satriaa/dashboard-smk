@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             DataDummyPesertaDidikKeseluruhanSeeder::class,
             DataDummyAlumniBekerjaSeeder::class,
             Smk7Seeder::class,
+            RolesPermissionsSeeder::class,
         ]);
     }
 }

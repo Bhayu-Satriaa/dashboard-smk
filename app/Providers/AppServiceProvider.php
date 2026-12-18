@@ -29,6 +29,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Super admin (guard super_admin) selalu lolos semua pengecekan permission.
+        \Illuminate\Support\Facades\Gate::before(function ($user, string $ability) {
+            if ($user instanceof \App\Models\SuperAdmin) {
+                return true;
+            }
+
+            return null;
+        });
+
         $proxies = trim((string) config('app.trusted_proxies', ''));
         TrustProxies::at($proxies === '*' ? '*' : array_values(array_filter(array_map('trim', explode(',', $proxies)))));
 
