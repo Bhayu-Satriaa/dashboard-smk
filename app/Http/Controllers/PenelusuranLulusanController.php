@@ -92,6 +92,13 @@ class PenelusuranLulusanController extends Controller
                     continue;
                 }
 
+                if (\Illuminate\Support\Facades\Schema::hasColumn('penelusuran_lulusan', 'is_dummy')) {
+                    // data asli menggantikan baris dummy dengan kunci yang sama
+                    DB::table('penelusuran_lulusan')
+                        ->where('npsn', $npsn)->where('tahun_lulus', (int) $tahun)
+                        ->where('is_dummy', 1)->delete();
+                }
+
                 DB::table('penelusuran_lulusan')->updateOrInsert(
                     ['npsn' => $npsn, 'tahun_lulus' => (int) $tahun],
                     $record + ['updated_at' => now(), 'created_at' => now()]

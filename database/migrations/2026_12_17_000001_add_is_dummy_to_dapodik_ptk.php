@@ -20,9 +20,13 @@ return new class extends Migration
             $hasNpsnIndex = true; // anggap sudah ada bila tidak bisa dicek
         }
         if (!$hasNpsnIndex) {
-            Schema::table('dapodik_ptk', function (Blueprint $table) {
-                $table->index('npsn');
-            });
+            try {
+                Schema::table('dapodik_ptk', function (Blueprint $table) {
+                    $table->index('npsn');
+                });
+            } catch (\Throwable) {
+                // index sudah ada (dibuat manual saat seed dummy PTK)
+            }
         }
     }
 

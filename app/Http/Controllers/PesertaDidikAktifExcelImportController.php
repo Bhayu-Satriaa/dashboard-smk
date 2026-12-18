@@ -227,10 +227,13 @@ class PesertaDidikAktifExcelImportController extends Controller
         $columns = \Illuminate\Support\Facades\Schema::getColumnListing('peserta_didik_aktif');
 
         DB::transaction(function () use ($rows, $npsn, $tahun, $now, $columns, &$inserted) {
-            DB::table('peserta_didik_aktif')
+            $hapus = DB::table('peserta_didik_aktif')
                 ->where('npsn', $npsn)
-                ->where('tahun_ajaran', $tahun)
-                ->delete();
+                ->where('tahun_ajaran', $tahun);
+            if (\Illuminate\Support\Facades\Schema::hasColumn('peserta_didik_aktif', 'is_dummy')) {
+                $hapus->where('is_dummy', 0); // dummy uji tidak ikut terhapus saat impor ulang
+            }
+            $hapus->delete();
 
             foreach (array_chunk($rows, 200) as $chunk) {
                 $insert = [];
