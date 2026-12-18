@@ -325,12 +325,24 @@ class WidgetController extends Controller
                 'Contact person' => fn ($r) => $r->contact_person ?: '-',
             ];
         } elseif ($widget === 'alumni') {
-            $statusAda = DB::table($table)->where('npsn', $npsn)->whereNotNull('status')->select('status')->distinct()->orderBy('status')->pluck('status');
+            $statusAda = DB::table($table)->where('npsn', $npsn)->whereNotNull('status')->where('status', '!=', '')
+                ->select('status')->distinct()->orderBy('status')->pluck('status');
+            $adaKosong = DB::table($table)->where('npsn', $npsn)
+                ->where(fn ($w) => $w->whereNull('status')->orWhere('status', ''))->exists();
             $statusAktif = (string) $request->query('status', '');
             $tahunAktif = (string) $request->query('tahun', '');
             $tahunAda = DB::table($table)->where('npsn', $npsn)->whereNotNull('tahun_lulus')->distinct()->orderBy('tahun_lulus')->pluck('tahun_lulus');
 
             $chips[] = ['label' => 'Semua', 'count' => (clone $base)->count(), 'url' => $request->fullUrlWithQuery(['status' => null, 'tahun' => null]), 'active' => $statusAktif === '' && $tahunAktif === ''];
+            if ($adaKosong) {
+                $aktif = $statusAktif === 'kosong';
+                $chips[] = [
+                    'label' => 'Tidak diisi',
+                    'count' => (clone $base)->where(fn ($w) => $w->whereNull('status')->orWhere('status', ''))->count(),
+                    'url' => $aktif ? $request->fullUrlWithQuery(['status' => null]) : $request->fullUrlWithQuery(['status' => 'kosong']),
+                    'active' => $aktif,
+                ];
+            }
             foreach ($statusAda as $st) {
                 $aktif = $statusAktif === $st;
                 $chips[] = [
@@ -340,7 +352,9 @@ class WidgetController extends Controller
                     'active' => $aktif,
                 ];
             }
-            if ($statusAktif !== '') {
+            if ($statusAktif === 'kosong') {
+                $base->where(fn ($w) => $w->whereNull('status')->orWhere('status', ''));
+            } elseif ($statusAktif !== '') {
                 $base->where('status', $statusAktif);
             }
             if ($tahunAktif !== '' && $tahunAda->contains($tahunAktif)) {
@@ -616,7 +630,9 @@ class WidgetController extends Controller
         } elseif ($widget === 'alumni') {
             $status = (string) $request->query('status', '');
             $tahun = (string) $request->query('tahun', '');
-            if ($status !== '') {
+            if ($status === 'kosong') {
+                $base->where(fn ($w) => $w->whereNull('status')->orWhere('status', ''));
+            } elseif ($status !== '') {
                 $base->where('status', $status);
             }
             if ($tahun !== '') {
