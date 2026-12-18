@@ -1,0 +1,486 @@
+// DBML Dashboard BKK SMK Kaltim — dari schema SQLite demo.sqlite
+
+Table tabel_sekolah {
+  NPSN varchar [pk]
+  NAMA_SEKOLAH varchar [not null]
+  STATUS varchar
+  KAB_KOTA varchar
+}
+
+Table akun_sekolah {
+  id integer [pk]
+  npsn varchar [not null]
+  password varchar [not null]
+  is_active integer [not null]
+  last_login_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table super_admins {
+  id integer [pk]
+  name varchar [not null]
+  email varchar [not null]
+  password varchar [not null]
+  is_active integer [not null]
+  last_login_at timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table peserta_didik_aktif {
+  id integer [pk]
+  npsn varchar [not null]
+  nisn varchar [not null]
+  nama varchar [not null]
+  konsentrasi_keahlian varchar [not null]
+  kelas varchar [not null]
+  rombel varchar
+  created_at timestamp
+  updated_at timestamp
+  nipd varchar
+  jk varchar
+  tempat_lahir varchar
+  tanggal_lahir timestamp
+  nik varchar
+  agama varchar
+  alamat text
+  rt varchar
+  rw varchar
+  dusun varchar
+  kelurahan varchar
+  kecamatan varchar
+  kode_pos varchar
+  jenis_tinggal varchar
+  alat_transportasi varchar
+  telepon varchar
+  hp varchar
+  email varchar
+  skhun varchar
+  penerima_kps varchar
+  no_kps varchar
+  ayah_nama varchar
+  ayah_tahun_lahir varchar
+  ayah_jenjang_pendidikan varchar
+  ayah_pekerjaan varchar
+  ayah_penghasilan varchar
+  ayah_nik varchar
+  ibu_nama varchar
+  ibu_tahun_lahir varchar
+  ibu_jenjang_pendidikan varchar
+  ibu_pekerjaan varchar
+  ibu_penghasilan varchar
+  ibu_nik varchar
+  wali_nama varchar
+  wali_tahun_lahir varchar
+  wali_jenjang_pendidikan varchar
+  wali_pekerjaan varchar
+  wali_penghasilan varchar
+  wali_nik varchar
+  no_peserta_un varchar
+  no_seri_ijazah varchar
+  penerima_kip varchar
+  nomor_kip varchar
+  nama_di_kip varchar
+  nomor_kks varchar
+  no_reg_akta_lahir varchar
+  bank varchar
+  no_rekening varchar
+  rekening_atas_nama varchar
+  layak_pip varchar
+  alasan_layak_pip text
+  kebutuhan_khusus varchar
+  sekolah_asal varchar
+  anak_ke varchar
+  lintang varchar
+  bujur varchar
+  no_kk varchar
+  berat_badan varchar
+  tinggi_badan varchar
+  lingkar_kepala varchar
+  jml_saudara varchar
+  jarak_rumah_km varchar
+  raw_json text
+  tahun_ajaran varchar
+}
+
+Table peserta_didik_pkl {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_peserta varchar [not null]
+  kelas varchar [not null]
+  konsentrasi_keahlian varchar [not null]
+  nama_industri varchar [not null]
+  tanggal_mulai timestamp [not null]
+  tanggal_selesai timestamp
+  tahun_pelajaran integer [not null]
+  status varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+  data_industri_id integer
+  nama_pembimbing_1 varchar
+  nama_pembimbing_2 varchar
+  no_mou varchar
+  jenis_aktivitas varchar
+  judul_aktivitas varchar
+  sk_tugas varchar
+  tanggal_tugas timestamp
+  tingkat_pendidikan varchar
+  rombel varchar
+  raw_json text
+  tahun_ajaran varchar
+  nisn varchar
+  peserta_didik_id integer
+}
+
+Table peserta_didik_mengulang {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_peserta varchar [not null]
+  kelas varchar [not null]
+  konsentrasi_keahlian varchar [not null]
+  alasan text [not null]
+  tahun_ajaran varchar [not null]
+  status varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table peserta_didik_berhenti {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_peserta varchar [not null]
+  kelas varchar [not null]
+  konsentrasi_keahlian varchar [not null]
+  alasan text [not null]
+  tahun_ajaran varchar [not null]
+  status varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table peserta_didik_mutasi {
+  id integer [pk]
+  npsn varchar [not null]
+  nisn varchar
+  nama_peserta varchar [not null]
+  kelas varchar [not null]
+  konsentrasi_keahlian varchar
+  jenis_mutasi varchar [not null]
+  tanggal_mutasi timestamp
+  alasan text
+  sekolah_asal_tujuan varchar
+  tahun_ajaran varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table peserta_didik_keseluruhan {
+  id integer [pk]
+  npsn varchar [not null]
+  tahun_ajaran varchar [not null]
+  jumlah_kelas_x integer [not null]
+  jumlah_kelas_xi integer [not null]
+  jumlah_kelas_xii integer [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table dapodik_ptk {
+  id integer [pk]
+  npsn varchar [not null]
+  nama varchar [not null]
+  nuptk varchar
+  jk varchar
+  tempat_lahir varchar
+  tanggal_lahir timestamp
+  nip varchar
+  status_kepegawaian varchar
+  jenis_ptk varchar
+  gelar_depan varchar
+  gelar_belakang varchar
+  jenjang varchar
+  jurusan varchar
+  sertifikasi varchar
+  tmt_kerja timestamp
+  tugas_tambahan varchar
+  mengajar text
+  jam_tugas_tambahan varchar
+  jjm varchar
+  total_jjm varchar
+  siswa varchar
+  kompetensi text
+  nik varchar
+  jabatan_ptk varchar
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+  is_dummy integer [not null]
+}
+
+Table dapodik_rombel {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_rombel varchar [not null]
+  tingkat_kelas varchar
+  siswa_l integer
+  siswa_p integer
+  siswa_total integer
+  wali_kelas varchar
+  kurikulum varchar
+  ruangan varchar
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+}
+
+Table dapodik_profil {
+  id integer [pk]
+  npsn varchar [not null]
+  label varchar [not null]
+  nilai text
+  kelompok varchar
+  urutan integer [not null]
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+}
+
+Table dapodik_statistik {
+  id integer [pk]
+  npsn varchar [not null]
+  tahun_ajaran varchar
+  kelompok varchar [not null]
+  label varchar [not null]
+  l integer
+  p integer
+  total integer
+  urutan integer [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table kompetensi_keahlian {
+  id integer [pk]
+  npsn varchar [not null]
+  bidang_keahlian varchar
+  program_keahlian varchar
+  kompetensi_keahlian varchar
+  sk_izin varchar
+  tanggal_izin timestamp
+  jumlah_pendaftar integer
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+}
+
+Table dapodik_blockgrant {
+  id integer [pk]
+  npsn varchar [not null]
+  tahun varchar
+  jenis_bantuan varchar
+  sumber_bantuan varchar
+  besar_bantuan decimal
+  dana_pendamping decimal
+  peruntukan_dana varchar
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+}
+
+Table data_industri {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_industri varchar [not null]
+  alamat_industri text [not null]
+  kab_kota varchar [not null]
+  provinsi varchar [not null]
+  email_industri varchar
+  no_telepon_industri varchar
+  created_at timestamp
+  updated_at timestamp
+  file_csv varchar
+  bidang_usaha varchar
+  kelurahan varchar
+  rt varchar
+  rw varchar
+  dusun varchar
+  kecamatan varchar
+  kode_pos varchar
+  lintang varchar
+  bujur varchar
+  fax varchar
+  website varchar
+  npwp varchar
+  raw_json text
+  tahun_ajaran varchar
+}
+
+Table mou_kerjasama {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_dudi varchar
+  jenis_kerjasama varchar
+  nomor_mou varchar
+  judul_mou varchar
+  tgl_mulai timestamp
+  tgl_selesai timestamp
+  npwp_dudi varchar
+  bidang_usaha varchar
+  telp_kantor varchar
+  fax varchar
+  contact_person varchar
+  telp_contact varchar
+  jabatan_contact varchar
+  raw_json text
+  created_at timestamp
+  updated_at timestamp
+  tahun_ajaran varchar
+}
+
+Table mou_dokumen {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_dudi varchar [not null]
+  nomor_mou varchar
+  dokumen varchar [not null]
+  nama_asli varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table unit_produksi_tefa {
+  id integer [pk]
+  npsn varchar [not null]
+  kompetensi_keahlian varchar
+  kelompok_produksi varchar
+  nama_unit_produksi varchar [not null]
+  jenis varchar [not null]
+  tahun varchar
+  keterangan text
+  created_at timestamp
+  updated_at timestamp
+  raw_json text
+  tahun_ajaran varchar
+}
+
+Table alumni_bekerja {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_alumni varchar [not null]
+  tahun_lulus varchar [not null]
+  nama_perusahaan varchar
+  posisi varchar
+  created_at timestamp
+  updated_at timestamp
+  status varchar [not null]
+  masa_tunggu_bulan integer
+  sesuai_keahlian varchar
+  penghasilan_diatas_umr varchar
+  nama_pt varchar
+  jurusan varchar
+  nisn varchar
+  kompetensi_keahlian varchar
+  program_keahlian varchar
+  bidang_keahlian varchar
+  jenis_kelamin varchar
+  provinsi_kerja varchar
+  kota_kerja varchar
+  negara_kerja varchar
+  provinsi_usaha varchar
+  kota_usaha varchar
+  negara_usaha varchar
+  bidang_usaha varchar
+  jenis_usaha varchar
+  nama_produk_usaha text
+  keselarasan_studi varchar
+}
+
+Table penelusuran_lulusan {
+  id integer [pk]
+  npsn varchar [not null]
+  tahun_lulus integer [not null]
+  jumlah_lulusan integer [not null]
+  bekerja integer [not null]
+  masa_tunggu_kurang_3bulan integer [not null]
+  sesuai_konsentrasi integer [not null]
+  diatas_ump integer [not null]
+  melanjutkan integer [not null]
+  wirausaha integer [not null]
+  keterangan text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table prestasi_siswa {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_siswa varchar [not null]
+  nisn varchar
+  tingkat_lomba varchar [not null]
+  juara varchar [not null]
+  jenis_prestasi varchar
+  nama_lomba varchar
+  tanggal timestamp
+  keterangan text
+  created_at timestamp
+  updated_at timestamp
+  kategori varchar [not null]
+  tahun integer
+  penyelenggara varchar
+  hadiah varchar
+}
+
+Table guru_magang_industri {
+  id integer [pk]
+  npsn varchar [not null]
+  nama_guru varchar [not null]
+  nama_perusahaan varchar [not null]
+  alamat_perusahaan text [not null]
+  kab_kota_perusahaan varchar [not null]
+  provinsi_perusahaan varchar [not null]
+  durasi_magang varchar [not null]
+  email_perusahaan varchar
+  no_telepon_perusahaan varchar
+  created_at timestamp
+  updated_at timestamp
+  tanggal_mulai timestamp
+  tanggal_selesai timestamp
+  surat_tugas varchar
+  sertifikat varchar
+}
+
+Table guru_tamu {
+  id integer [pk]
+  npsn varchar [not null]
+  kebutuhan_guru_tamu text [not null]
+  jumlah_guru_tamu integer [not null]
+  jumlah_capaian_pembelajaran integer [not null]
+  jumlah_jam_pelajaran integer [not null]
+  created_at timestamp
+  updated_at timestamp
+  nama_guru_tamu varchar [not null]
+  tahun integer [not null]
+  materi_pembahasan text
+  dokumentasi varchar
+}
+
+// Relasi (foreign key SQLite)
+Ref: akun_sekolah.npsn > tabel_sekolah.NPSN
+Ref: guru_magang_industri.npsn > tabel_sekolah.NPSN
+Ref: guru_tamu.npsn > tabel_sekolah.NPSN
+Ref: data_industri.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_keseluruhan.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_pkl.data_industri_id > data_industri.id
+Ref: peserta_didik_pkl.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_berhenti.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_mengulang.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_aktif.npsn > tabel_sekolah.NPSN
+Ref: peserta_didik_mutasi.npsn > tabel_sekolah.NPSN
+Ref: unit_produksi_tefa.npsn > tabel_sekolah.NPSN
+Ref: alumni_bekerja.npsn > tabel_sekolah.NPSN
