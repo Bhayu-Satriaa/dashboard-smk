@@ -1,0 +1,31 @@
+<?php
+require __DIR__ . '/../vendor/autoload.php';
+$app = require __DIR__ . '/../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+$admin = Illuminate\Support\Facades\DB::table('super_admins')->first();
+Illuminate\Support\Facades\Auth::guard('super_admin')->loginUsingId($admin->id);
+$gagal = 0;
+$ok = function ($l,$c) use (&$gagal){ echo ($c?'OK   ':'GAGAL')." $l\n"; if(!$c)$gagal++; };
+
+$res = $kernel->handle(Illuminate\Http\Request::create('/super-admin/dashboard?format=json', 'GET'));
+$json = json_decode($res->getContent(), true);
+$ok('json superadmin 200', $res->getStatusCode() === 200 && is_array($json));
+$ok('json punya kartu/chart', isset($json['kartu'], $json['chartKota'], $json['chartStatus'], $json['chartTren'], $json['chartTop'], $json['laporan']));
+$res2 = $kernel->handle(Illuminate\Http\Request::create('/super-admin/dashboard?format=json&kota=Samarinda&tahun_ajaran=2026/2027', 'GET'));
+$json2 = json_decode($res2->getContent(), true);
+$ok('filter kota+TA: laporan <= semua', $res2->getStatusCode() === 200 && count($json2['laporan']) <= count($json['laporan']));
+
+// operator json
+$user = App\Models\AkunSekolah::where('npsn','30403017')->firstOrFail();
+Illuminate\Support\Facades\Auth::guard('super_admin')->logout();
+Illuminate\Support\Facades\Auth::guard('web')->setUser($user);
+$res3 = $kernel->handle(Illuminate\Http\Request::create('/dashboard?format=json', 'GET'));
+$j3 = json_decode($res3->getContent(), true);
+$ok('json operator 200 + cards/sebaran', $res3->getStatusCode() === 200 && isset($j3['cards'], $j3['sebaran'], $j3['pklStats'], $j3['alumniStats']));
+$res4 = $kernel->handle(Illuminate\Http\Request::create('/dashboard?format=json&tahun_ajaran=2026/2027&tahun_lulus=2025', 'GET'));
+$j4 = json_decode($res4->getContent(), true);
+$ok('operator filter TA+lulusan jalan', $res4->getStatusCode() === 200 && isset($j4['cards']['alumni']));
+
+echo $gagal===0 ? "SEMUA OK\n" : "GAGAL: $gagal\n";
+exit($gagal===0?0:1);

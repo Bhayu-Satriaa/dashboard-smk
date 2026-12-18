@@ -27,10 +27,12 @@
         </div>
     </div>
 
+    <div class="dash-with-filter">
+    <div class="dash-main">
     <div class="stat-row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
         <a href="{{ route('peserta-aktif.index') }}" class="stat stat-link" title="Buka Peserta Didik Aktif">
             <p class="stat-label">Peserta didik aktif <span class="stat-go">→</span></p>
-            <p class="stat-value">{{ number_format($countAktif, 0, ',', '.') }}</p>
+            <p class="stat-value" data-k="aktif">{{ number_format($countAktif, 0, ',', '.') }}</p>
             @php
                 $totalDapodik = (int) (optional(optional($statistik ?? collect())->get('Jenis kelamin'))->firstWhere('label', 'Total')->total ?? 0);
             @endphp
@@ -38,22 +40,22 @@
         </a>
         <a href="{{ route('peserta-pkl.index') }}" class="stat stat-link" title="Buka Peserta PKL">
             <p class="stat-label">Peserta PKL <span class="stat-go">→</span></p>
-            <p class="stat-value">{{ number_format($countPkl, 0, ',', '.') }}</p>
+            <p class="stat-value" data-k="pkl">{{ number_format($countPkl, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($pklStats['selesai'] ?? 0, 0, ',', '.') }} selesai · {{ number_format($pklStats['sedang_berjalan'] ?? 0, 0, ',', '.') }} berjalan</p>
         </a>
         <a href="{{ route('data-industri.index') }}" class="stat stat-link" title="Buka Data Industri">
             <p class="stat-label">Mitra industri <span class="stat-go">→</span></p>
-            <p class="stat-value">{{ number_format($countIndustri, 0, ',', '.') }}</p>
+            <p class="stat-value" data-k="industri">{{ number_format($countIndustri, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }} dokumen MoU</p>
         </a>
         <a href="{{ route('alumni-bekerja.index') }}" class="stat stat-link" title="Buka Responden Lulusan">
             <p class="stat-label">Responden terlacak <span class="stat-go">→</span></p>
-            <p class="stat-value">{{ number_format($totalAlumni, 0, ',', '.') }}</p>
+            <p class="stat-value" data-k="alumni">{{ number_format($totalAlumni, 0, ',', '.') }}</p>
             <p class="stat-meta">{{ $pctFmt($alumniStats['bekerja'] ?? 0) }}% bekerja · {{ $pctFmt($alumniStats['kuliah'] ?? 0) }}% kuliah</p>
         </a>
         <a href="{{ route('penelusuran.index') }}" class="stat stat-link" title="Buka Rekap Penelusuran">
             <p class="stat-label">Pengisian tracer <span class="stat-go">→</span></p>
-            <p class="stat-value">{{ $tracerPersen ?? 0 }}%</p>
+            <p class="stat-value" data-k="tracer_persen">{{ $tracerPersen ?? 0 }}%</p>
             <p class="stat-meta">{{ number_format($totalAlumni, 0, ',', '.') }} dari {{ number_format($lulusan ?? 0, 0, ',', '.') }} lulusan</p>
         </a>
     </div>
@@ -69,19 +71,19 @@
             <div class="stat-row stat-row-tight">
                 <a href="{{ route('dapodik.index', ['data-guru']) }}" class="stat stat-flat stat-link" title="Buka Data PTK">
                     <p class="stat-label">Guru & tenaga kependidikan <span class="stat-go">→</span></p>
-                    <p class="stat-value">{{ number_format($dapodik['guru'] ?? 0, 0, ',', '.') }}</p>
+                    <p class="stat-value" data-k-dapodik="guru">{{ number_format($dapodik['guru'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['mou-kerjasama']) }}" class="stat stat-flat stat-link" title="Buka MoU Kerjasama">
                     <p class="stat-label">MoU kerjasama <span class="stat-go">→</span></p>
-                    <p class="stat-value">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }}</p>
+                    <p class="stat-value" data-k-dapodik="mou">{{ number_format($dapodik['mou'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['rombel']) }}" class="stat stat-flat stat-link" title="Buka Rombongan Belajar">
                     <p class="stat-label">Rombongan belajar <span class="stat-go">→</span></p>
-                    <p class="stat-value">{{ number_format($dapodik['rombel'] ?? 0, 0, ',', '.') }}</p>
+                    <p class="stat-value" data-k-dapodik="rombel">{{ number_format($dapodik['rombel'] ?? 0, 0, ',', '.') }}</p>
                 </a>
                 <a href="{{ route('dapodik.index', ['kompetensi-keahlian']) }}" class="stat stat-flat stat-link" title="Buka Kompetensi Keahlian">
                     <p class="stat-label">Kompetensi keahlian <span class="stat-go">→</span></p>
-                    <p class="stat-value">{{ number_format($dapodik['jurusan'] ?? 0, 0, ',', '.') }}</p>
+                    <p class="stat-value" data-k-dapodik="jurusan">{{ number_format($dapodik['jurusan'] ?? 0, 0, ',', '.') }}</p>
                 </a>
             </div>
 
@@ -214,6 +216,45 @@
             </div>
         @endif
     </div>
+    </div>{{-- /dash-main --}}
+
+    {{-- Panel filter kanan: widget & chart bereaksi via fetch JSON tanpa reload --}}
+    <aside class="dash-filter" aria-label="Filter dashboard">
+        <div class="card">
+            <div class="card-head"><h2 class="card-title">Filter</h2></div>
+            <div class="card-body">
+                <div class="field">
+                    <label for="f_tahun_ajaran">Tahun ajaran</label>
+                    <select id="f_tahun_ajaran" class="input">
+                        <option value="">Semua tahun ajaran</option>
+                        @foreach ($daftarTA as $ta)
+                            <option value="{{ $ta }}" @selected($taAktif === $ta)>{{ $ta }}</option>
+                        @endforeach
+                    </select>
+                    <span class="hint">Memengaruhi siswa, PKL, PTK, MoU, rombel, industri.</span>
+                </div>
+                <div class="field">
+                    <label for="f_tahun_lulus">Tahun lulus (alumni/tracer)</label>
+                    <select id="f_tahun_lulus" class="input">
+                        <option value="">Semua tahun lulus</option>
+                        @foreach ($tahunLulusList as $th)
+                            <option value="{{ $th }}" @selected($tahunLulusAktif === (string) $th)>{{ $th }}</option>
+                        @endforeach
+                    </select>
+                    <span class="hint">Memengaruhi responden, status lulusan, persentase tracer.</span>
+                </div>
+                <button type="button" id="resetFilterDash" class="btn btn-quiet" style="width:100%">Reset filter</button>
+                <p class="hint" id="filterState" style="margin-top:8px">
+                    @if ($taAktif !== '' || $tahunLulusAktif !== '')
+                        Aktif: {{ $taAktif ?: 'semua TA' }} · {{ $tahunLulusAktif ?: 'semua lulusan' }}
+                    @else
+                        Semua data ditampilkan.
+                    @endif
+                </p>
+            </div>
+        </div>
+    </aside>
+    </div>{{-- /dash-with-filter --}}
 @endsection
 
 @push('scripts')
@@ -257,47 +298,55 @@
 
     // ---- Status lulusan: horizontal bar (multi-jawab, jadi bukan doughnut) ----
     const statusEl = document.getElementById('chartStatusLulusan');
-    if (statusEl) {
+    let chartStatus = null;
+    let dataAlumni = {
+        bekerja: @json((int) ($alumniStats['bekerja'] ?? 0)),
+        kuliah: @json((int) ($alumniStats['kuliah'] ?? 0)),
+        wirausaha: @json((int) ($alumniStats['wirausaha'] ?? 0)),
+        pengangguran: @json((int) ($alumniStats['pengangguran'] ?? 0)),
+        total: @json((int) $totalAlumni),
+    };
+    const barLabelPlugin = {
+        id: 'barLabel',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            const total = chart.$totalAlumni || 0;
+            const meta = chart.getDatasetMeta(0);
+            meta.data.forEach((el, i) => {
+                const val = chart.data.datasets[0].data[i] || 0;
+                const pct = total ? (val / total * 100).toFixed(1).replace('.', ',') : '0';
+                ctx.save();
+                ctx.fillStyle = '#334155';
+                ctx.font = '700 11.5px "Plus Jakarta Sans", system-ui, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(fmt(val) + ' · ' + pct + '%', el.x + 8, el.y);
+                ctx.restore();
+            });
+        }
+    };
+    const renderStatus = () => {
+        if (!statusEl) return;
         const rows = [
-            { label: 'Bekerja', n: @json((int) ($alumniStats['bekerja'] ?? 0)), color: '#10b981' },
-            { label: 'Melanjutkan studi', n: @json((int) ($alumniStats['kuliah'] ?? 0)), color: '#3b82f6' },
-            { label: 'Wirausaha', n: @json((int) ($alumniStats['wirausaha'] ?? 0)), color: '#f59e0b' },
-            { label: 'Belum bekerja', n: @json((int) ($alumniStats['pengangguran'] ?? 0)), color: '#94a3b8' },
+            { label: 'Bekerja', n: dataAlumni.bekerja, color: '#10b981' },
+            { label: 'Melanjutkan studi', n: dataAlumni.kuliah, color: '#3b82f6' },
+            { label: 'Wirausaha', n: dataAlumni.wirausaha, color: '#f59e0b' },
+            { label: 'Belum bekerja', n: dataAlumni.pengangguran, color: '#94a3b8' },
         ];
-        const total = @json((int) $totalAlumni);
-
-        const barLabel = {
-            id: 'barLabel',
-            afterDatasetsDraw(chart) {
-                const { ctx } = chart;
-                const meta = chart.getDatasetMeta(0);
-                meta.data.forEach((el, i) => {
-                    const val = chart.data.datasets[0].data[i] || 0;
-                    const pct = total ? (val / total * 100).toFixed(1).replace('.', ',') : '0';
-                    ctx.save();
-                    ctx.fillStyle = '#334155';
-                    ctx.font = '700 11.5px "Plus Jakarta Sans", system-ui, sans-serif';
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(fmt(val) + ' · ' + pct + '%', el.x + 8, el.y);
-                    ctx.restore();
-                });
-            }
-        };
-
-        new Chart(statusEl, {
+        if (chartStatus) chartStatus.destroy();
+        chartStatus = new Chart(statusEl, {
             type: 'bar',
             data: {
                 labels: rows.map(r => r.label),
                 datasets: [{ data: rows.map(r => r.n), backgroundColor: rows.map(r => r.color), borderRadius: 7, barThickness: 20 }]
             },
-            plugins: [barLabel],
+            plugins: [barLabelPlugin],
             options: {
                 layout: { padding: { right: 86 } },
                 indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false },
-                    tooltip: { callbacks: { label: (c) => ' ' + fmt(c.raw) + ' alumni (' + (total ? (c.raw / total * 100).toFixed(1) : 0) + '%)' } }
+                    tooltip: { callbacks: { label: (c) => ' ' + fmt(c.raw) + ' alumni (' + (dataAlumni.total ? (c.raw / dataAlumni.total * 100).toFixed(1) : 0) + '%)' } }
                 },
                 scales: {
                     x: { beginAtZero: true, grace: '18%', grid: { color: '#f1f5f9' }, ticks: { precision: 0 } },
@@ -305,15 +354,20 @@
                 }
             }
         });
-    }
+        chartStatus.$totalAlumni = dataAlumni.total;
+        chartStatus.update();
+    };
+    renderStatus();
 
     // ---- Sebaran peserta didik (doughnut + tab kategori) ----
     const sebaranEl = document.getElementById('chartSebaran');
-    const SEBARAN = @json($sebaran ?? []);
-    if (sebaranEl && SEBARAN.length) {
-        let chartSebaran = null;
-        const render = (idx) => {
+    let SEBARAN = @json($sebaran ?? []);
+    let sebaranIdx = 0;
+    let chartSebaran = null;
+    const renderSebaran = (idx) => {
             const s = SEBARAN[idx];
+            if (!s) return;
+            sebaranIdx = idx;
             const rows = s.rows.filter(r => r.n > 0);
             const legend = document.getElementById('sebaranLegend');
             if (legend) legend.innerHTML = legendHtml(s.rows.map((r, i) => r), s.total);
@@ -332,17 +386,85 @@
             });
             chartSebaran.$centerText = { value: fmt(s.total), label: 'siswa' };
             chartSebaran.update();
-        };
-
-        document.querySelectorAll('#sebaranTabs button').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('#sebaranTabs button').forEach(b => b.classList.remove('on'));
-                btn.classList.add('on');
-                render(Number(btn.dataset.idx));
-            });
-        });
-        render(0);
+    };
+    const tabsEl = document.getElementById('sebaranTabs');
+    if (sebaranEl && SEBARAN.length) {
+        if (tabsEl) {
+            const isiTabs = () => {
+                tabsEl.innerHTML = SEBARAN.map((sb, i) => '<button type="button" class="' + (i === sebaranIdx ? 'on' : '') + '" data-idx="' + i + '">' + esc(sb.kelompok) + '</button>').join('');
+                tabsEl.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tabsEl.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+                        btn.classList.add('on');
+                        renderSebaran(Number(btn.dataset.idx));
+                    });
+                });
+            };
+            isiTabs();
+        }
+        renderSebaran(0);
     }
+
+    // ---- Panel filter kanan: muat ulang data via JSON tanpa reload ----
+    const fTA = document.getElementById('f_tahun_ajaran');
+    const fTL = document.getElementById('f_tahun_lulus');
+    const resetBtn = document.getElementById('resetFilterDash');
+    const stateEl = document.getElementById('filterState');
+    const muat = async () => {
+        const params = new URLSearchParams();
+        params.set('format', 'json');
+        if (fTA && fTA.value) params.set('tahun_ajaran', fTA.value);
+        if (fTL && fTL.value) params.set('tahun_lulus', fTL.value);
+        try {
+            const res = await fetch('{{ route('dashboard') }}?' + params.toString(), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!res.ok) return;
+            const d = await res.json();
+            const set = (k, v) => document.querySelectorAll('[data-k="' + k + '"]').forEach(el => el.textContent = fmt(v));
+            if (d.cards) {
+                set('aktif', d.cards.aktif); set('pkl', d.cards.pkl); set('industri', d.cards.industri);
+                set('alumni', d.cards.alumni); set('tracer_persen', String(d.cards.tracer_persen || 0).replace('.', ',') + '%');
+            }
+            if (d.dapodik) {
+                document.querySelectorAll('[data-k-dapodik]').forEach(el => {
+                    const k = el.getAttribute('data-k-dapodik'); if (d.dapodik[k] !== undefined) el.textContent = fmt(d.dapodik[k]);
+                });
+            }
+            if (d.alumniStats) {
+                dataAlumni = {
+                    bekerja: d.alumniStats.bekerja || 0, kuliah: d.alumniStats.kuliah || 0,
+                    wirausaha: d.alumniStats.wirausaha || 0, pengangguran: d.alumniStats.pengangguran || 0,
+                    total: d.alumniStats.total || 0,
+                };
+                renderStatus();
+            }
+            if (Array.isArray(d.sebaran)) {
+                SEBARAN = d.sebaran;
+                if (tabsEl) {
+                    const cur = Math.min(sebaranIdx, Math.max(0, SEBARAN.length - 1));
+                    tabsEl.innerHTML = SEBARAN.map((sb, i) => '<button type="button" class="' + (i === cur ? 'on' : '') + '" data-idx="' + i + '">' + esc(sb.kelompok) + '</button>').join('');
+                    tabsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+                        tabsEl.querySelectorAll('button').forEach(b => b.classList.remove('on')); btn.classList.add('on');
+                        renderSebaran(Number(btn.dataset.idx));
+                    }));
+                    renderSebaran(cur);
+                } else if (SEBARAN.length) {
+                    renderSebaran(0);
+                }
+            }
+            if (stateEl) {
+                const a = (fTA && fTA.value) ? fTA.value : 'semua TA';
+                const b = (fTL && fTL.value) ? fTL.value : 'semua lulusan';
+                stateEl.textContent = 'Aktif: ' + a + ' · ' + b;
+            }
+        } catch (e) { /* biarkan data lama */ }
+    };
+    if (fTA) fTA.addEventListener('change', muat);
+    if (fTL) fTL.addEventListener('change', muat);
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+        if (fTA) fTA.value = '';
+        if (fTL) fTL.value = '';
+        muat();
+    });
 })();
 </script>
 @endpush

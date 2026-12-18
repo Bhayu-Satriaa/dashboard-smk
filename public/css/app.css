@@ -1605,3 +1605,16 @@ nav.pager .pager-page { min-width: 32px; padding: 0 6px; }
 table.data.industry td.actions { width: 108px; overflow: visible; text-overflow: clip; }
 table.data.industry td.actions .row-actions { display: inline-flex; align-items: center; gap: 2px; }
 table.data.industry td.actions .row-link { padding: 0 6px; }
+
+/* Dashboard operator: konten + panel filter kanan */
+.dash-with-filter { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+.dash-main { min-width: 0; }
+.dash-filter { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.dash-filter .card { margin: 0; }
+.dash-filter .field { margin-bottom: 12px; }
+.dash-filter .field label { display: block; font-size: 12px; font-weight: 650; color: var(--ink-2); margin-bottom: 4px; }
+.dash-filter .input { width: 100%; height: 36px; }
+@media (max-width: 1024px) {
+    .dash-with-filter { grid-template-columns: 1fr; }
+    .dash-filter { position: static; }
+}
