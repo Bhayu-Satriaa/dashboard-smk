@@ -83,6 +83,42 @@ class SecuritySelfCheckTest extends TestCase
         $this->assertStringNotContainsString('cdn.jsdelivr.net', $body);
     }
 
+    public function test_pii_columns_are_encrypted_at_rest_and_decrypted_on_read(): void
+    {
+        $pdo = DB::connection()->getPdo();
+        $id = DB::table('peserta_didik_aktif')->insertGetId([
+            'npsn' => '30403017', 'nama' => 'TES ENKRIPSI', 'nisn' => '0000000001',
+            'nik' => '6401010101010001', 'hp' => '081234567890',
+            'konsentrasi_keahlian' => 'RPL', 'kelas' => 'X', 'tahun_ajaran' => '2026/2027',
+        ]);
+
+        try {
+            // Raw DB (tanpa lapisan dekripsi) harus ciphertext
+            $q = DB::connection()->getDriverName() === 'mysql' ? '`' : '"';
+            $st = $pdo->prepare("select {$q}nik{$q} as v from {$q}peserta_didik_aktif{$q} where {$q}id{$q} = ?");
+            $st->execute([$id]);
+            $raw = $st->fetch(\PDO::FETCH_OBJ)->v;
+            $this->assertStringStartsWith('eyJpdiI', (string) $raw);
+
+            // Baca lewat query builder -> plaintext
+            $row = DB::table('peserta_didik_aktif')->where('id', $id)->first();
+            $this->assertSame('6401010101010001', $row->nik);
+
+            // Update -> terenkripsi lagi
+            DB::table('peserta_didik_aktif')->where('id', $id)->update(['nik' => '9999888877776666']);
+            $this->assertSame('9999888877776666', DB::table('peserta_didik_aktif')->where('id', $id)->value('nik'));
+
+            // Halaman detail menampilkan plaintext
+            $user = DB::table('akun_sekolah')->where('npsn', '30403017')->first();
+            $this->actingAs(AkunSekolah::find($user->id));
+            $page = $this->get('/peserta-aktif/' . $id);
+            $page->assertOk();
+            $this->assertStringContainsString('9999888877776666', $page->getContent());
+        } finally {
+            DB::table('peserta_didik_aktif')->where('id', $id)->delete();
+        }
+    }
+
     public function test_blob_upload_uses_random_filename(): void
     {
         config(['services.vercel-blob.token' => 'test-token', 'services.vercel-blob.store_id' => 'store_test123']);

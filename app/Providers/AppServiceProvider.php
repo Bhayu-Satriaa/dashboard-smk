@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Database\PiiMySqlConnection;
+use App\Database\PiiSqliteConnection;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Enkripsi/dekripsi kolom PII transparan di lapisan koneksi DB.
+        Connection::resolverFor('sqlite', fn ($conn, $database, $prefix, $config) => new PiiSqliteConnection($conn, $database, $prefix, $config));
+        Connection::resolverFor('mysql', fn ($conn, $database, $prefix, $config) => new PiiMySqlConnection($conn, $database, $prefix, $config));
     }
 
     /**
