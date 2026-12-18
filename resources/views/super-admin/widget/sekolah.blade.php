@@ -37,11 +37,11 @@
 
 {{-- Ringkasan status (khusus PTK) --}}
 @if (!empty($ringkasStatus))
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
+    <div class="grid grid-cols-2 sm:grid-cols-3 {{ count($ringkasStatus) === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-6' }} gap-3 mb-5">
         @foreach ($ringkasStatus as $status => $n)
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-col">
                 <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500 leading-tight min-h-[2.5em]">{{ $status ?: 'Tidak diketahui' }}</p>
-                <p class="mt-auto text-2xl font-extrabold tabular-nums text-slate-900">{{ $angka($n) }}</p>
+                <p class="mt-auto text-2xl font-extrabold tabular-nums text-slate-900">{{ is_numeric($n) ? $angka($n) : $n }}</p>
             </div>
         @endforeach
     </div>
@@ -74,7 +74,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $v }}">
             @endif
         @endforeach
-        <input type="text" name="search" value="{{ $search }}" placeholder="Cari nama / NIP / NISN / nomor…"
+        <input type="text" name="search" value="{{ $search }}" placeholder="{{ $def['key'] === 'tracer' ? 'Cari tahun lulus…' : 'Cari nama / NIP / NISN / nomor…' }}"
                class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
         <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Cari</button>
         @if ($search !== '')

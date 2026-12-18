@@ -86,6 +86,38 @@
     </div>
 </div>
 
+@if ($def['key'] === 'tracer')
+    @php
+        $sumberTracer = $kotaAktif === '' ? $perKota : $sekolahKota;
+        $aggLulusan = (int) collect($sumberTracer)->sum('lulusan');
+        $aggIsi = (int) collect($sumberTracer)->sum('jumlah');
+        $aggBelum = max(0, $aggLulusan - $aggIsi);
+        $aggPersen = $aggLulusan > 0 ? round(min(100, $aggIsi / $aggLulusan * 100), 1) : 0;
+    @endphp
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">Total lulusan</p>
+            <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-slate-900">{{ $angka($aggLulusan) }}</p>
+            <p class="mt-2 text-xs text-slate-500">dari data penelusuran lulusan</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-emerald-700">Sudah mengisi tracer</p>
+            <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-emerald-700">{{ $angka($aggIsi) }}</p>
+            <p class="mt-2 text-xs text-slate-500">responden alumni</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-orange-700">Belum mengisi</p>
+            <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-orange-700">{{ $angka($aggBelum) }}</p>
+            <p class="mt-2 text-xs text-slate-500">lulusan belum terdata</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-blue-700">Persentase pengisian</p>
+            <p class="mt-2 text-[28px] font-extrabold leading-none tabular-nums text-blue-700">{{ number_format($aggPersen, 1, ',', '.') }}%</p>
+            <p class="mt-2 text-xs text-slate-500">{{ $angka($aggIsi) }} dari {{ $angka($aggLulusan) }} lulusan</p>
+        </div>
+    </div>
+@endif
+
 @if ($kotaAktif === '')
     {{-- Daftar kab/kota --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -110,13 +142,16 @@
                     <div class="min-w-0 flex-1">
                         <p class="font-semibold text-slate-800 group-hover:text-blue-600 text-sm">{{ $kota ?: 'Tidak diketahui' }}</p>
                         <p class="text-xs text-slate-400">{{ $r['sekolah'] }} sekolah</p>
+                        @if ($def['key'] === 'tracer')
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $angka($r['lulusan']) }} lulusan · {{ $angka($r['belum']) }} belum mengisi · <strong>{{ number_format($r['persen'], 1, ',', '.') }}%</strong></p>
+                        @endif
                         <div class="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden max-w-md">
                             <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-700" style="width:{{ round($r['jumlah'] / $maks * 100, 1) }}%"></div>
                         </div>
                     </div>
                     <div class="text-right shrink-0">
                         <p class="text-xl font-extrabold tabular-nums text-slate-900">{{ $angka($r['jumlah']) }}</p>
-                        <p class="text-[11px] text-slate-400">{{ $unit }}</p>
+                        <p class="text-[11px] text-slate-400">{{ $def['key'] === 'tracer' ? number_format($r['persen'], 1, ',', '.') . '%' : $unit }}</p>
                     </div>
                     <span class="text-slate-300 group-hover:text-blue-600 text-lg">›</span>
                 </a>
@@ -143,7 +178,14 @@
                             <th class="px-4 py-3 text-left w-10">No</th>
                             <th class="px-4 py-3 text-left">Sekolah</th>
                             <th class="px-4 py-3 text-left">Status</th>
-                            <th class="px-4 py-3 text-right">{{ ucfirst($unit) }}</th>
+                            @if ($def['key'] === 'tracer')
+                                <th class="px-4 py-3 text-right">Lulusan</th>
+                                <th class="px-4 py-3 text-right">Sudah mengisi</th>
+                                <th class="px-4 py-3 text-right">Belum mengisi</th>
+                                <th class="px-4 py-3 text-right">Persen</th>
+                            @else
+                                <th class="px-4 py-3 text-right">{{ ucfirst($unit) }}</th>
+                            @endif
                             <th class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -156,7 +198,14 @@
                                     <div class="text-xs text-slate-400 tabular-nums">{{ $s['npsn'] }}</div>
                                 </td>
                                 <td class="px-4 py-2.5 text-slate-600">{{ $s['status'] ?: '-' }}</td>
-                                <td class="px-4 py-2.5 text-right font-bold tabular-nums text-slate-800">{{ $angka($s['jumlah']) }}</td>
+                                @if ($def['key'] === 'tracer')
+                                    <td class="px-4 py-2.5 text-right tabular-nums text-slate-700">{{ $angka($s['lulusan']) }}</td>
+                                    <td class="px-4 py-2.5 text-right font-bold tabular-nums text-slate-800">{{ $angka($s['jumlah']) }}</td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums text-orange-700">{{ $angka($s['belum']) }}</td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-800">{{ number_format($s['persen'], 1, ',', '.') }}%</td>
+                                @else
+                                    <td class="px-4 py-2.5 text-right font-bold tabular-nums text-slate-800">{{ $angka($s['jumlah']) }}</td>
+                                @endif
                                 <td class="px-4 py-2.5 text-right">
                                     @if ($def['key'] === 'sekolah')
                                         <a href="{{ route('super-admin.statistik.alumni', $s['npsn']) }}" class="text-blue-600 hover:underline font-medium">Statistik alumni</a>

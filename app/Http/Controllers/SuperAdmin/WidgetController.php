@@ -29,6 +29,7 @@ class WidgetController extends Controller
             'mou' => ['label' => 'MoU Kerjasama', 'unit' => 'MoU', 'table' => 'mou_kerjasama', 'icon' => 'file'],
             'alumni' => ['label' => 'Responden Alumni', 'unit' => 'responden', 'table' => 'alumni_bekerja', 'icon' => 'users'],
             'prestasi' => ['label' => 'Prestasi Siswa', 'unit' => 'prestasi', 'table' => 'prestasi_siswa', 'icon' => 'chart'],
+            'tracer' => ['label' => 'Pengisian Tracer', 'unit' => 'responden', 'table' => null, 'icon' => 'clipboard-check'],
         ];
 
         abort_unless(isset($defs[$key]), 404);
@@ -52,17 +53,27 @@ class WidgetController extends Controller
             ->orderBy('NAMA_SEKOLAH')
             ->get();
 
-        // Jumlah baris per NPSN dalam 1 query
+        // Jumlah baris per NPSN dalam 1 query (+ lulusan untuk widget tracer)
         $perNpsn = collect();
+        $perNpsnLulusan = collect();
         if ($def['table'] !== null) {
             $perNpsn = DB::table($def['table'])
                 ->selectRaw('npsn, count(*) as n')
                 ->groupBy('npsn')
                 ->pluck('n', 'npsn');
+        } elseif ($widget === 'tracer') {
+            $perNpsn = DB::table('alumni_bekerja')
+                ->selectRaw('npsn, count(*) as n')
+                ->groupBy('npsn')
+                ->pluck('n', 'npsn');
+            $perNpsnLulusan = DB::table('penelusuran_lulusan')
+                ->selectRaw('npsn, sum(jumlah_lulusan) as n')
+                ->groupBy('npsn')
+                ->pluck('n', 'npsn');
         }
 
-        $hitungSekolah = function ($s) use ($def, $perNpsn): int {
-            if ($def['table'] === null) {
+        $hitungSekolah = function ($s) use ($def, $widget, $perNpsn): int {
+            if ($def['table'] === null && $widget !== 'tracer') {
                 return 1;
             }
 
@@ -70,17 +81,36 @@ class WidgetController extends Controller
         };
 
         // Rekap per kab/kota (selalu semua kota, yang aktif ditandai)
-        $perKota = $sekolahAll->groupBy('KAB_KOTA')->map(function ($rows) use ($hitungSekolah) {
+        $perKota = $sekolahAll->groupBy('KAB_KOTA')->map(function ($rows) use ($hitungSekolah, $perNpsnLulusan) {
+            $isi = $rows->sum(fn ($s) => $hitungSekolah($s));
+            $lul = $rows->sum(fn ($s) => (int) ($perNpsnLulusan[$s->NPSN] ?? 0));
+
             return [
                 'sekolah' => $rows->count(),
-                'jumlah' => $rows->sum(fn ($s) => $hitungSekolah($s)),
+                'jumlah' => $isi,
+                'lulusan' => $lul,
+                'belum' => max(0, $lul - $isi),
+                'persen' => $lul > 0 ? round(min(100, $isi / $lul * 100), 1) : 0,
             ];
         })->sortByDesc('jumlah');
 
         $sekolahKota = $kotaAktif === ''
             ? collect()
             : $sekolahAll->where('KAB_KOTA', $kotaAktif)
-                ->map(fn ($s) => ['npsn' => $s->NPSN, 'nama' => $s->NAMA_SEKOLAH, 'status' => $s->STATUS, 'jumlah' => $hitungSekolah($s)])
+                ->map(function ($s) use ($hitungSekolah, $perNpsnLulusan) {
+                    $isi = $hitungSekolah($s);
+                    $lul = (int) ($perNpsnLulusan[$s->NPSN] ?? 0);
+
+                    return [
+                        'npsn' => $s->NPSN,
+                        'nama' => $s->NAMA_SEKOLAH,
+                        'status' => $s->STATUS,
+                        'jumlah' => $isi,
+                        'lulusan' => $lul,
+                        'belum' => max(0, $lul - $isi),
+                        'persen' => $lul > 0 ? round(min(100, $isi / $lul * 100), 1) : 0,
+                    ];
+                })
                 ->sortByDesc('jumlah')
                 ->values();
 
@@ -119,6 +149,59 @@ class WidgetController extends Controller
 
         if ($widget === 'sekolah') {
             return redirect()->route('super-admin.statistik.alumni', $npsn);
+        }
+
+        if ($widget === 'tracer') {
+            $search = trim((string) $request->query('search', ''));
+            $alumniByTahun = DB::table('alumni_bekerja')->where('npsn', $npsn)
+                ->selectRaw('tahun_lulus, count(*) as n')->groupBy('tahun_lulus')->pluck('n', 'tahun_lulus');
+
+            $q = DB::table('penelusuran_lulusan')->where('npsn', $npsn)->orderBy('tahun_lulus');
+            if ($search !== '') {
+                if (ctype_digit($search)) {
+                    $q->where('tahun_lulus', (int) $search);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+            $rows = $q->paginate(25)->appends($request->query());
+            $total = $rows->total();
+
+            $persenDari = function ($lulusan, $isi): string {
+                return $lulusan > 0
+                    ? number_format(min(100, round($isi / $lulusan * 100, 1)), 1, ',', '.') . '%'
+                    : '0%';
+            };
+            $columns = [
+                'Tahun lulus' => fn ($r) => $r->tahun_lulus ?: '-',
+                'Jumlah lulusan' => fn ($r) => number_format((int) $r->jumlah_lulusan, 0, ',', '.'),
+                'Sudah mengisi' => fn ($r) => number_format((int) ($alumniByTahun[$r->tahun_lulus] ?? 0), 0, ',', '.'),
+                'Belum mengisi' => fn ($r) => number_format(max(0, (int) $r->jumlah_lulusan - (int) ($alumniByTahun[$r->tahun_lulus] ?? 0)), 0, ',', '.'),
+                'Persentase' => fn ($r) => $persenDari((int) $r->jumlah_lulusan, (int) ($alumniByTahun[$r->tahun_lulus] ?? 0)),
+            ];
+
+            $semua = DB::table('penelusuran_lulusan')->where('npsn', $npsn)->get(['tahun_lulus', 'jumlah_lulusan']);
+            $lulusan = (int) $semua->sum('jumlah_lulusan');
+            $isi = (int) $semua->sum(fn ($r) => (int) ($alumniByTahun[$r->tahun_lulus] ?? 0));
+            $belum = max(0, $lulusan - $isi);
+            $ringkasStatus = [
+                'Sudah mengisi' => number_format($isi, 0, ',', '.'),
+                'Belum mengisi' => number_format($belum, 0, ',', '.'),
+                'Total lulusan' => number_format($lulusan, 0, ',', '.'),
+                'Persentase pengisian' => $persenDari($lulusan, $isi),
+            ];
+
+            return view('super-admin.widget.sekolah', [
+                'def' => $def,
+                'sekolah' => $sekolah,
+                'judul' => 'Pengisian Tracer Study',
+                'chips' => [],
+                'columns' => $columns,
+                'rows' => $rows,
+                'total' => $total,
+                'search' => $search,
+                'ringkasStatus' => $ringkasStatus,
+            ]);
         }
 
         $table = $def['table'];
@@ -480,7 +563,23 @@ class WidgetController extends Controller
             }
         }
 
-        if ($widget === 'sekolah') {
+        if ($widget === 'tracer') {
+            $alumniMap = DB::table('alumni_bekerja')->selectRaw('npsn, count(*) as n')->groupBy('npsn')->pluck('n', 'npsn');
+            $lulusanMap = DB::table('penelusuran_lulusan')->selectRaw('npsn, sum(jumlah_lulusan) as n')->groupBy('npsn')->pluck('n', 'npsn');
+            $headers = ['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah', 'Jumlah Lulusan', 'Sudah Mengisi', 'Belum Mengisi', 'Persen Pengisian'];
+            $list = $sekolahAll->whereIn('NPSN', $npsnList)->sortBy('NAMA_SEKOLAH')->values();
+            $rows = (function () use ($list, $alumniMap, $lulusanMap) {
+                $i = 0;
+                foreach ($list as $s) {
+                    $i++;
+                    $lul = (int) ($lulusanMap[$s->NPSN] ?? 0);
+                    $isi = (int) ($alumniMap[$s->NPSN] ?? 0);
+                    $belum = max(0, $lul - $isi);
+                    $pct = $lul > 0 ? number_format(min(100, round($isi / $lul * 100, 1)), 1, ',', '.') . '%' : '0%';
+                    yield [$i, $s->NPSN, $s->NAMA_SEKOLAH, $s->KAB_KOTA, $s->STATUS, $lul, $isi, $belum, $pct];
+                }
+            })();
+        } elseif ($widget === 'sekolah') {
             $headers = ['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah', 'Jumlah Sekolah'];
             $list = $sekolahAll->whereIn('NPSN', $npsnList)->sortBy('NAMA_SEKOLAH')->values();
             $rows = (function () use ($list) {
@@ -528,6 +627,38 @@ class WidgetController extends Controller
         $sekolah = DB::table('tabel_sekolah')->where('NPSN', $npsn)->first();
         abort_if($sekolah === null, 404);
 
+        if ($widget === 'tracer') {
+            $alumniByTahun = DB::table('alumni_bekerja')->where('npsn', $npsn)
+                ->selectRaw('tahun_lulus, count(*) as n')->groupBy('tahun_lulus')->pluck('n', 'tahun_lulus');
+            $q = DB::table('penelusuran_lulusan')->where('npsn', $npsn)->orderBy('tahun_lulus');
+            $search = trim((string) $request->query('search', ''));
+            if ($search !== '') {
+                if (ctype_digit($search)) {
+                    $q->where('tahun_lulus', (int) $search);
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+            $headers = ['No', 'NPSN', 'Nama Sekolah', 'Kab/Kota', 'Status Sekolah', 'Tahun Lulus', 'Jumlah Lulusan', 'Sudah Mengisi', 'Belum Mengisi', 'Persen Pengisian'];
+            $rows = (function () use ($q, $sekolah, $alumniByTahun) {
+                $i = 0;
+                foreach ($q->cursor() as $r) {
+                    $i++;
+                    $lul = (int) $r->jumlah_lulusan;
+                    $isi = (int) ($alumniByTahun[$r->tahun_lulus] ?? 0);
+                    $belum = max(0, $lul - $isi);
+                    $pct = $lul > 0 ? number_format(min(100, round($isi / $lul * 100, 1)), 1, ',', '.') . '%' : '0%';
+                    yield [$i, $sekolah->NPSN, $sekolah->NAMA_SEKOLAH, $sekolah->KAB_KOTA, $sekolah->STATUS, $r->tahun_lulus, $lul, $isi, $belum, $pct];
+                }
+            })();
+            $filename = 'bkk-tracer-' . $npsn . '-' . self::slug($sekolah->NAMA_SEKOLAH) . '-' . date('Y-m-d') . '.xlsx';
+            $path = XlsxStream::write($headers, $rows, $def['label']);
+
+            return response()->download($path, $filename, [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend(true);
+        }
+
         $query = DB::table($def['table'])->where('npsn', $npsn);
         $this->applyFilters($query, $widget, $request);
         $query->orderBy('id');
@@ -567,7 +698,11 @@ class WidgetController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        if ($widget === 'ptk') {
+        if ($widget === 'tracer') {
+            if ($search !== '') {
+                ctype_digit($search) ? $base->where('tahun_lulus', (int) $search) : $base->whereRaw('1 = 0');
+            }
+        } elseif ($widget === 'ptk') {
             $key = (string) $request->query('status', '');
             if ($key === 'pppk') {
                 $base->where('status_kepegawaian', 'PPPK');

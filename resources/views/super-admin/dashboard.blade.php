@@ -15,6 +15,7 @@
         ['key' => 'mou', 'label' => 'MoU Kerjasama', 'nilai' => $ringkasan['mou'], 'sub' => 'dokumen kerjasama'],
         ['key' => 'alumni', 'label' => 'Responden Alumni', 'nilai' => $ringkasan['alumni'], 'sub' => 'tracer study'],
         ['key' => 'prestasi', 'label' => 'Prestasi Siswa', 'nilai' => $ringkasan['prestasi'] ?? 0, 'sub' => 'dari akun sekolah'],
+        ['key' => 'tracer', 'label' => 'Pengisian Tracer', 'nilai' => ($ringkasan['lulusan'] > 0 ? number_format(min(100, round($ringkasan['alumni'] / $ringkasan['lulusan'] * 100, 1)), 1, ',', '.') : '0') . '%', 'sub' => 'dari ' . number_format((int) $ringkasan['lulusan'], 0, ',', '.') . ' lulusan'],
     ];
     $statusLabel = [
         'bekerja' => 'Bekerja',
@@ -111,7 +112,7 @@
                     <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/90 leading-tight">{{ $k['label'] }}</p>
                     <span class="w-8 h-8 rounded-full bg-white/20 grid place-items-center text-xs font-extrabold">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
                 </div>
-                <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ $angka($k['nilai']) }}</p>
+                <p class="mt-2 text-[30px] font-extrabold leading-none tabular-nums relative">{{ is_numeric($k['nilai']) ? $angka($k['nilai']) : $k['nilai'] }}</p>
                 <p class="mt-2 text-xs font-semibold text-white/95 relative flex items-center justify-between gap-2">
                     <span>{{ $k['sub'] }}</span>
                     <span class="text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition">Lihat detail →</span>
