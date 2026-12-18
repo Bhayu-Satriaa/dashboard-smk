@@ -28,7 +28,7 @@ class AlumniBekerjaController extends Controller
             $sortDirection = 'desc';
         }
 
-        $query = AlumniBekerja::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn);
 
         if ($tahunAktif) {
             $query->where('tahun_lulus', $tahunAktif);
@@ -108,7 +108,7 @@ class AlumniBekerjaController extends Controller
                         'direction' => $sortDirection,
                     ]);
 
-        $querySummary = AlumniBekerja::where('npsn', $npsn);
+        $querySummary = \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn);
         if ($tahunAktif) {
             $querySummary->where('tahun_lulus', $tahunAktif);
         } elseif ($rentang === '3') {
@@ -128,7 +128,7 @@ class AlumniBekerjaController extends Controller
             'wirausaha' => (clone $querySummary)->whereIn('status', ['Wirausaha', 'Melanjutkan Studi sambil Wirausaha'])->count(),
         ];
 
-        $tahunList = AlumniBekerja::where('npsn', $npsn)
+        $tahunList = \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn)
                         ->distinct()
                         ->orderBy('tahun_lulus', 'asc')
                         ->pluck('tahun_lulus')
@@ -142,7 +142,7 @@ class AlumniBekerjaController extends Controller
      */
     private static function tigaTahunTerakhir(string $npsn): array
     {
-        return AlumniBekerja::where('npsn', $npsn)
+        return \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn)
             ->distinct()
             ->orderBy('tahun_lulus', 'desc')
             ->limit(3)
@@ -217,7 +217,7 @@ class AlumniBekerjaController extends Controller
         $rentang = $request->query('rentang');
         $statusFilter = $request->query('status');
 
-        $query = AlumniBekerja::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn);
         if ($tahunAktif) {
             $query->where('tahun_lulus', $tahunAktif);
         } elseif ($rentang === '3') {

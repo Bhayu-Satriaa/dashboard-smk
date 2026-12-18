@@ -107,6 +107,13 @@ class PenelusuranLulusanController extends Controller
             }
         });
 
+        \App\Support\RiwayatUpload::catat($npsn, 'penelusuran', [
+            'tahun_ajaran' => implode(', ', $data['tahun'] ?? []),
+            'jumlah_baris' => $baris,
+            'status' => 'berhasil',
+            'catatan' => 'Hitung rekap dari responden alumni',
+        ]);
+
         return redirect()->route('penelusuran.index')
             ->with('success', "Rekap penelusuran tersimpan untuk {$baris} tahun.");
     }

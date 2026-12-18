@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DapodikModuleController;
 use App\Http\Controllers\PenelusuranLulusanController;
 use App\Http\Controllers\UploadController;
+use App\Http\Controllers\RiwayatUploadController;
 use App\Http\Controllers\GuruMagangIndustriController;
 use App\Http\Controllers\GuruTamuController;
 use App\Http\Controllers\DataIndustriController;
@@ -65,6 +66,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/upload', [UploadController::class, 'index'])->name('upload.index');
+    Route::get('/riwayat-upload', [RiwayatUploadController::class, 'index'])->name('riwayat-upload.index');
+    Route::post('/riwayat-upload/{id}/toggle', [RiwayatUploadController::class, 'toggle'])->whereNumber('id')->name('riwayat-upload.toggle');
     Route::view('/panduan', 'panduan.index')->name('panduan.index');
 
     // Unggah dokumen MoU (disimpan terpisah dari data impor dapodik)

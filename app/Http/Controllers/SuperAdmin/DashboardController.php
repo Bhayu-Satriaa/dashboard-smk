@@ -197,6 +197,10 @@ class DashboardController extends Controller
             'tanpa_pkl' => $laporan->where('pkl', 0)->count(),
             'tanpa_alumni' => $laporan->where('alumni', 0)->count(),
             'tanpa_mou' => $laporan->where('mou', 0)->count(),
+            'tracer' => $laporan->where('tracer', '<', 100)->count(),
+            'persen_tracer' => $laporan->count() > 0
+                ? round($laporan->where('tracer', '<', 100)->count() / $laporan->count() * 100, 1)
+                : 0,
         ];
 
         return view('super-admin.dashboard', compact(

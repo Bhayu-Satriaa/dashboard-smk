@@ -21,25 +21,25 @@ class DashboardController extends Controller
     {
         $npsn = auth()->user()->npsn;
 
-        $countAktif = PesertaDidikAktif::where('npsn', $npsn)->count();
-        $countPkl = PesertaDidikPkl::where('npsn', $npsn)->count();
-        $countMengulang = PesertaDidikMengulang::where('npsn', $npsn)->count();
-        $countBerhenti = PesertaDidikBerhenti::where('npsn', $npsn)->count();
-        $countIndustri = DataIndustri::where('npsn', $npsn)->count();
-        $countGuruMagang = GuruMagangIndustri::where('npsn', $npsn)->count();
-        $countGuruTamu = GuruTamu::where('npsn', $npsn)->count();
+        $countAktif = \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn)->count();
+        $countPkl = \App\Support\Visibilitas::filter(PesertaDidikPkl::where('npsn', $npsn), 'peserta_didik_pkl', $npsn)->count();
+        $countMengulang = \App\Support\Visibilitas::filter(PesertaDidikMengulang::where('npsn', $npsn), 'peserta_didik_mengulang', $npsn)->count();
+        $countBerhenti = \App\Support\Visibilitas::filter(PesertaDidikBerhenti::where('npsn', $npsn), 'peserta_didik_berhenti', $npsn)->count();
+        $countIndustri = \App\Support\Visibilitas::filter(DataIndustri::where('npsn', $npsn), 'data_industri', $npsn)->count();
+        $countGuruMagang = \App\Support\Visibilitas::filter(GuruMagangIndustri::where('npsn', $npsn), 'guru_magang_industri', $npsn)->count();
+        $countGuruTamu = \App\Support\Visibilitas::filter(GuruTamu::where('npsn', $npsn), 'guru_tamu', $npsn)->count();
 
         // Data dapodik (impor per tahun ajaran)
         $tahun = TahunAjaran::berjalan();
         $dapodik = [
-            'guru' => DB::table('dapodik_ptk')->where('npsn', $npsn)->count(),
-            'mou' => DB::table('mou_kerjasama')->where('npsn', $npsn)->count(),
-            'rombel' => DB::table('dapodik_rombel')->where('npsn', $npsn)->count(),
-            'jurusan' => DB::table('kompetensi_keahlian')->where('npsn', $npsn)->count(),
+            'guru' => \App\Support\Visibilitas::filter(DB::table('dapodik_ptk')->where('npsn', $npsn), 'dapodik_ptk', $npsn)->count(),
+            'mou' => \App\Support\Visibilitas::filter(DB::table('mou_kerjasama')->where('npsn', $npsn), 'mou_kerjasama', $npsn)->count(),
+            'rombel' => \App\Support\Visibilitas::filter(DB::table('dapodik_rombel')->where('npsn', $npsn), 'dapodik_rombel', $npsn)->count(),
+            'jurusan' => \App\Support\Visibilitas::filter(DB::table('kompetensi_keahlian')->where('npsn', $npsn), 'kompetensi_keahlian', $npsn)->count(),
         ];
 
-        $statistik = DB::table('dapodik_statistik')
-            ->where('npsn', $npsn)
+        $statistik = \App\Support\Visibilitas::filter(DB::table('dapodik_statistik')
+            ->where('npsn', $npsn), 'dapodik_statistik', $npsn)
             ->when(Schema::hasColumn('dapodik_statistik', 'tahun_ajaran'), fn ($q) => $q->where('tahun_ajaran', $tahun))
             ->orderBy('urutan')
             ->get()
@@ -47,34 +47,34 @@ class DashboardController extends Controller
 
         // Sebaran peserta didik: SATU SUMBER dengan kartu atas (peserta_didik_aktif = 804),
         // bukan dapodik_statistik (sheet profil = 806, beda tanggal unduh → selisih).
-        $siswa = DB::table('peserta_didik_aktif')->where('npsn', $npsn)
+        $siswa = \App\Support\Visibilitas::filter(DB::table('peserta_didik_aktif')->where('npsn', $npsn), 'peserta_didik_aktif', $npsn)
             ->select('jk', 'kelas', 'agama', 'tanggal_lahir')->get();
         $sebaran = $this->hitungSebaranSiswa($siswa);
 
         $alumniStats = $this->hitungStatistikAlumni($npsn);
 
         // Persentase pengisian tracer: responden alumni / total lulusan (tabel penelusuran_lulusan).
-        $lulusan = (int) DB::table('penelusuran_lulusan')->where('npsn', $npsn)->sum('jumlah_lulusan');
+        $lulusan = (int) \App\Support\Visibilitas::filter(DB::table('penelusuran_lulusan')->where('npsn', $npsn), 'penelusuran_lulusan', $npsn)->sum('jumlah_lulusan');
         $tracerPersen = $lulusan > 0
             ? number_format(min(100, ($alumniStats['total'] ?? 0) / $lulusan * 100), 1, ',', '.')
             : '0';
 
         $pklStats = [
-            'belum_mulai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Belum Mulai')->count(),
-            'sedang_berjalan' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Sedang Berjalan')->count(),
-            'selesai' => PesertaDidikPkl::where('npsn', $npsn)->where('status', 'Selesai')->count(),
+            'belum_mulai' => \App\Support\Visibilitas::filter(PesertaDidikPkl::where('npsn', $npsn), 'peserta_didik_pkl', $npsn)->where('status', 'Belum Mulai')->count(),
+            'sedang_berjalan' => \App\Support\Visibilitas::filter(PesertaDidikPkl::where('npsn', $npsn), 'peserta_didik_pkl', $npsn)->where('status', 'Sedang Berjalan')->count(),
+            'selesai' => \App\Support\Visibilitas::filter(PesertaDidikPkl::where('npsn', $npsn), 'peserta_didik_pkl', $npsn)->where('status', 'Selesai')->count(),
         ];
 
         // Mitra industri yang tampil di dashboard: hanya yang punya nomor MoU terisi.
-        $nomorMou = DB::table('mou_kerjasama')
-            ->where('npsn', $npsn)
+        $nomorMou = \App\Support\Visibilitas::filter(DB::table('mou_kerjasama')
+            ->where('npsn', $npsn), 'mou_kerjasama', $npsn)
             ->whereNotNull('nomor_mou')
             ->whereRaw("TRIM(nomor_mou) NOT IN ('', '-')")
             ->pluck('nomor_mou', 'nama_dudi');
 
         $recentIndustri = $nomorMou->isEmpty()
             ? collect()
-            : DataIndustri::where('npsn', $npsn)
+            : \App\Support\Visibilitas::filter(DataIndustri::where('npsn', $npsn), 'data_industri', $npsn)
                 ->whereIn('nama_industri', $nomorMou->keys()->all())
                 ->latest()
                 ->take(5)
@@ -83,7 +83,7 @@ class DashboardController extends Controller
 
         // PKL terbaru & lulusan terbaru dibuang; diganti prestasi siswa terbaru.
         $recentPrestasi = Schema::hasTable('prestasi_siswa')
-            ? DB::table('prestasi_siswa')->where('npsn', $npsn)
+            ? \App\Support\Visibilitas::filter(DB::table('prestasi_siswa')->where('npsn', $npsn), 'prestasi_siswa', $npsn)
                 ->orderByDesc('tahun')->orderByDesc('id')->take(5)->get()
             : collect();
 
@@ -99,7 +99,7 @@ class DashboardController extends Controller
 
     private function hitungStatistikAlumni(string $npsn): array
     {
-        $query = AlumniBekerja::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(AlumniBekerja::where('npsn', $npsn), 'alumni_bekerja', $npsn);
         $total = (clone $query)->count();
 
         if ($total === 0) {

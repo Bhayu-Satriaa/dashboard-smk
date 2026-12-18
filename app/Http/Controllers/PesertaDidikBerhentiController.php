@@ -12,7 +12,7 @@ class PesertaDidikBerhentiController extends Controller
         $npsn = auth()->user()->npsn;
         $tahunAktif = $request->query('tahun');
 
-        $query = PesertaDidikBerhenti::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(PesertaDidikBerhenti::where('npsn', $npsn), 'peserta_didik_berhenti', $npsn);
 
         if ($tahunAktif) {
             $query->where('tahun_ajaran', $tahunAktif);
@@ -32,7 +32,7 @@ class PesertaDidikBerhentiController extends Controller
             'total' => (clone $querySummary)->count(),
         ];
 
-        $tahunList = PesertaDidikBerhenti::where('npsn', $npsn)
+        $tahunList = \App\Support\Visibilitas::filter(PesertaDidikBerhenti::where('npsn', $npsn), 'peserta_didik_berhenti', $npsn)
                         ->selectRaw('DISTINCT tahun_ajaran')
                         ->orderBy('tahun_ajaran', 'asc')
                         ->pluck('tahun_ajaran');

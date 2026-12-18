@@ -15,7 +15,7 @@ class UnitProduksiTefaController extends Controller
         $jenisFilter = $request->query('jenis');
         $search = $request->query('search');
 
-        $query = UnitProduksiTefa::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(UnitProduksiTefa::where('npsn', $npsn), 'unit_produksi_tefa', $npsn);
 
         if (in_array($jenisFilter, ['UP', 'TEFA'], true)) {
             $query->where('jenis', $jenisFilter);
@@ -29,9 +29,9 @@ class UnitProduksiTefaController extends Controller
         }
 
         $summary = [
-            'up' => UnitProduksiTefa::where('npsn', $npsn)->where('jenis', 'UP')->count(),
-            'tefa' => UnitProduksiTefa::where('npsn', $npsn)->where('jenis', 'TEFA')->count(),
-            'total' => UnitProduksiTefa::where('npsn', $npsn)->count(),
+            'up' => \App\Support\Visibilitas::filter(UnitProduksiTefa::where('npsn', $npsn), 'unit_produksi_tefa', $npsn)->where('jenis', 'UP')->count(),
+            'tefa' => \App\Support\Visibilitas::filter(UnitProduksiTefa::where('npsn', $npsn), 'unit_produksi_tefa', $npsn)->where('jenis', 'TEFA')->count(),
+            'total' => \App\Support\Visibilitas::filter(UnitProduksiTefa::where('npsn', $npsn), 'unit_produksi_tefa', $npsn)->count(),
         ];
 
         $data = $query->orderBy('jenis')->orderBy('nama_unit_produksi')

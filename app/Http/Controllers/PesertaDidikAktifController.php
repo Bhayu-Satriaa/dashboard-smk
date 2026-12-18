@@ -30,13 +30,13 @@ class PesertaDidikAktifController extends Controller
         }
 
         $tahunList = Schema::hasColumn('peserta_didik_aktif', 'tahun_ajaran')
-            ? PesertaDidikAktif::where('npsn', $npsn)->whereNotNull('tahun_ajaran')
+            ? \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn)->whereNotNull('tahun_ajaran')
                 ->distinct()->orderBy('tahun_ajaran')->pluck('tahun_ajaran')->all()
             : [];
         $tahun = TahunAjaran::normal((string) $request->query('tahun_ajaran', ''))
             ?? ($tahunList !== [] ? $tahunList[count($tahunList) - 1] : TahunAjaran::berjalan());
 
-        $query = PesertaDidikAktif::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn);
 
         if ($tahunList !== []) {
             $query->where('tahun_ajaran', $tahun);
@@ -79,7 +79,7 @@ class PesertaDidikAktifController extends Controller
                         'dir' => $sortDir,
                     ]);
 
-        $kompetensiList = PesertaDidikAktif::where('npsn', $npsn)
+        $kompetensiList = \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn)
                         ->distinct()
                         ->pluck('konsentrasi_keahlian')
                         ->filter()
@@ -89,7 +89,7 @@ class PesertaDidikAktifController extends Controller
 
         $kelasList = ['X', 'XI', 'XII'];
 
-        $rombelQuery = PesertaDidikAktif::where('npsn', $npsn);
+        $rombelQuery = \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn);
         if ($kelasFilter) {
             $rombelQuery->where('kelas', $kelasFilter);
         }
@@ -99,7 +99,7 @@ class PesertaDidikAktifController extends Controller
         $rombelList = $rombelQuery->distinct()->pluck('rombel')->filter()->sort()->values()->toArray();
 
         // Angka kartu mengikuti tahun ajaran terpilih (sama dengan basis tabel).
-        $basis = PesertaDidikAktif::where('npsn', $npsn);
+        $basis = \App\Support\Visibilitas::filter(PesertaDidikAktif::where('npsn', $npsn), 'peserta_didik_aktif', $npsn);
         if ($tahunList !== []) {
             $basis->where('tahun_ajaran', $tahun);
         }

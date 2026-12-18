@@ -230,7 +230,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
         <h2 class="text-base font-semibold text-gray-800">Kelengkapan data sekolah</h2>
         <p class="text-xs text-gray-500 mb-4">Jumlah sekolah yang belum memiliki data pada tiap kategori.</p>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             @foreach (['tanpa_siswa' => 'Belum ada siswa', 'tanpa_pkl' => 'Belum ada PKL', 'tanpa_mou' => 'Belum ada MoU', 'tanpa_alumni' => 'Belum ada alumni'] as $key => $label)
                 <div class="rounded-lg border border-gray-200 p-3">
                     <p class="text-xs text-gray-500">{{ $label }}</p>
@@ -238,6 +238,11 @@
                     <p class="text-xs text-gray-400">dari {{ $angka($ringkasan['sekolah']) }} sekolah</p>
                 </div>
             @endforeach
+            <a href="{{ route('super-admin.widget.index', 'tracer') }}" class="rounded-lg border border-orange-200 bg-orange-50 p-3 hover:border-orange-400 transition">
+                <p class="text-xs text-orange-700 font-semibold">Tracer belum lengkap</p>
+                <p class="text-xl font-bold text-orange-700 tabular-nums">{{ $angka($belumLengkap['tracer']) }}</p>
+                <p class="text-xs text-orange-600/80">{{ number_format($belumLengkap['persen_tracer'], 1, ',', '.') }}% · dari {{ $angka($ringkasan['sekolah']) }} sekolah →</p>
+            </a>
         </div>
     </div>
 

@@ -130,6 +130,43 @@ class WidgetController extends Controller
             $totalTampil = $kotaAktif === '' ? $totalProvinsi : ($perKota[$kotaAktif]['jumlah'] ?? 0);
         }
 
+        // Statistik kelengkapan tracer per sekolah (khusus widget tracer)
+        $tracerBelum = collect();
+        $tracerSummary = null;
+        if ($widget === 'tracer') {
+            $semuaStat = $sekolahAll->map(function ($s) use ($perNpsn, $perNpsnLulusan) {
+                $isi = (int) ($perNpsn[$s->NPSN] ?? 0);
+                $lul = (int) ($perNpsnLulusan[$s->NPSN] ?? 0);
+
+                return [
+                    'npsn' => $s->NPSN,
+                    'nama' => $s->NAMA_SEKOLAH,
+                    'kota' => $s->KAB_KOTA,
+                    'status' => $s->STATUS,
+                    'isi' => $isi,
+                    'lulusan' => $lul,
+                    'belum' => max(0, $lul - $isi),
+                    'persen' => $lul > 0 ? round(min(100, $isi / $lul * 100), 1) : 0,
+                ];
+            })->sortBy('persen')->values();
+
+            $lengkap = $semuaStat->filter(fn ($r) => $r['persen'] >= 100)->count();
+            $belum = $semuaStat->count() - $lengkap;
+            $tracerSummary = [
+                'total' => $semuaStat->count(),
+                'lengkap' => $lengkap,
+                'belum' => $belum,
+                'persen_belum' => $semuaStat->count() > 0 ? round($belum / $semuaStat->count() * 100, 1) : 0,
+                'dist' => [
+                    'nol' => $semuaStat->filter(fn ($r) => $r['persen'] <= 0)->count(),
+                    'bawah_50' => $semuaStat->filter(fn ($r) => $r['persen'] > 0 && $r['persen'] < 50)->count(),
+                    'lima_puluh' => $semuaStat->filter(fn ($r) => $r['persen'] >= 50 && $r['persen'] < 99.95)->count(),
+                    'lengkap' => $lengkap,
+                ],
+            ];
+            $tracerBelum = $semuaStat->filter(fn ($r) => $r['persen'] < 99.95)->values();
+        }
+
         return view('super-admin.widget.index', [
             'def' => $def,
             'kotaAktif' => $kotaAktif,
@@ -138,6 +175,8 @@ class WidgetController extends Controller
             'sekolahKota' => $sekolahKota,
             'totalProvinsi' => $totalProvinsi,
             'totalTampil' => $totalTampil,
+            'tracerBelum' => $tracerBelum,
+            'tracerSummary' => $tracerSummary,
         ]);
     }
 

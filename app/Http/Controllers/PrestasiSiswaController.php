@@ -16,7 +16,7 @@ class PrestasiSiswaController extends Controller
         $kategori = (string) $request->query('kategori', '');
         $tahun = (string) $request->query('tahun', '');
 
-        $query = PrestasiSiswa::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -46,17 +46,17 @@ class PrestasiSiswaController extends Controller
             ->appends(['search' => $search, 'tingkat' => $tingkat, 'kategori' => $kategori, 'tahun' => $tahun]);
 
         $summary = [
-            'total' => PrestasiSiswa::where('npsn', $npsn)->count(),
-            'akademik' => PrestasiSiswa::where('npsn', $npsn)->where('kategori', 'Akademik')->count(),
-            'nonakademik' => PrestasiSiswa::where('npsn', $npsn)->where('kategori', 'Non-akademik')->count(),
-            'nasional' => PrestasiSiswa::where('npsn', $npsn)->whereIn('tingkat_lomba', ['Nasional', 'Internasional'])->count(),
-            'juara1' => PrestasiSiswa::where('npsn', $npsn)->where('juara', 'Juara 1')->count(),
+            'total' => \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->count(),
+            'akademik' => \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->where('kategori', 'Akademik')->count(),
+            'nonakademik' => \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->where('kategori', 'Non-akademik')->count(),
+            'nasional' => \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->whereIn('tingkat_lomba', ['Nasional', 'Internasional'])->count(),
+            'juara1' => \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->where('juara', 'Juara 1')->count(),
         ];
 
-        $tahunList = PrestasiSiswa::where('npsn', $npsn)->whereNotNull('tahun')
+        $tahunList = \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)->whereNotNull('tahun')
             ->distinct()->orderBy('tahun')->pluck('tahun')->map(fn ($t) => (string) $t)->all();
 
-        $perTingkat = PrestasiSiswa::where('npsn', $npsn)
+        $perTingkat = \App\Support\Visibilitas::filter(PrestasiSiswa::where('npsn', $npsn), 'prestasi_siswa', $npsn)
             ->selectRaw('tingkat_lomba, count(*) as n')
             ->groupBy('tingkat_lomba')
             ->pluck('n', 'tingkat_lomba');

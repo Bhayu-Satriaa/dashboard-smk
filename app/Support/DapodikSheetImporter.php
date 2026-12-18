@@ -127,46 +127,184 @@ class DapodikSheetImporter
     }
 
     /**
-     * Simpan hasil baca: hapus data lama sekolah pada tahun ajaran yang sama,
-     * lalu isi yang baru. Tahun ajaran lain tidak disentuh.
+     * Simpan hasil baca: ganti data lama sekolah pada tahun ajaran yang sama,
+     * tapi baris yang IDENTIK dengan data lama dilewati (cut off / anti duplikat).
+     * Tahun ajaran lain tidak disentuh.
+     *
+     * @param  array|null  $cutoff  diisi info duplikat: duplikat, diubah, baru, total, semua_duplikat
      */
-    public static function replace(string $slug, string $npsn, string $tahun, array $rows): int
+    public static function replace(string $slug, string $npsn, string $tahun, array $rows, ?array &$cutoff = null, ?int $batchId = null): int
+    {
+        $res = self::replaceDetail($slug, $npsn, $tahun, $rows, $batchId);
+        $cutoff = $res['cutoff'];
+
+        return $res['saved'];
+    }
+
+    /** @return array{saved:int,cutoff:array} */
+    public static function replaceDetail(string $slug, string $npsn, string $tahun, array $rows, ?int $batchId = null): array
     {
         $def = DapodikSheetRegistry::get($slug);
         $table = $def['table'];
         $pakaiTahun = Schema::hasColumn($table, 'tahun_ajaran');
+        $adaDummy = Schema::hasColumn($table, 'is_dummy');
+        $adaBatch = Schema::hasColumn($table, 'upload_batch_id');
+        $kunci = \App\Support\RiwayatUpload::kunci($table);
 
-        return DB::transaction(function () use ($table, $npsn, $tahun, $rows, $pakaiTahun) {
-            $q = DB::table($table)->where('npsn', $npsn);
-            if ($pakaiTahun) {
-                $q->where('tahun_ajaran', $tahun);
-            }
-            // Data dummy (seed uji skala) dipisah: tidak ikut terhapus oleh impor excel asli.
-            if (Schema::hasColumn($table, 'is_dummy')) {
-                $q->where('is_dummy', 0);
-            }
-            $q->delete();
+        $info = [
+            'total' => count($rows),
+            'duplikat' => 0,
+            'diubah' => 0,
+            'baru' => count($rows),
+            'semua_duplikat' => false,
+        ];
 
-            $now = now();
-            foreach (array_chunk($rows, 200) as $chunk) {
-                DB::table($table)->insert(array_map(function ($r) use ($npsn, $tahun, $now, $pakaiTahun) {
-                    $r += ['npsn' => $npsn, 'created_at' => $now, 'updated_at' => $now];
-                    if ($pakaiTahun) {
-                        $r['tahun_ajaran'] = $tahun;
+        // Tabel tanpa kunci (mis. profil/statistik berisi pasangan label-nilai):
+        // tidak ada deteksi duplikat per baris, cukup ganti seperti sebelumnya.
+        if ($kunci === [] || $rows === []) {
+            if ($rows === []) {
+                return ['saved' => 0, 'cutoff' => $info];
+            }
+
+            $saved = DB::transaction(function () use ($table, $npsn, $tahun, $rows, $pakaiTahun, $adaDummy, $adaBatch, $batchId) {
+                self::hapusTahun($table, $npsn, $tahun, $pakaiTahun, $adaDummy);
+                self::sisip($table, $rows, $npsn, $tahun, $pakaiTahun, $adaBatch, $batchId);
+
+                return count($rows);
+            });
+
+            return ['saved' => $saved, 'cutoff' => $info];
+        }
+
+        // Bandingkan baris baru dengan baris lama (tahun yang sama) berdasarkan kunci + isi.
+        $q = DB::table($table)->where('npsn', $npsn);
+        if ($pakaiTahun) {
+            $q->where('tahun_ajaran', $tahun);
+        }
+        if ($adaDummy) {
+            $q->where('is_dummy', 0);
+        }
+        $existing = $q->get()->map(fn ($r) => (array) $r)->all();
+
+        // Field pembanding = semua field pada baris impor (minus kolom sistem).
+        $fieldKeys = [];
+        foreach ($rows as $r) {
+            foreach (array_keys($r) as $k) {
+                $fieldKeys[$k] = true;
+            }
+        }
+        $fieldKeys = array_keys($fieldKeys);
+
+        $existingByKey = [];
+        foreach ($existing as $ex) {
+            $existingByKey[\App\Support\RiwayatUpload::keyValue($ex, $kunci)][] = $ex;
+        }
+
+        $duplikatKeys = [];
+        $hapusIds = [];
+        $untukInsert = [];
+
+        $incomingKeys = [];
+        foreach ($rows as $row) {
+            $key = \App\Support\RiwayatUpload::keyValue($row, $kunci);
+            $incomingKeys[$key] = true;
+            $sigBaru = \App\Support\RiwayatUpload::signature($row, $fieldKeys);
+
+            if (isset($existingByKey[$key])) {
+                $adaIdentik = false;
+                foreach ($existingByKey[$key] as $ex) {
+                    if (\App\Support\RiwayatUpload::signature($ex, $fieldKeys) === $sigBaru) {
+                        $adaIdentik = true;
+                        break;
                     }
-
-                    return $r;
-                }, $chunk));
+                }
+                if ($adaIdentik) {
+                    $info['duplikat']++;
+                    $duplikatKeys[$key] = true;
+                    continue; // baris identik: data lama dipertahankan
+                }
+                $info['diubah']++;
+                foreach ($existingByKey[$key] as $ex) {
+                    if (isset($ex['id'])) {
+                        $hapusIds[] = $ex['id'];
+                    }
+                }
+                $untukInsert[] = $row;
+            } else {
+                $untukInsert[] = $row;
             }
+        }
 
-            return count($rows);
+        // Baris lama yang kuncinya tidak ada lagi di file baru ikut dihapus (ganti tahunan).
+        foreach ($existingByKey as $key => $list) {
+            if (!isset($incomingKeys[$key])) {
+                foreach ($list as $ex) {
+                    if (isset($ex['id'])) {
+                        $hapusIds[] = $ex['id'];
+                    }
+                }
+            }
+        }
+
+        $info['baru'] = count($rows) - $info['duplikat'] - $info['diubah'];
+
+        if ($info['total'] > 0 && $info['duplikat'] === $info['total']) {
+            $info['semua_duplikat'] = true;
+
+            return ['saved' => 0, 'cutoff' => $info];
+        }
+
+        $saved = DB::transaction(function () use ($table, $npsn, $tahun, $untukInsert, $hapusIds, $pakaiTahun, $adaBatch, $batchId) {
+            foreach (array_chunk($hapusIds, 500) as $ids) {
+                DB::table($table)->whereIn('id', $ids)->delete();
+            }
+            self::sisip($table, $untukInsert, $npsn, $tahun, $pakaiTahun, $adaBatch, $batchId);
+
+            return count($untukInsert);
         });
+
+        return ['saved' => $saved, 'cutoff' => $info];
     }
 
-    public static function import(string $path, string $slug, string $npsn, string $tahun): array
+    private static function hapusTahun(string $table, string $npsn, string $tahun, bool $pakaiTahun, bool $adaDummy): void
+    {
+        $q = DB::table($table)->where('npsn', $npsn);
+        if ($pakaiTahun) {
+            $q->where('tahun_ajaran', $tahun);
+        }
+        if ($adaDummy) {
+            $q->where('is_dummy', 0);
+        }
+        $q->delete();
+    }
+
+    private static function sisip(string $table, array $rows, string $npsn, string $tahun, bool $pakaiTahun, bool $adaBatch, ?int $batchId): void
+    {
+        if ($rows === []) {
+            return;
+        }
+        $now = now();
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table($table)->insert(array_map(function ($r) use ($npsn, $tahun, $now, $pakaiTahun, $adaBatch, $batchId) {
+                $r += ['npsn' => $npsn, 'created_at' => $now, 'updated_at' => $now];
+                if ($pakaiTahun) {
+                    $r['tahun_ajaran'] = $tahun;
+                }
+                if ($adaBatch) {
+                    $r['upload_batch_id'] = $batchId;
+                }
+
+                return $r;
+            }, $chunk));
+        }
+    }
+
+    public static function import(string $path, string $slug, string $npsn, string $tahun, ?array &$cutoff = null, ?int $batchId = null): array
     {
         $read = self::read($path, $slug);
-        $read['saved'] = self::replace($slug, $npsn, $tahun, $read['rows']);
+        $res = self::replaceDetail($slug, $npsn, $tahun, $read['rows'], $batchId);
+        $read['saved'] = $res['saved'];
+        $cutoff = $res['cutoff'];
         unset($read['rows']);
 
         return $read;

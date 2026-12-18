@@ -13,7 +13,7 @@ class PesertaDidikMutasiController extends Controller
         $tahunAktif = $request->query('tahun');
         $jenisFilter = $request->query('jenis');
 
-        $query = PesertaDidikMutasi::where('npsn', $npsn);
+        $query = \App\Support\Visibilitas::filter(PesertaDidikMutasi::where('npsn', $npsn), 'peserta_didik_mutasi', $npsn);
 
         if ($tahunAktif) {
             $query->where('tahun_ajaran', $tahunAktif);
@@ -22,7 +22,7 @@ class PesertaDidikMutasiController extends Controller
             $query->where('jenis_mutasi', $jenisFilter);
         }
 
-        $summaryQuery = PesertaDidikMutasi::where('npsn', $npsn);
+        $summaryQuery = \App\Support\Visibilitas::filter(PesertaDidikMutasi::where('npsn', $npsn), 'peserta_didik_mutasi', $npsn);
         if ($tahunAktif) {
             $summaryQuery->where('tahun_ajaran', $tahunAktif);
         }
@@ -35,7 +35,7 @@ class PesertaDidikMutasiController extends Controller
             'total' => (clone $summaryQuery)->count(),
         ];
 
-        $tahunList = PesertaDidikMutasi::where('npsn', $npsn)
+        $tahunList = \App\Support\Visibilitas::filter(PesertaDidikMutasi::where('npsn', $npsn), 'peserta_didik_mutasi', $npsn)
             ->selectRaw('DISTINCT tahun_ajaran')->orderBy('tahun_ajaran', 'asc')
             ->pluck('tahun_ajaran');
 

@@ -30,7 +30,7 @@ class DapodikModuleController extends Controller
         $tahun = TahunAjaran::normal((string) $request->query('tahun', ''))
             ?? ($tahunList !== [] ? $tahunList[count($tahunList) - 1] : TahunAjaran::berjalan());
 
-        $query = DB::table($def['table'])->where('npsn', $npsn);
+        \App\Support\Visibilitas::filter(DB::table($def['table'])->where('npsn', $npsn), $def['table'], $npsn);
 
         if (Schema::hasColumn($def['table'], 'tahun_ajaran')) {
             $query->where('tahun_ajaran', $tahun);
@@ -128,7 +128,7 @@ class DapodikModuleController extends Controller
         // Widget ringkasan Data PTK: total & pecah per jenis/status (untuk tahun terpilih).
         $widgetPtk = null;
         if ($modul === 'data-guru' && $def['table'] === 'dapodik_ptk') {
-            $wq = DB::table('dapodik_ptk')->where('npsn', $npsn);
+            \App\Support\Visibilitas::filter(DB::table('dapodik_ptk')->where('npsn', $npsn), 'dapodik_ptk', $npsn);
             if (Schema::hasColumn('dapodik_ptk', 'tahun_ajaran')) {
                 $wq->where('tahun_ajaran', $tahun);
             }
@@ -209,6 +209,25 @@ class DapodikModuleController extends Controller
         ]);
 
         $tahun = TahunAjaran::normal((string) $request->input('tahun', '')) ?? TahunAjaran::berjalan();
+        $npsnAuth = auth()->user()->npsn;
+        $hashFile = \App\Support\RiwayatUpload::hashFile($request->file('file')->getPathname());
+        $namaFile = $request->file('file')->getClientOriginalName();
+        $jenisUpload = $kind === 'profil' ? 'profil_sekolah' : 'data_sekolah';
+
+        if ($prev = \App\Support\RiwayatUpload::hashSama($npsnAuth, $hashFile)) {
+            \App\Support\RiwayatUpload::catat($npsnAuth, $jenisUpload, [
+                'nama_file' => $namaFile,
+                'hash_file' => $hashFile,
+                'tahun_ajaran' => $tahun,
+                'status' => 'duplikat',
+                'catatan' => 'Cut off: file identik dengan unggahan #' . $prev->id,
+            ]);
+
+            return back()->withErrors([
+                'file' => 'Cut off: file ini identik dengan unggahan sebelumnya (' . $prev->nama_file . ', '
+                    . \Illuminate\Support\Carbon::parse($prev->created_at)->format('d/m/Y H:i') . '). Data tidak diproses.',
+            ]);
+        }
 
         // Tahun menurut tanggal unduh file. Bisa berbeda dari tahun yang dipilih
         // kalau file lama baru diunduh sekarang, jadi hanya jadi peringatan.
@@ -219,6 +238,8 @@ class DapodikModuleController extends Controller
             "dapodik.upload.{$kind}" => $path,
             "dapodik.tahun.{$kind}" => $tahun,
             "dapodik.tahun_file.{$kind}" => $tahunFile,
+            "dapodik.hash.{$kind}" => $hashFile,
+            "dapodik.nama.{$kind}" => $namaFile,
         ]);
 
         $abs = Storage::disk('local')->path($path);
@@ -268,6 +289,8 @@ class DapodikModuleController extends Controller
 
         $tahun = session("dapodik.tahun.{$kind}") ?? TahunAjaran::berjalan();
         $tahunFile = session("dapodik.tahun_file.{$kind}");
+        $hashFile = session("dapodik.hash.{$kind}");
+        $namaFile = session("dapodik.nama.{$kind}");
 
         if ($tahunFile !== null && $tahunFile !== $tahun && !request()->boolean('konfirmasi_tahun')) {
             return back()->withErrors([
@@ -278,21 +301,80 @@ class DapodikModuleController extends Controller
 
         $abs = Storage::disk('local')->path($path);
         $npsn = auth()->user()->npsn;
+        $jenisUpload = $kind === 'profil' ? 'profil_sekolah' : 'data_sekolah';
+
+        if ($hashFile && ($prev = \App\Support\RiwayatUpload::hashSama($npsn, $hashFile))) {
+            Storage::disk('local')->delete($path);
+            session()->forget(["dapodik.upload.{$kind}", "dapodik.tahun.{$kind}", "dapodik.tahun_file.{$kind}", "dapodik.hash.{$kind}", "dapodik.nama.{$kind}"]);
+
+            return redirect()->route('upload.index')->withErrors([
+                'file' => 'Cut off: file ini identik dengan unggahan #' . $prev->id . '. Data tidak diproses.',
+            ]);
+        }
+
+        $riwayatId = \App\Support\RiwayatUpload::catat($npsn, $jenisUpload, [
+            'nama_file' => $namaFile,
+            'hash_file' => $hashFile,
+            'tahun_ajaran' => $tahun,
+            'status' => 'berhasil',
+            'meta' => json_encode(['kind' => $kind]),
+        ]);
+
         $saved = [];
         $failed = [];
+        $totalDisimpan = 0;
+        $totalDuplikat = 0;
+        $totalBaris = 0;
+        $semuaDuplikat = true;
 
         foreach (DapodikSheetRegistry::forFile($kind) as $slug) {
             $def = DapodikSheetRegistry::get($slug);
             try {
-                $read = DapodikSheetImporter::import($abs, $slug, $npsn, $tahun);
-                $saved[] = $def['label'] . ': ' . number_format($read['saved'], 0, ',', '.') . ' baris';
+                $cutoff = null;
+                $read = DapodikSheetImporter::import($abs, $slug, $npsn, $tahun, $cutoff, $riwayatId);
+                $totalDisimpan += (int) $read['saved'];
+                $totalBaris += (int) ($cutoff['total'] ?? 0);
+                $totalDuplikat += (int) ($cutoff['duplikat'] ?? 0);
+                if (($cutoff['total'] ?? 0) > 0 && empty($cutoff['semua_duplikat']) || (int) $read['saved'] > 0) {
+                    $semuaDuplikat = false;
+                }
+                $ket = number_format($read['saved'], 0, ',', '.') . ' baris';
+                if (($cutoff['duplikat'] ?? 0) > 0) {
+                    $ket .= ' (' . number_format($cutoff['duplikat'], 0, ',', '.') . ' duplikat dilewati)';
+                }
+                $saved[] = $def['label'] . ': ' . $ket;
             } catch (\Throwable $e) {
                 $failed[] = $def['label'] . ' — ' . $e->getMessage();
             }
         }
 
         Storage::disk('local')->delete($path);
-        session()->forget(["dapodik.upload.{$kind}", "dapodik.tahun.{$kind}", "dapodik.tahun_file.{$kind}"]);
+        session()->forget(["dapodik.upload.{$kind}", "dapodik.tahun.{$kind}", "dapodik.tahun_file.{$kind}", "dapodik.hash.{$kind}", "dapodik.nama.{$kind}"]);
+
+        if ($semuaDuplikat && $totalDuplikat > 0 && $totalDisimpan === 0 && $failed === []) {
+            \Illuminate\Support\Facades\DB::table('riwayat_upload')->where('id', $riwayatId)->update([
+                'status' => 'duplikat',
+                'jumlah_baris' => 0,
+                'jumlah_duplikat' => $totalDuplikat,
+                'jumlah_dilewati' => $totalDuplikat,
+                'catatan' => 'Cut off: semua ' . $totalDuplikat . ' baris identik dengan data lama tahun ' . $tahun,
+                'updated_at' => now(),
+            ]);
+
+            return redirect()->route('upload.index')->withErrors([
+                'file' => 'Cut off: semua ' . $totalDuplikat . ' baris identik dengan data lama tahun ajaran ' . $tahun . '. Tidak ada data yang disimpan.',
+            ]);
+        }
+
+        $statusUpload = $totalDuplikat > 0 ? 'sebagian' : ($failed !== [] ? 'gagal' : 'berhasil');
+        \Illuminate\Support\Facades\DB::table('riwayat_upload')->where('id', $riwayatId)->update([
+            'jumlah_baris' => $totalDisimpan,
+            'jumlah_duplikat' => $totalDuplikat,
+            'jumlah_dilewati' => $totalDuplikat,
+            'status' => $statusUpload,
+            'catatan' => trim(($totalDuplikat > 0 ? $totalDuplikat . ' duplikat dilewati' : '') . ($failed !== [] ? ' · gagal: ' . implode('; ', $failed) : '')),
+            'updated_at' => now(),
+        ]);
 
         if ($kind === 'sekolah') {
             $link = \App\Support\PklSiswaLinker::sync($npsn);
@@ -305,6 +387,9 @@ class DapodikModuleController extends Controller
         $message = "Impor tahun ajaran {$tahun} selesai. " . implode(' · ', $saved);
         if ($failed !== []) {
             $message .= ' | Gagal: ' . implode('; ', $failed);
+        }
+        if ($totalDuplikat > 0) {
+            session()->flash('warning', "Cut off: {$totalDuplikat} baris identik dengan data lama dilewati.");
         }
 
         return redirect()->route('upload.index')->with('success', $message);

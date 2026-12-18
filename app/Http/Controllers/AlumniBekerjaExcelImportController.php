@@ -23,6 +23,24 @@ class AlumniBekerjaExcelImportController extends Controller
 
         $file = $request->file('file');
         \App\Support\DapodikExcel::guard($file->getPathname());
+
+        $npsnAuth = auth()->user()->npsn;
+        $hashFile = \App\Support\RiwayatUpload::hashFile($file->getPathname());
+        $namaFile = $file->getClientOriginalName();
+        if ($prev = \App\Support\RiwayatUpload::hashSama($npsnAuth, $hashFile)) {
+            \App\Support\RiwayatUpload::catat($npsnAuth, 'tracer_alumni', [
+                'nama_file' => $namaFile,
+                'hash_file' => $hashFile,
+                'status' => 'duplikat',
+                'catatan' => 'Cut off: file identik dengan unggahan #' . $prev->id,
+            ]);
+
+            return back()->withErrors([
+                'file' => 'Cut off: file ini identik dengan unggahan sebelumnya (' . $prev->nama_file . ', '
+                    . \Illuminate\Support\Carbon::parse($prev->created_at)->format('d/m/Y H:i') . '). Data tidak diproses.',
+            ]);
+        }
+
         $spreadsheet = IOFactory::load($file->getPathname());
         $worksheet = $spreadsheet->getActiveSheet();
         $rows = $worksheet->toArray();
@@ -100,6 +118,31 @@ class AlumniBekerjaExcelImportController extends Controller
             ])->withInput();
         }
 
+        $duplikatBaris = 0;
+        foreach ($errorRows as $e) {
+            foreach (($e['errors'] ?? []) as $msg) {
+                if (stripos((string) $msg, 'sudah ada') !== false) {
+                    $duplikatBaris++;
+                    break;
+                }
+            }
+        }
+
+        if ($validRows === [] && $duplikatBaris > 0) {
+            \App\Support\RiwayatUpload::catat($npsn, 'tracer_alumni', [
+                'nama_file' => $namaFile,
+                'hash_file' => $hashFile,
+                'status' => 'duplikat',
+                'jumlah_duplikat' => $duplikatBaris,
+                'jumlah_dilewati' => $duplikatBaris,
+                'catatan' => 'Cut off: semua ' . $duplikatBaris . ' baris sudah ada di database',
+            ]);
+
+            return back()->withErrors([
+                'file' => 'Cut off: semua ' . $duplikatBaris . ' baris sudah ada di database (data lama). Tidak ada data baru yang disimpan.',
+            ])->withInput();
+        }
+
         // Beri tahu angkatan mana yang sudah punya data (baris lama tetap disimpan).
         $sudahAda = AlumniBekerja::where('npsn', $npsn)
             ->whereIn('tahun_lulus', $angkatan)
@@ -111,6 +154,9 @@ class AlumniBekerjaExcelImportController extends Controller
         session([
             'alumni_excel_import_data' => $validRows,
             'alumni_excel_angkatan' => $angkatan,
+            'alumni_excel_hash' => $hashFile,
+            'alumni_excel_nama' => $namaFile,
+            'alumni_excel_duplikat' => $duplikatBaris,
         ]);
 
         return view('alumni-bekerja.import-excel-preview', compact('validRows', 'errorRows', 'angkatan', 'sudahAda'));
@@ -131,22 +177,59 @@ class AlumniBekerjaExcelImportController extends Controller
                 ->withErrors(['file' => 'Import lain sedang diproses. Tunggu sebentar lalu coba lagi.']);
         }
 
+        $npsn = auth()->user()->npsn;
+        $hashFile = session('alumni_excel_hash');
+        $namaFile = session('alumni_excel_nama');
+        $duplikat = (int) session('alumni_excel_duplikat', 0);
+        $angkatan = session('alumni_excel_angkatan', []);
+
+        if ($hashFile && ($prev = \App\Support\RiwayatUpload::hashSama($npsn, $hashFile))) {
+            $lock->release();
+
+            return redirect()->route('alumni-bekerja.import-excel.form')
+                ->withErrors(['file' => 'Cut off: file ini identik dengan unggahan #' . $prev->id . '. Data tidak diproses agar tidak duplikat.']);
+        }
+
+        $riwayatId = \App\Support\RiwayatUpload::catat($npsn, 'tracer_alumni', [
+            'nama_file' => $namaFile,
+            'hash_file' => $hashFile,
+            'tahun_ajaran' => $angkatan !== [] ? implode(', ', $angkatan) : null,
+            'jumlah_duplikat' => $duplikat,
+            'status' => 'berhasil',
+            'meta' => json_encode(['angkatan' => $angkatan]),
+        ]);
+
         try {
             $totalInserted = 0;
-            DB::transaction(function () use ($data, &$totalInserted) {
+            $adaBatch = \Illuminate\Support\Facades\Schema::hasColumn('alumni_bekerja', 'upload_batch_id');
+            DB::transaction(function () use ($data, $riwayatId, $adaBatch, &$totalInserted) {
                 foreach (array_chunk($data, 100) as $chunk) {
+                    if ($adaBatch) {
+                        $chunk = array_map(fn ($r) => $r + ['upload_batch_id' => $riwayatId], $chunk);
+                    }
                     AlumniBekerja::insert($chunk);
                     $totalInserted += count($chunk);
                 }
             });
 
-            $angkatan = session('alumni_excel_angkatan', []);
-            session()->forget(['alumni_excel_import_data', 'alumni_excel_angkatan']);
+            \Illuminate\Support\Facades\DB::table('riwayat_upload')->where('id', $riwayatId)->update([
+                'jumlah_baris' => $totalInserted,
+                'jumlah_duplikat' => $duplikat,
+                'jumlah_dilewati' => $duplikat,
+                'status' => $duplikat > 0 ? 'sebagian' : 'berhasil',
+                'catatan' => $duplikat > 0 ? $duplikat . ' baris duplikat dilewati (cut off)' : null,
+                'updated_at' => now(),
+            ]);
+
+            session()->forget(['alumni_excel_import_data', 'alumni_excel_angkatan', 'alumni_excel_hash', 'alumni_excel_nama', 'alumni_excel_duplikat']);
         } finally {
             $lock->release();
         }
 
         $pesanAngkatan = $angkatan !== [] ? ' Angkatan: ' . implode(', ', $angkatan) . '.' : '';
+        if ($duplikat > 0) {
+            session()->flash('warning', "Cut off: {$duplikat} baris duplikat dilewati.");
+        }
 
         return redirect()->route('alumni-bekerja.index')
             ->with('success', "Berhasil mengimport {$totalInserted} data alumni dari Excel.{$pesanAngkatan}");

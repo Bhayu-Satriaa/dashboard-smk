@@ -118,6 +118,95 @@
     </div>
 @endif
 
+@if ($def['key'] === 'tracer' && $tracerSummary)
+    @php
+        $belumTampil = collect($tracerBelum);
+        if ($kotaAktif !== '') {
+            $belumTampil = $belumTampil->where('kota', $kotaAktif)->values();
+        }
+        $dist = $tracerSummary['dist'];
+    @endphp
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="text-base font-semibold text-slate-800">Kelengkapan data tracer sekolah</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Sekolah dengan pengisian tracer belum 100% — klik sekolah untuk rincian per angkatan.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+                    {{ number_format($tracerSummary['persen_belum'], 1, ',', '.') }}% sekolah belum lengkap
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                    {{ $tracerSummary['belum'] }} dari {{ $tracerSummary['total'] }} sekolah
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-slate-500">Belum mulai (0%)</p>
+                <p class="mt-1 text-2xl font-extrabold tabular-nums text-slate-900">{{ $angka($dist['nol']) }}</p>
+                <p class="text-xs text-slate-500">sekolah</p>
+            </div>
+            <div class="rounded-xl border border-red-200 bg-red-50 p-3">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-red-700">Baru 1–49%</p>
+                <p class="mt-1 text-2xl font-extrabold tabular-nums text-red-700">{{ $angka($dist['bawah_50']) }}</p>
+                <p class="text-xs text-red-600/80">sekolah</p>
+            </div>
+            <div class="rounded-xl border border-orange-200 bg-orange-50 p-3">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-orange-700">50–99%</p>
+                <p class="mt-1 text-2xl font-extrabold tabular-nums text-orange-700">{{ $angka($dist['lima_puluh']) }}</p>
+                <p class="text-xs text-orange-600/80">sekolah</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-emerald-700">Lengkap 100%</p>
+                <p class="mt-1 text-2xl font-extrabold tabular-nums text-emerald-700">{{ $angka($dist['lengkap']) }}</p>
+                <p class="text-xs text-emerald-600/80">sekolah</p>
+            </div>
+        </div>
+
+        <div class="mt-5 overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-slate-200">
+            @if ($belumTampil->isEmpty())
+                <p class="px-4 py-5 text-sm text-slate-500">Semua sekolah di wilayah ini tracer-nya sudah lengkap 100%.</p>
+            @else
+                <table class="min-w-full text-sm">
+                    <thead class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide sticky top-0">
+                        <tr>
+                            <th class="px-3 py-2.5 text-left w-10">No</th>
+                            <th class="px-3 py-2.5 text-left">Sekolah</th>
+                            <th class="px-3 py-2.5 text-left">Kab/Kota</th>
+                            <th class="px-3 py-2.5 text-right">Lulusan</th>
+                            <th class="px-3 py-2.5 text-right">Sudah isi</th>
+                            <th class="px-3 py-2.5 text-right">Belum isi</th>
+                            <th class="px-3 py-2.5 text-right">Persen</th>
+                            <th class="px-3 py-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($belumTampil as $sb)
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-3 py-2 text-slate-400 tabular-nums">{{ $loop->iteration }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="font-medium text-slate-800">{{ $sb['nama'] }}</span>
+                                    <div class="text-[11px] text-slate-400 tabular-nums">{{ $sb['npsn'] }}</div>
+                                </td>
+                                <td class="px-3 py-2 text-slate-600">{{ $sb['kota'] }}</td>
+                                <td class="px-3 py-2 text-right tabular-nums">{{ $angka($sb['lulusan']) }}</td>
+                                <td class="px-3 py-2 text-right tabular-nums text-emerald-700 font-semibold">{{ $angka($sb['isi']) }}</td>
+                                <td class="px-3 py-2 text-right tabular-nums text-orange-700 font-semibold">{{ $angka($sb['belum']) }}</td>
+                                <td class="px-3 py-2 text-right tabular-nums font-bold {{ $sb['persen'] < 50 ? 'text-red-600' : 'text-orange-600' }}">{{ number_format($sb['persen'], 1, ',', '.') }}%</td>
+                                <td class="px-3 py-2 text-right">
+                                    <a href="{{ route('super-admin.widget.sekolah', ['widget' => 'tracer', 'npsn' => $sb['npsn']]) }}" class="text-blue-600 hover:underline font-medium">Rincian →</a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    </div>
+@endif
+
 @if ($kotaAktif === '')
     {{-- Daftar kab/kota --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">

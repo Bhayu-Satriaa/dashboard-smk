@@ -96,6 +96,10 @@
                class="nav-item {{ request()->routeIs('upload.*') ? 'active' : '' }}">
                 {!! $icon('upload') !!} Upload Data
             </a>
+            <a href="{{ route('riwayat-upload.index') }}"
+               class="nav-item {{ request()->routeIs('riwayat-upload.*') ? 'active' : '' }}">
+                {!! $icon('file') !!} Riwayat Upload
+            </a>
         </div>
 
         @foreach ($groups as $group)
@@ -154,6 +158,12 @@
             <div class="alert alert-ok">
                 {!! $icon('check') !!}
                 <span>{{ session('success') }}</span>
+            </div>
+        @endif
+        @if (session('warning'))
+            <div class="alert alert-warn">
+                {!! $icon('info') !!}
+                <span>{{ session('warning') }}</span>
             </div>
         @endif
 

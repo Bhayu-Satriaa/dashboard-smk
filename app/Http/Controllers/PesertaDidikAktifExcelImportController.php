@@ -101,6 +101,23 @@ class PesertaDidikAktifExcelImportController extends Controller
             'file' => 'required|file|mimes:xlsx,xls|max:10240',
         ]);
 
+        $npsnAuth = auth()->user()->npsn;
+        $hashFile = \App\Support\RiwayatUpload::hashFile($request->file('file')->getPathname());
+        if ($prev = \App\Support\RiwayatUpload::hashSama($npsnAuth, $hashFile)) {
+            \App\Support\RiwayatUpload::catat($npsnAuth, 'peserta_didik', [
+                'nama_file' => $request->file('file')->getClientOriginalName(),
+                'hash_file' => $hashFile,
+                'tahun_ajaran' => \App\Support\TahunAjaran::normal((string) $request->input('tahun', '')) ?? \App\Support\TahunAjaran::berjalan(),
+                'status' => 'duplikat',
+                'catatan' => 'Cut off: file identik dengan unggahan #' . $prev->id,
+            ]);
+
+            return back()->withErrors([
+                'file' => 'Cut off: file ini identik dengan unggahan sebelumnya (' . $prev->nama_file . ', '
+                    . \Illuminate\Support\Carbon::parse($prev->created_at)->format('d/m/Y H:i') . '). Data tidak diproses.',
+            ]);
+        }
+
         $sheet = DapodikExcel::sheet($request->file('file')->getPathname(), ['Daftar Peserta Didik', 'Peserta Didik'])
             ?? DapodikExcel::load($request->file('file')->getPathname())->getActiveSheet();
 
@@ -196,6 +213,8 @@ class PesertaDidikAktifExcelImportController extends Controller
         session()->put('import_preview_peserta_aktif', $validRows);
         session()->put('import_tahun_peserta_aktif', $tahun);
         session()->put('import_tahun_file_peserta_aktif', $tahunFile);
+        session()->put('import_hash_peserta_aktif', $hashFile);
+        session()->put('import_nama_peserta_aktif', $request->file('file')->getClientOriginalName());
 
         $columns = array_map(fn ($idx) => $layout['headers'][$idx] ?? '', array_values($map));
 
@@ -214,6 +233,8 @@ class PesertaDidikAktifExcelImportController extends Controller
         $npsn = auth()->user()->npsn;
         $tahun = session()->pull('import_tahun_peserta_aktif') ?? \App\Support\TahunAjaran::berjalan();
         $tahunFile = session()->pull('import_tahun_file_peserta_aktif');
+        $hashFile = session()->pull('import_hash_peserta_aktif');
+        $namaFile = session()->pull('import_nama_peserta_aktif');
 
         if ($tahunFile !== null && $tahunFile !== $tahun && ! request()->boolean('konfirmasi_tahun')) {
             return back()->withErrors([
@@ -221,47 +242,140 @@ class PesertaDidikAktifExcelImportController extends Controller
                     . 'Centang konfirmasi bila data ini memang untuk tahun ajaran tersebut.',
             ]);
         }
-        $now = now();
-        $inserted = 0;
 
+        if ($hashFile && ($prev = \App\Support\RiwayatUpload::hashSama($npsn, $hashFile))) {
+            return back()->withErrors([
+                'file' => 'Cut off: file ini identik dengan unggahan #' . $prev->id . '. Data tidak diproses agar tidak duplikat.',
+            ]);
+        }
+
+        $now = now();
         $columns = \Illuminate\Support\Facades\Schema::getColumnListing('peserta_didik_aktif');
 
-        DB::transaction(function () use ($rows, $npsn, $tahun, $now, $columns, &$inserted) {
-            $hapus = DB::table('peserta_didik_aktif')
-                ->where('npsn', $npsn)
-                ->where('tahun_ajaran', $tahun);
-            if (\Illuminate\Support\Facades\Schema::hasColumn('peserta_didik_aktif', 'is_dummy')) {
-                $hapus->where('is_dummy', 0); // dummy uji tidak ikut terhapus saat impor ulang
+        // Bentuk record baru
+        $records = [];
+        foreach ($rows as $row) {
+            $record = ['npsn' => $npsn, 'tahun_ajaran' => $tahun];
+            foreach ($row['fields'] as $field => $value) {
+                if (in_array($field, $columns, true)) {
+                    $record[$field] = $value === '' ? null : $value;
+                }
             }
-            $hapus->delete();
+            $record['raw_json'] = json_encode($row['raw'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $records[] = $record;
+        }
 
-            foreach (array_chunk($rows, 200) as $chunk) {
-                $insert = [];
+        // Cut off: bandingkan dengan baris lama tahun yang sama (identik -> skip)
+        $existing = DB::table('peserta_didik_aktif')
+            ->where('npsn', $npsn)->where('tahun_ajaran', $tahun)
+            ->when(\Illuminate\Support\Facades\Schema::hasColumn('peserta_didik_aktif', 'is_dummy'), fn ($q) => $q->where('is_dummy', 0))
+            ->get()->map(fn ($r) => (array) $r)->all();
 
-                foreach ($chunk as $row) {
-                    $record = ['npsn' => $npsn, 'tahun_ajaran' => $tahun, 'created_at' => $now, 'updated_at' => $now];
+        $fieldKeys = [];
+        foreach ($records as $rec) {
+            foreach (array_keys($rec) as $k) {
+                $fieldKeys[$k] = true;
+            }
+        }
+        $fieldKeys = array_keys($fieldKeys);
 
-                    foreach ($row['fields'] as $field => $value) {
-                        if (in_array($field, $columns, true)) {
-                            $record[$field] = $value === '' ? null : $value;
-                        }
+        $existingByNisn = [];
+        foreach ($existing as $ex) {
+            $existingByNisn[(string) ($ex['nisn'] ?? '')][] = $ex;
+        }
+
+        $hapusIds = [];
+        $untukInsert = [];
+        $duplikat = 0;
+        $incomingNisn = [];
+        foreach ($records as $rec) {
+            $key = (string) ($rec['nisn'] ?? '');
+            $incomingNisn[$key] = true;
+            $sigBaru = \App\Support\RiwayatUpload::signature($rec, $fieldKeys);
+            $adaIdentik = false;
+            if (isset($existingByNisn[$key])) {
+                foreach ($existingByNisn[$key] as $ex) {
+                    if (\App\Support\RiwayatUpload::signature($ex, $fieldKeys) === $sigBaru) {
+                        $adaIdentik = true;
+                        break;
                     }
+                }
+                if ($adaIdentik) {
+                    $duplikat++;
+                    continue; // identik: data lama dipertahankan
+                }
+                foreach ($existingByNisn[$key] as $ex) {
+                    if (isset($ex['id'])) $hapusIds[] = $ex['id'];
+                }
+            }
+            $untukInsert[] = $rec;
+        }
+        foreach ($existingByNisn as $key => $list) {
+            if (!isset($incomingNisn[$key])) {
+                foreach ($list as $ex) {
+                    if (isset($ex['id'])) $hapusIds[] = $ex['id'];
+                }
+            }
+        }
 
-                    $record['raw_json'] = json_encode($row['raw'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $riwayatId = \App\Support\RiwayatUpload::catat($npsn, 'peserta_didik', [
+            'nama_file' => $namaFile,
+            'hash_file' => $hashFile,
+            'tahun_ajaran' => $tahun,
+            'jumlah_baris' => 0,
+            'jumlah_duplikat' => $duplikat,
+            'status' => 'berhasil',
+        ]);
 
+        if (count($records) > 0 && $duplikat === count($records)) {
+            \Illuminate\Support\Facades\DB::table('riwayat_upload')->where('id', $riwayatId)->update([
+                'status' => 'duplikat',
+                'jumlah_baris' => 0,
+                'catatan' => 'Cut off: semua ' . $duplikat . ' baris identik dengan data lama tahun ' . $tahun,
+                'updated_at' => now(),
+            ]);
+
+            return back()->withErrors([
+                'file' => 'Cut off: semua ' . $duplikat . ' baris data identik dengan data lama tahun ajaran ' . $tahun . '. Tidak ada data yang disimpan.',
+            ]);
+        }
+
+        $inserted = 0;
+        DB::transaction(function () use ($hapusIds, $untukInsert, $npsn, $tahun, $now, $columns, $riwayatId, &$inserted) {
+            foreach (array_chunk($hapusIds, 500) as $ids) {
+                DB::table('peserta_didik_aktif')->whereIn('id', $ids)->delete();
+            }
+            foreach (array_chunk($untukInsert, 200) as $chunk) {
+                $insert = [];
+                foreach ($chunk as $record) {
+                    $record['upload_batch_id'] = $riwayatId;
+                    $record['created_at'] = $now;
+                    $record['updated_at'] = $now;
                     $insert[] = $record;
                 }
-
                 DB::table('peserta_didik_aktif')->insert($insert);
                 $inserted += count($insert);
             }
         });
+
+        \Illuminate\Support\Facades\DB::table('riwayat_upload')->where('id', $riwayatId)->update([
+            'jumlah_baris' => $inserted,
+            'jumlah_duplikat' => $duplikat,
+            'jumlah_dilewati' => $duplikat,
+            'status' => $duplikat > 0 ? 'sebagian' : 'berhasil',
+            'catatan' => $duplikat > 0 ? $duplikat . ' baris identik dilewati (cut off)' : null,
+            'updated_at' => now(),
+        ]);
 
         // Setelah siswa masuk, sambungkan baris PKL yang sudah ada ke siswa.
         $link = \App\Support\PklSiswaLinker::sync($npsn);
         $pesanLink = $link['cocok'] > 0 || $link['tanpa_siswa'] > 0
             ? " PKL tersambung: {$link['cocok']} cocok" . ($link['tanpa_siswa'] > 0 ? ", {$link['tanpa_siswa']} tanpa data siswa" : '') . '.'
             : '';
+
+        if ($duplikat > 0) {
+            session()->flash('warning', "Cut off: {$duplikat} baris identik dengan data lama dilewati.");
+        }
 
         return redirect()->route('peserta-aktif.index', ['tahun_ajaran' => $tahun])
             ->with('success', "{$inserted} data peserta didik tahun ajaran {$tahun} berhasil diimport (semua kolom tersimpan)." . $pesanLink);
