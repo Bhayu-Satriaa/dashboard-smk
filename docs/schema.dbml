@@ -484,3 +484,43 @@ Ref: peserta_didik_aktif.npsn > tabel_sekolah.NPSN
 Ref: peserta_didik_mutasi.npsn > tabel_sekolah.NPSN
 Ref: unit_produksi_tefa.npsn > tabel_sekolah.NPSN
 Ref: alumni_bekerja.npsn > tabel_sekolah.NPSN
+
+// Pengelompokan tabel untuk tampilan dbdiagram
+TableGroup "Master Sekolah" {
+  tabel_sekolah
+  akun_sekolah
+  super_admins
+}
+
+TableGroup "Peserta Didik" {
+  peserta_didik_aktif
+  peserta_didik_pkl
+  peserta_didik_mengulang
+  peserta_didik_berhenti
+  peserta_didik_mutasi
+  peserta_didik_keseluruhan
+}
+
+TableGroup "Dapodik" {
+  dapodik_ptk
+  dapodik_rombel
+  dapodik_profil
+  dapodik_statistik
+  kompetensi_keahlian
+  dapodik_blockgrant
+}
+
+TableGroup "Industri & MoU" {
+  data_industri
+  mou_kerjasama
+  mou_dokumen
+  unit_produksi_tefa
+}
+
+TableGroup "Lulusan & Prestasi" {
+  alumni_bekerja
+  penelusuran_lulusan
+  prestasi_siswa
+  guru_magang_industri
+  guru_tamu
+}
