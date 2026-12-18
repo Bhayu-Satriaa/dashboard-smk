@@ -48,6 +48,10 @@
                                placeholder="••••••••" autocomplete="current-password" class="input">
                     </div>
 
+                    @if (config('services.turnstile.site_key'))
+                        <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="id" style="margin-bottom:14px"></div>
+                    @endif
+
                     <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk super admin</button>
                 </form>
             @else
@@ -70,6 +74,10 @@
                                placeholder="••••••••" autocomplete="current-password" class="input">
                     </div>
 
+                    @if (config('services.turnstile.site_key'))
+                        <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-language="id" style="margin-bottom:14px"></div>
+                    @endif
+
                     <button type="submit" class="btn btn-primary" style="width:100%;height:38px">Masuk</button>
                 </form>
             @endif
@@ -77,4 +85,8 @@
             <p class="auth-foot">Bursa Kerja Khusus · Dinas Pendidikan Provinsi Kalimantan Timur</p>
         </div>
     </div>
+
+    @if (config('services.turnstile.site_key'))
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
 @endsection

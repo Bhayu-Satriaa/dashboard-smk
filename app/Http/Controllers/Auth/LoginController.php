@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,6 +20,10 @@ class LoginController extends Controller
             'npsn' => 'required|string|size:8',
             'password' => 'required|string',
         ]);
+
+        if (! Turnstile::verify($request)) {
+            return back()->withErrors(['npsn' => 'Verifikasi captcha gagal. Coba lagi.'])->onlyInput('npsn');
+        }
 
         if (Auth::attempt([
             'npsn' => $request->npsn,

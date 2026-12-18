@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
     'vercel-blob' => [
         'token' => env('BLOB_READ_WRITE_TOKEN'),
         'store_id' => env('BLOB_STORE_ID'),
