@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureActiveAccount::class,
         ]);
 
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
         // Proxy dipercaya di-set dari TRUSTED_PROXIES (config/app.php -> trusted_proxies)
         // lewat AppServiceProvider::boot(); X-Forwarded-* tidak dipercaya dari IP lain.
 

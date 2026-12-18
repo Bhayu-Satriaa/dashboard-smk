@@ -284,6 +284,18 @@ class AlumniBekerjaController extends Controller
             }
         }
 
+        // Cegah formula injection: semua sel teks (kolom B..P) ditulis sebagai string literal.
+        $lastRow = $sheet->getHighestDataRow();
+        for ($r = 2; $r <= $lastRow; $r++) {
+            foreach (range('B', 'P') as $col) {
+                $cell = $sheet->getCell($col . $r);
+                $val = $cell->getValue();
+                if (is_string($val)) {
+                    $cell->setValueExplicit($val, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                }
+            }
+        }
+
         foreach (range('A', 'P') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }

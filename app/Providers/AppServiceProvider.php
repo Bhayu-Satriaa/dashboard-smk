@@ -27,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
         $proxies = trim((string) config('app.trusted_proxies', ''));
         TrustProxies::at($proxies === '*' ? '*' : array_values(array_filter(array_map('trim', explode(',', $proxies)))));
 
+        // Situs https (APP_URL https) -> cookie sesi selalu Secure.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            config(['session.secure' => true]);
+        }
+
         RateLimiter::for('login', function (Request $request) {
             $pesan = 'Terlalu banyak percobaan login. Coba lagi dalam 1 menit.';
             $akun = Str::lower(trim((string) ($request->input('npsn') ?: $request->input('email'))));

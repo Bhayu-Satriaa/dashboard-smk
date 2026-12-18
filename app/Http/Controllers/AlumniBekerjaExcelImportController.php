@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AlumniBekerja;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class AlumniBekerjaExcelImportController extends Controller
@@ -20,6 +22,7 @@ class AlumniBekerjaExcelImportController extends Controller
         ]);
 
         $file = $request->file('file');
+        \App\Support\DapodikExcel::guard($file->getPathname());
         $spreadsheet = IOFactory::load($file->getPathname());
         $worksheet = $spreadsheet->getActiveSheet();
         $rows = $worksheet->toArray();
@@ -122,16 +125,26 @@ class AlumniBekerjaExcelImportController extends Controller
                 ->withErrors(['file' => 'Tidak ada data untuk diimport. Silakan upload ulang.']);
         }
 
-        $chunks = array_chunk($data, 100);
-        $totalInserted = 0;
-
-        foreach ($chunks as $chunk) {
-            AlumniBekerja::insert($chunk);
-            $totalInserted += count($chunk);
+        $lock = Cache::lock('alumni-excel-import:' . auth()->user()->npsn, 60);
+        if (! $lock->get()) {
+            return redirect()->route('alumni-bekerja.import-excel.form')
+                ->withErrors(['file' => 'Import lain sedang diproses. Tunggu sebentar lalu coba lagi.']);
         }
 
-        $angkatan = session('alumni_excel_angkatan', []);
-        session()->forget(['alumni_excel_import_data', 'alumni_excel_angkatan']);
+        try {
+            $totalInserted = 0;
+            DB::transaction(function () use ($data, &$totalInserted) {
+                foreach (array_chunk($data, 100) as $chunk) {
+                    AlumniBekerja::insert($chunk);
+                    $totalInserted += count($chunk);
+                }
+            });
+
+            $angkatan = session('alumni_excel_angkatan', []);
+            session()->forget(['alumni_excel_import_data', 'alumni_excel_angkatan']);
+        } finally {
+            $lock->release();
+        }
 
         $pesanAngkatan = $angkatan !== [] ? ' Angkatan: ' . implode(', ', $angkatan) . '.' : '';
 

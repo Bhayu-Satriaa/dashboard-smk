@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DataIndustri;
 use App\Models\PesertaDidikPkl;
+use Illuminate\Validation\Rule;
 use App\Support\TahunAjaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -104,7 +105,7 @@ class PesertaDidikPklController extends Controller
             'nama_peserta' => 'required|string|max:120',
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
-            'data_industri_id' => 'required|exists:data_industri,id',
+            'data_industri_id' => ['required', Rule::exists('data_industri', 'id')->where('npsn', auth()->user()->npsn)],
             'nama_pembimbing_1' => 'nullable|string|max:120',
             'nama_pembimbing_2' => 'nullable|string|max:120',
             'tanggal_mulai' => 'required|date',
@@ -146,7 +147,7 @@ class PesertaDidikPklController extends Controller
             'nama_peserta' => 'required|string|max:120',
             'kelas' => 'required|string|max:20',
             'konsentrasi_keahlian' => 'required|string|max:180',
-            'data_industri_id' => 'required|exists:data_industri,id',
+            'data_industri_id' => ['required', Rule::exists('data_industri', 'id')->where('npsn', auth()->user()->npsn)],
             'nama_pembimbing_1' => 'nullable|string|max:120',
             'nama_pembimbing_2' => 'nullable|string|max:120',
             'tanggal_mulai' => 'required|date',

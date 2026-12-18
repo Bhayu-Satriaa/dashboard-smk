@@ -17,6 +17,8 @@ class FileTahunDetector
     /** Tanggal unduh (Y-m-d) dari file dapodik, atau null bila tidak ada. */
     public static function tanggalUnduh(string $path): ?string
     {
+        DapodikExcel::guard($path);
+
         try {
             $reader = IOFactory::createReaderForFile($path);
             $reader->setReadDataOnly(true);
@@ -61,6 +63,8 @@ class FileTahunDetector
      */
     public static function tahunLulusTracer(string $path): array
     {
+        DapodikExcel::guard($path);
+
         try {
             $reader = IOFactory::createReaderForFile($path);
             $reader->setReadDataOnly(true);

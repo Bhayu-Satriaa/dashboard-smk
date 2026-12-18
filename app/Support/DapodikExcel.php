@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -50,6 +51,8 @@ class DapodikExcel
      */
     public static function load(string $path, ?array $onlySheets = null): \PhpOffice\PhpSpreadsheet\Spreadsheet
     {
+        self::guard($path, $onlySheets);
+
         $limit = ini_get('memory_limit');
         if ($limit !== '-1' && self::toBytes($limit) < 536870912) {
             ini_set('memory_limit', '512M');
@@ -62,6 +65,36 @@ class DapodikExcel
         }
 
         return $reader->load($path);
+    }
+
+    /** Batasi ukuran workbook sebelum dimuat (cegah zip bomb / memory exhaustion). */
+    public static function guard(string $path, ?array $onlySheets = null): void
+    {
+        if (is_file($path) && filesize($path) > 25 * 1024 * 1024) {
+            throw ValidationException::withMessages(['file' => 'File Excel terlalu besar (maks 25 MB).']);
+        }
+
+        $reader = IOFactory::createReaderForFile($path);
+        if (! method_exists($reader, 'listWorksheetInfo')) {
+            return;
+        }
+
+        try {
+            $infos = $reader->listWorksheetInfo($path);
+        } catch (\Throwable) {
+            return;
+        }
+
+        foreach ($infos as $info) {
+            if ($onlySheets !== null && ! in_array($info['worksheetName'] ?? '', $onlySheets, true)) {
+                continue;
+            }
+            $rows = (int) ($info['totalRows'] ?? 0);
+            $cols = (int) ($info['totalColumns'] ?? 0);
+            if ($rows > 30000 || $cols > 150) {
+                throw ValidationException::withMessages(['file' => 'File Excel terlalu besar (maks 30.000 baris x 150 kolom).']);
+            }
+        }
     }
 
     private static function toBytes(string $value): int
@@ -95,7 +128,9 @@ class DapodikExcel
      */
     public static function layout(Worksheet $sheet, array $aliases, int $searchRows = 20, int $minMatch = 3): array
     {
-        $rows = $sheet->toArray();
+        $highestCol = $sheet->getHighestDataColumn();
+        $ambil = max(1, min($searchRows + 2, $sheet->getHighestDataRow()));
+        $rows = $sheet->rangeToArray('A1:' . $highestCol . $ambil, null, false, true, false);
         $limit = min($searchRows, count($rows));
 
         $best = ['score' => 0, 'row' => 0, 'headers' => [], 'sub' => false];

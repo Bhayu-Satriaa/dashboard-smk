@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class VercelBlobService
 {
@@ -24,7 +25,10 @@ class VercelBlobService
 
     public function upload(string $directory, UploadedFile $file): string
     {
-        $filename = $directory . '/' . $file->getClientOriginalName();
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        $ext = preg_match('/^[a-z0-9]{1,8}$/', $ext) ? $ext : 'bin';
+        $filename = trim($directory, '/') . '/' . Str::uuid() . '.' . $ext;
+
         $contents = file_get_contents($file->getPathname());
 
         $url = "https://{$this->storeHost}.public.blob.vercel-storage.com/{$filename}";
@@ -38,6 +42,11 @@ class VercelBlobService
 
     public function delete(string $filename): void
     {
+        $filename = ltrim($filename, '/');
+        if ($filename === '' || str_contains($filename, '..')) {
+            return;
+        }
+
         $url = "https://{$this->storeHost}.public.blob.vercel-storage.com/{$filename}";
 
         Http::withToken($this->token)->delete($url);
