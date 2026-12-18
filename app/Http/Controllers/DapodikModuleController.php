@@ -246,10 +246,12 @@ class DapodikModuleController extends Controller
         $npsn = auth()->user()->npsn;
         $results = [];
 
+        \App\Support\DapodikSheetRegistry::$tahunKonteks = $tahun;
+
         foreach (DapodikSheetRegistry::forFile($kind) as $slug) {
             $def = DapodikSheetRegistry::get($slug);
             try {
-                $read = DapodikSheetImporter::read($abs, $slug);
+                $read = DapodikSheetImporter::read($abs, $slug, $tahun);
                 $results[] = [
                     'slug' => $slug,
                     'label' => $def['label'],

@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\Schema;
 class DapodikSheetImporter
 {
     /** @return array{sheet:string, matched:int, headers:array<int,string>, rows:array<int,array>, errors:array<int,array>, raw:int} */
-    public static function read(string $path, string $slug): array
+    public static function read(string $path, string $slug, ?string $tahunKonteks = null): array
     {
+        if ($tahunKonteks !== null) {
+            DapodikSheetRegistry::$tahunKonteks = $tahunKonteks;
+        }
         $def = DapodikSheetRegistry::get($slug);
         if ($def === null) {
             throw new \InvalidArgumentException("Modul impor tidak dikenal: {$slug}");
@@ -301,7 +304,7 @@ class DapodikSheetImporter
 
     public static function import(string $path, string $slug, string $npsn, string $tahun, ?array &$cutoff = null, ?int $batchId = null): array
     {
-        $read = self::read($path, $slug);
+        $read = self::read($path, $slug, $tahun);
         $res = self::replaceDetail($slug, $npsn, $tahun, $read['rows'], $batchId);
         $read['saved'] = $res['saved'];
         $cutoff = $res['cutoff'];

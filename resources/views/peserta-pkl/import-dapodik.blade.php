@@ -4,7 +4,8 @@
     $action = route('peserta-pkl.import-dapodik.preview');
     $backRoute = 'upload.index';
     $accept = '.xlsx,.xls';
-    $hint = 'Format .xlsx / .xls, maksimal 10 MB.';
+    $hint = 'Format .xlsx / .xls, maksimal 10 MB. Tahun pelajaran PKL mengikuti tahun ajaran yang dipilih di sini, bukan tahun tanggal mulai di file (tanggal bisa terbawa periode lama DUDI).';
+    $tahun = \App\Support\TahunAjaran::normal((string) request()->query('tahun', '')) ?? \App\Support\TahunAjaran::berjalan();
     $columns = [
         ['Nama DUDI', 'Nama industri tempat PKL', true, 'Teks'],
         ['Tanggal Mulai', 'Awal pelaksanaan PKL', true, 'Tanggal'],

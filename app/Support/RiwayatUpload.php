@@ -16,6 +16,7 @@ class RiwayatUpload
         'profil_sekolah' => 'Profil Sekolah (Dapodik)',
         'tracer_alumni' => 'Responden Tracer Alumni',
         'penelusuran' => 'Rekap Penelusuran Lulusan',
+        'penempatan_pkl' => 'Penempatan PKL (sheet Praktek Industri)',
     ];
 
     /** Kolom kunci untuk mendeteksi baris yang sama (duplikat) per tabel. */

@@ -11,6 +11,9 @@ namespace App\Support;
  */
 class DapodikSheetRegistry
 {
+    /** Tahun ajaran aktif saat impor (diisi DapodikSheetImporter) — sumber tahun_pelajaran PKL. */
+    public static ?string $tahunKonteks = null;
+
     /** @return array<string, array<string, mixed>> */
     public static function all(): array
     {
@@ -119,7 +122,7 @@ class DapodikSheetRegistry
                         'Status' => 'status',
                     ],
                 ],
-                'derive' => fn (array $row) => self::pklDerived($row),
+                'derive' => fn (array $row) => self::pklDerived($row, self::$tahunKonteks),
             ],
 
             'mou-kerjasama' => [
@@ -399,7 +402,7 @@ class DapodikSheetRegistry
      * Kelas & konsentrasi diturunkan dari nama rombel dapodik:
      * "XII DKV 2" -> kelas XII, konsentrasi DKV. "XII ANIMASI" -> ANIMASI.
      */
-    public static function pklDerived(array $row): array
+    public static function pklDerived(array $row, ?string $tahunKonteks = null): array
     {
         $rombel = trim((string) ($row['rombel'] ?? ''));
         $kelas = '';
@@ -424,12 +427,19 @@ class DapodikSheetRegistry
 
         $mulai = $row['tanggal_mulai'] ?? null;
         $selesai = $row['tanggal_selesai'] ?? null;
-        $tahun = $mulai ? (int) substr((string) $mulai, 0, 4) : (int) date('Y');
+        // Tahun pelajaran mengikuti tahun ajaran impor, BUKAN tahun tanggal mulai.
+        // Di Dapodik tanggal mulai/selesai bisa terbawa periode lama DUDI (mis. 2023
+        // padahal siswa PKL tahun ajaran 2026/2027).
+        $tahun = $tahunKonteks ? (int) substr($tahunKonteks, 0, 4) : (int) date('Y');
 
         $status = 'Belum Mulai';
         $today = date('Y-m-d');
+        $awalTA = $tahunKonteks ? substr($tahunKonteks, 0, 4) . '-07-01' : null;
         if ($mulai && $mulai <= $today) {
             $status = ($selesai && $selesai < $today) ? 'Selesai' : 'Sedang Berjalan';
+            if ($awalTA !== null && $mulai < $awalTA && $tahunKonteks === \App\Support\TahunAjaran::berjalan()) {
+                $status = 'Sedang Berjalan';
+            }
         }
 
         return [

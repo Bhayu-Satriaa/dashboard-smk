@@ -41,6 +41,8 @@ class PesertaDidikPklDapodikImportController extends Controller
         ]);
 
         $path = $request->file('file')->getPathname();
+        $hashFile = \App\Support\RiwayatUpload::hashFile($path);
+        $namaFile = $request->file('file')->getClientOriginalName();
 
         $sheet = DapodikExcel::sheet($path, self::SHEETS);
         if (!$sheet) {
@@ -63,6 +65,7 @@ class PesertaDidikPklDapodikImportController extends Controller
 
         $rows = $sheet->toArray();
         $npsn = auth()->user()->npsn;
+        $tahunAjaran = \App\Support\TahunAjaran::normal((string) $request->input('tahun', '')) ?? \App\Support\TahunAjaran::berjalan();
 
         $industriMap = DB::table('data_industri')->where('npsn', $npsn)
             ->pluck('id', 'nama_industri')
@@ -134,8 +137,11 @@ class PesertaDidikPklDapodikImportController extends Controller
                     'nama_pembimbing_2' => $get('pembimbing_2') ?: null,
                     'tanggal_mulai' => $tanggalMulai,
                     'tanggal_selesai' => $tanggalSelesai,
-                    'tahun_pelajaran' => substr($tanggalMulai, 0, 4),
-                    'status' => self::statusFor($tanggalMulai, $tanggalSelesai),
+                    // Tahun pelajaran = tahun ajaran yang dipilih operator, bukan tahun
+                    // tanggal mulai (di Dapodik tanggal bisa terbawa periode lama DUDI).
+                    'tahun_pelajaran' => (int) substr($tahunAjaran, 0, 4),
+                    'tahun_ajaran' => $tahunAjaran,
+                    'status' => self::statusFor($tanggalMulai, $tanggalSelesai, $tahunAjaran),
                     'rombel' => $rombel,
                 ];
 
@@ -158,6 +164,9 @@ class PesertaDidikPklDapodikImportController extends Controller
         }
 
         session()->put('import_preview_pkl_dapodik', $valid);
+        session()->put('import_tahun_pkl_dapodik', $tahunAjaran);
+        session()->put('import_hash_pkl_dapodik', $hashFile);
+        session()->put('import_nama_pkl_dapodik', $namaFile);
 
         $columns = array_map(
             fn ($i) => $layout['headers'][$i] ?? '',
@@ -178,8 +187,19 @@ class PesertaDidikPklDapodikImportController extends Controller
 
         $npsn = auth()->user()->npsn;
         $now = now();
+        $adaBatch = \Illuminate\Support\Facades\Schema::hasColumn('peserta_didik_pkl', 'upload_batch_id');
+        $adaTahunAjaran = \Illuminate\Support\Facades\Schema::hasColumn('peserta_didik_pkl', 'tahun_ajaran');
+        $tahunAjaranStore = session()->pull('import_tahun_pkl_dapodik') ?? \App\Support\TahunAjaran::berjalan();
+        $riwayatId = \App\Support\RiwayatUpload::catat($npsn, 'penempatan_pkl', [
+            'nama_file' => session()->pull('import_nama_pkl_dapodik'),
+            'hash_file' => session()->pull('import_hash_pkl_dapodik'),
+            'tahun_ajaran' => $tahunAjaranStore,
+            'jumlah_baris' => count($rows),
+            'status' => 'berhasil',
+            'catatan' => 'Import sheet Praktek Industri (Dapodik)',
+        ]);
 
-        $insert = array_map(fn ($r) => [
+        $insert = array_map(fn ($r) => array_merge([
             'npsn' => $npsn,
             'nama_peserta' => $r['nama_peserta'],
             'kelas' => $r['kelas'],
@@ -194,7 +214,8 @@ class PesertaDidikPklDapodikImportController extends Controller
             'status' => $r['status'],
             'created_at' => $now,
             'updated_at' => $now,
-        ], $rows);
+        ], $adaTahunAjaran && isset($r['tahun_ajaran']) ? ['tahun_ajaran' => $r['tahun_ajaran']] : [],
+           $adaBatch ? ['upload_batch_id' => $riwayatId] : []), $rows);
 
         foreach (array_chunk($insert, 200) as $chunk) {
             DB::table('peserta_didik_pkl')->insertOrIgnore($chunk);
@@ -226,14 +247,20 @@ class PesertaDidikPklDapodikImportController extends Controller
         return $ts ? date('Y-m-d', $ts) : null;
     }
 
-    private static function statusFor(string $mulai, ?string $selesai): string
+    private static function statusFor(string $mulai, ?string $selesai, ?string $tahunAjaran = null): string
     {
         $today = now()->toDateString();
-        if ($selesai && $selesai < $today) {
-            return 'Selesai';
-        }
         if ($mulai > $today) {
             return 'Belum Mulai';
+        }
+        if ($selesai && $selesai < $today) {
+            // Tanggal selesai terbawa tahun lama (mis. 2023) pada TA berjalan ->
+            // data masih aktif, jangan ditandai selesai.
+            $awalTA = $tahunAjaran ? substr($tahunAjaran, 0, 4) . '-07-01' : null;
+            if ($awalTA !== null && $selesai < $awalTA && $tahunAjaran === \App\Support\TahunAjaran::berjalan()) {
+                return 'Sedang Berjalan';
+            }
+            return 'Selesai';
         }
         return 'Sedang Berjalan';
     }
