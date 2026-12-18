@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class Smk7Seeder extends Seeder
@@ -20,13 +21,25 @@ class Smk7Seeder extends Seeder
             'KAB_KOTA' => 'Samarinda',
         ]);
 
-        DB::table('akun_sekolah')->insertOrIgnore([
+        $password = Str::password(16, symbols: false);
+        $created = DB::table('akun_sekolah')->insertOrIgnore([
             'npsn' => $npsn,
-            'password' => Hash::make($npsn),
+            'password' => Hash::make($password),
             'is_active' => true,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        if ($created) {
+            $dir = storage_path('logs');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $path = $dir . '/seed-password-sekolah-' . now()->format('Ymd-His') . '.csv';
+            file_put_contents($path, "npsn,password\n{$npsn},{$password}\n");
+            chmod($path, 0600);
+            $this->command?->warn("Akun sekolah {$npsn} dibuat. Password acak tersimpan di: {$path}");
+        }
 
         $now = now();
         $pesertaRecords = [];

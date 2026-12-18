@@ -78,7 +78,7 @@
                                 <td class="mono small tight">{{ $item->no_telepon_industri ?: '—' }}</td>
                                 <td class="small" title="{{ $item->email_industri }}">{{ $item->email_industri ?: '—' }}</td>
                                 <td class="small" title="{{ $item->website }}">
-                                    @if ($item->website)
+                                    @if ($item->website && preg_match('~^https?://~i', $item->website))
                                         <a href="{{ $item->website }}" target="_blank" rel="noopener" class="row-link">{{ parse_url($item->website, PHP_URL_HOST) ?: $item->website }}</a>
                                     @else
                                         —

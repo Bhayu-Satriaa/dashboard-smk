@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'super_admin' => \App\Http\Middleware\SuperAdminAuth::class,
+            'active' => \App\Http\Middleware\EnsureActiveAccount::class,
         ]);
 
         // behind cloudflared tunnel / reverse proxy: honor X-Forwarded-* so URLs are https

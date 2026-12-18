@@ -4,6 +4,7 @@
 vendor
 node_modules
 public/build
+public/__render
 public/storage
 storage/logs
 storage/framework/cache

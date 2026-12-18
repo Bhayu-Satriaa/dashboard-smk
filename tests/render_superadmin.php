@@ -13,7 +13,7 @@ $admin = Illuminate\Support\Facades\DB::table('super_admins')->first();
 Illuminate\Support\Facades\Auth::guard('super_admin')->loginUsingId($admin->id);
 
 $pages = $argv[1] ?? 'super-admin/dashboard';
-$dir = __DIR__ . '/../public/__render';
+$dir = __DIR__ . '/../storage/app/private/render';
 @mkdir($dir, 0777, true);
 
 foreach (explode(',', $pages) as $page) {
