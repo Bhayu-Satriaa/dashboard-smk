@@ -17,8 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureActiveAccount::class,
         ]);
 
-        // behind cloudflared tunnel / reverse proxy: honor X-Forwarded-* so URLs are https
-        $middleware->trustProxies(at: '*');
+        // Proxy dipercaya di-set dari TRUSTED_PROXIES (config/app.php -> trusted_proxies)
+        // lewat AppServiceProvider::boot(); X-Forwarded-* tidak dipercaya dari IP lain.
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {

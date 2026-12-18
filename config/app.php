@@ -123,4 +123,17 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Daftar IP/CIDR proxy yang boleh mengirim header X-Forwarded-* (pisah koma).
+    | Kosongkan agar tidak ada proxy yang dipercaya (X-Forwarded-For tak bisa
+    | dipalsukan untuk lolos rate limit). Lokal/cloudflared: 127.0.0.1,::1.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,::1'),
+
 ];

@@ -2,7 +2,12 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +24,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        TrustProxies::at(array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) config('app.trusted_proxies', '')),
+        ))));
+
+        RateLimiter::for('login', function (Request $request) {
+            $pesan = 'Terlalu banyak percobaan login. Coba lagi dalam 1 menit.';
+            $akun = Str::lower(trim((string) ($request->input('npsn') ?: $request->input('email'))));
+
+            $balas = function (Request $request) use ($pesan) {
+                $isSuper = $request->routeIs('super-admin.*');
+
+                return redirect()
+                    ->to($isSuper ? route('login', ['mode' => 'superadmin']) : route('login'))
+                    ->withErrors([$isSuper ? 'email' : 'npsn' => $pesan])
+                    ->withInput($request->only($isSuper ? 'email' : 'npsn'));
+            };
+
+            return [
+                Limit::perMinute(10)->by('login-ip:'.$request->ip())->response($balas),
+                Limit::perMinute(5)->by('login-akun:'.$akun.'|'.$request->ip())->response($balas),
+            ];
+        });
     }
 }
