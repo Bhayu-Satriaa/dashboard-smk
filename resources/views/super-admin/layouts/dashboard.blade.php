@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
     <script src="/js/tailwind.js"></script>
     <script defer src="/js/alpine.min.js"></script>
-    <link rel="stylesheet" href="/css/app.css?v=17">
+    <link rel="stylesheet" href="/css/app.css?v=18">
     <style>
         body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; }
     </style>
