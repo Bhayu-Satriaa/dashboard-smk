@@ -17,16 +17,19 @@ if ($rows->count() < 2) { echo "GAGAL: butuh 2 baris PKL\n"; exit(1); }
 $ids = $rows->pluck('id')->all();
 DB::beginTransaction();
 try {
+    $before = $rows->keyBy('id');
     $req = Request::create('/peserta-pkl/bulk-update', 'POST', [
         'ids' => $ids,
         'status' => 'Selesai',
-        'tanggal_mulai' => '2026-01-05',
-        'tanggal_selesai' => '2026-03-05',
     ]);
     $res = (new PesertaDidikPklController)->bulkUpdate($req);
     $after = PesertaDidikPkl::whereIn('id',$ids)->get();
-    $ok = $after->every(fn($r) => $r->status === 'Selesai' && $r->tanggal_mulai === '2026-01-05' && $r->tanggal_selesai === '2026-03-05');
-    echo ($ok ? "OK   " : "GAGAL ") . "bulk update 2 baris PKL (status + tanggal)\n";
+    $ok = $after->every(fn($r) => $r->status === 'Selesai'
+        && $r->tanggal_mulai === $before[$r->id]->tanggal_mulai
+        && $r->tanggal_selesai === $before[$r->id]->tanggal_selesai
+        && $r->nama_pembimbing_1 === $before[$r->id]->nama_pembimbing_1
+        && $r->nama_peserta === $before[$r->id]->nama_peserta);
+    echo ($ok ? "OK   " : "GAGAL ") . "bulk update 2 baris PKL: hanya status berubah, field lain tetap\n";
     // route terdaftar
     $route = collect(app('router')->getRoutes())->first(fn($r) => $r->getName() === 'peserta-pkl.bulk-update');
     echo ($route ? "OK   " : "GAGAL ") . "route peserta-pkl.bulk-update terdaftar\n";
